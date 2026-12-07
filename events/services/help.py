@@ -131,6 +131,27 @@ PHRASES = [
 THIS_SECTION = {"section", "etape", "step", "sezione", "passo", "ici", "here", "qui", "remplir", "fill", "compilare", "cette", "this", "questa", "eteni", "bloque", "stuck", "bloccato"}
 
 
+def top(question, lang="fr", context="", n=6):
+    """Les n réponses de la base les plus proches (sans seuil) : le contexte donné à l'IA."""
+    from events.models import HelpEntry
+    entries = list(HelpEntry.objects.filter(active=True))
+    words = tokens(question)
+    scored = []
+    for e in entries:
+        kw, qs, an = _index(e)
+        s = sum(max(3 * _match(w, kw), 2 * _match(w, qs), 0.5 * _match(w, an)) for w in words) / max(1.0, len(words) ** 0.5)
+        if context and e.context == context:
+            s += 1.0
+        scored.append((s, e))
+    scored.sort(key=lambda x: -x[0])
+    best = [e for s, e in scored[:n] if s > 0]
+    for key in ("about", "about-how", "price", "terms"):  # toujours utile pour se présenter
+        hit = next((e for e in entries if e.key == key), None)
+        if hit and hit not in best:
+            best.append(hit)
+    return best
+
+
 def search(question, lang="fr", context="", entries=None):
     """Renvoie (meilleure entrée ou None, score, [autres entrées proches])."""
     from events.models import HelpEntry

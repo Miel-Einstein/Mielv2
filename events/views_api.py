@@ -134,17 +134,28 @@ def _help_lang(request, d):
 @login_required
 def help_ask(request):
     """Question libre : meilleure réponse (avec actions), autres pistes ; sinon la question est enregistrée pour l'admin."""
+    from django.db.models import F
     from events.models import HelpEntry
     from events.services import help as H
     d = body(request)
     q, lang, ctx = (d.get("q") or "").strip()[:500], _help_lang(request, d), (d.get("context") or "")[:40]
     if not q:
         return err("Question vide")
+    event = Event.objects.filter(slug=d.get("event"), owner=request.user).first() if d.get("event") else None
+    # 1) Assistant IA (si activé dans la page Configuration) ; sinon, ou en cas de panne : mots-clés
+    from events.services import ai
+    res = ai.answer(q, lang, ctx, request.user, event)
+    if res:
+        payload, rec = res
+        if not payload["found"]:
+            H.log_unanswered(q, lang, ctx, request.user, event)
+        if payload["id"]:
+            HelpEntry.objects.filter(pk=payload["id"]).update(hits=F("hits") + 1)
+        return ok({"found": payload, "alts": []})
     best, score, alts = H.search(q, lang, ctx)
     if best:
         HelpEntry.objects.filter(pk=best.pk).update(hits=best.hits + 1)
         return ok({"found": H.entry_payload(best, lang), "alts": [{"id": a.id, "question": H.localized(a.question, lang)} for a in alts]})
-    event = Event.objects.filter(slug=d.get("event"), owner=request.user).first() if d.get("event") else None
     H.log_unanswered(q, lang, ctx, request.user, event)
     return ok({"found": None, "alts": [{"id": a.id, "question": H.localized(a.question, lang)} for a in alts]})
 
@@ -179,6 +190,15 @@ def help_feedback(request, pk):
     from events.models import HelpEntry
     useful = bool(body(request).get("useful"))
     HelpEntry.objects.filter(pk=pk).update(**({"helpful": F("helpful") + 1} if useful else {"not_helpful": F("not_helpful") + 1}))
+    return ok({"thanks": True})
+
+
+@require_http_methods(["POST"])
+@login_required
+def help_ai_feedback(request, pk):
+    """👍/👎 sur une réponse de l'IA : un 👎 alimente les propositions d'amélioration."""
+    from events.models import AIAnswer
+    AIAnswer.objects.filter(pk=pk, user=request.user).update(useful=bool(body(request).get("useful")))
     return ok({"thanks": True})
 
 

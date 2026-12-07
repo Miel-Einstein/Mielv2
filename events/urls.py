@@ -46,6 +46,7 @@ urlpatterns = [
     path("api/help/here/", api.help_here),
     path("api/help/<int:pk>/", api.help_entry),
     path("api/help/<int:pk>/feedback/", api.help_feedback),
+    path("api/help/ai/<int:pk>/feedback/", api.help_ai_feedback),
     path("api/e/<slug:slug>/", api.event_detail, name="api_event"),
     path("api/e/<slug:slug>/upload/", api.event_upload),
     path("api/e/<slug:slug>/categories/", api.categories),

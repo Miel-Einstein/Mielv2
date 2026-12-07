@@ -919,4 +919,6 @@ T = {
     "Aucun besoin indiqué pour l'instant.": 'Bado hakuna hitaji lililotajwa.',
     'Choisis au moins un besoin, ou réponds': 'Chagua angalau hitaji moja, au jibu',
     'Non': 'Hapana',
+    "🤖 Les questions posées à l'aide de Miel sont traitées par un service d'intelligence artificielle (Claude, d'Anthropic), avec l'étape en cours mais sans aucune donnée personnelle de vos invités.": '🤖 Maswali yanayoulizwa kwa msaada wa Miel yanashughulikiwa na huduma ya akili bandia (Claude, ya Anthropic), pamoja na hatua uliyopo lakini bila data yoyote binafsi ya wageni wako.',
+    "✨ Réponse rédigée par l'IA de Miel": '✨ Jibu limeandikwa na AI ya Miel',
 }

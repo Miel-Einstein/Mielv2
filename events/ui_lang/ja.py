@@ -919,4 +919,6 @@ T = {
     "Aucun besoin indiqué pour l'instant.": '今のところご要望はありません。',
     'Choisis au moins un besoin, ou réponds': '少なくとも1つ選ぶか、次のように答えてください：',
     'Non': 'いいえ',
+    "🤖 Les questions posées à l'aide de Miel sont traitées par un service d'intelligence artificielle (Claude, d'Anthropic), avec l'étape en cours mais sans aucune donnée personnelle de vos invités.": '🤖 Miel のヘルプへの質問は、AI サービス（Anthropic の Claude）で処理されます。現在のステップは送られますが、ゲストの個人データは一切送られません。',
+    "✨ Réponse rédigée par l'IA de Miel": '✨ Miel の AI が作成した回答',
 }

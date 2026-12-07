@@ -919,4 +919,6 @@ T = {
     "Aucun besoin indiqué pour l'instant.": '目前还没有人填写需求。',
     'Choisis au moins un besoin, ou réponds': '请至少选择一项需求，或回答',
     'Non': '不',
+    "🤖 Les questions posées à l'aide de Miel sont traitées par un service d'intelligence artificielle (Claude, d'Anthropic), avec l'étape en cours mais sans aucune donnée personnelle de vos invités.": '🤖 向 Miel 帮助提出的问题由人工智能服务（Anthropic 的 Claude）处理，会包含当前步骤，但不含任何宾客个人数据。',
+    "✨ Réponse rédigée par l'IA de Miel": '✨ 由 Miel 的 AI 撰写的回答',
 }

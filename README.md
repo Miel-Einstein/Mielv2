@@ -119,6 +119,16 @@ python manage.py config_key --write   # une seule fois, puis Reload
 
 Garde une copie de cette clé : sans elle, il faudrait ressaisir les secrets de la page.
 
+## Assistant IA (Claude)
+
+1. Crée une clé API sur la Console Claude (platform.claude.com) et colle-la dans l'admin → ⚙️ Configuration → Assistant IA.
+2. Coche « Assistant IA activé », puis « Tester l'IA ».
+3. Les questions de l'aide passent d'abord par l'IA (limite par utilisateur et par jour), sinon par les mots-clés.
+4. Chaque jour (`run_tasks`) ou à la demande (`python manage.py ai_suggest`, ou l'action « 🤖 Demander une proposition »
+   dans Questions sans réponse), l'IA prépare des propositions : admin → 💡 Propositions de l'IA → « ✅ Publier ».
+
+Le compte gratuit PythonAnywhere ne peut pas joindre l'API : il faut un compte payant (ou un autre hébergement).
+
 ## Avant la production (obligatoire)
 
 - [ ] **Token Telegram** : changer celui de @MielProdBOT (affiché pendant les tests) → @BotFather, `/revoke`, nouveau token dans `TELEGRAM_BOT_TOKEN`.

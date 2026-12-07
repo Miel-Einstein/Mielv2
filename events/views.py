@@ -110,7 +110,8 @@ def signup(request):
                 return redirect("verify_sent")
             login(request, user)
             return redirect("home")
-    return render(request, "registration/signup.html", {"errors": errors, "data": data})
+    from events.services.ai import enabled as ai_enabled
+    return render(request, "registration/signup.html", {"errors": errors, "data": data, "ai_enabled": ai_enabled()})
 
 
 # ---------------------------------------------------------------- validation de l'e-mail

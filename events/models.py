@@ -635,3 +635,50 @@ class EmailVerification(models.Model):
     class Meta:
         ordering = ["-created_at"]
 
+
+class AIAnswer(models.Model):
+    """Réponse rédigée par l'assistant IA : gardée pour suivre la qualité (👍/👎) et améliorer la base."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    event = models.ForeignKey(Event, null=True, blank=True, on_delete=models.SET_NULL)
+    question = models.CharField(max_length=500)
+    answer = models.TextField(blank=True)
+    lang = models.CharField(max_length=5, default="fr")
+    context = models.CharField(max_length=40, blank=True)
+    entry = models.ForeignKey(HelpEntry, null=True, blank=True, on_delete=models.SET_NULL, help_text="Réponse de la base qui a servi")
+    found = models.BooleanField(default=True)
+    useful = models.BooleanField(null=True, blank=True)
+    tokens_in = models.PositiveIntegerField(default=0)
+    tokens_out = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "réponse de l'IA"
+        verbose_name_plural = "🤖 Réponses de l'IA"
+
+
+class HelpSuggestion(models.Model):
+    """Proposition de réponse préparée par l'IA, à valider dans l'admin avant d'entrer dans la base."""
+    KIND = [("new", "Nouvelle réponse"), ("update", "Amélioration d'une réponse")]
+    STATUS = [("pending", "⏳ À valider"), ("approved", "✅ Publiée"), ("rejected", "❌ Rejetée")]
+    kind = models.CharField(max_length=10, choices=KIND, default="new")
+    status = models.CharField(max_length=10, choices=STATUS, default="pending", db_index=True)
+    target = models.ForeignKey(HelpEntry, null=True, blank=True, on_delete=models.SET_NULL, related_name="suggestions",
+                               help_text="Réponse à améliorer (si amélioration)")
+    source_question = models.ForeignKey("UnansweredQuestion", null=True, blank=True, on_delete=models.SET_NULL, related_name="suggestions")
+    source_answer = models.ForeignKey(AIAnswer, null=True, blank=True, on_delete=models.SET_NULL, related_name="suggestions")
+    payload = models.JSONField(default=dict, help_text="key, category, context, keywords, question{langue}, answer{langue}")
+    reason = models.TextField(blank=True, help_text="Pourquoi l'IA propose ce changement")
+    created_at = models.DateTimeField(auto_now_add=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        ordering = ["status", "-created_at"]
+        verbose_name = "proposition de l'IA"
+        verbose_name_plural = "💡 Propositions de l'IA"
+
+    def __str__(self):
+        q = (self.payload or {}).get("question") or {}
+        return (q.get("fr") or next(iter(q.values()), "") or "Proposition")[:80]
+

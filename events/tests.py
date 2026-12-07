@@ -729,3 +729,83 @@ class AccessibilityTests(TestCase):
         self.assertEqual(self.client.post("/api/e/acc-test/captions/", {"text": "Bonsoir à tous"}, content_type="application/json").status_code, 200)
         live = self.client.get("/api/p/acc-test/live/").json()
         self.assertEqual(live["captions"][-1]["text"], "Bonsoir à tous")
+
+
+class AIAssistantTests(TestCase):
+    def setUp(self):
+        from events import config
+        from events.services.help import load_builtin
+        config.clear()
+        load_builtin(update=True)
+        self.u = User.objects.create_user("ia", "ia@x.co", "pw-12345678")
+        self.client.force_login(self.u)
+
+    def tearDown(self):
+        from events import config
+        config.clear()
+
+    def _resp(self, payload):
+        import json
+        from unittest import mock
+        r = mock.Mock(ok=True, status_code=200)
+        r.json.return_value = {"content": [{"type": "text", "text": json.dumps(payload, ensure_ascii=False)}], "usage": {"input_tokens": 100, "output_tokens": 20}}
+        return r
+
+    def ask(self, q):
+        return self.client.post("/api/help/ask/", {"q": q, "lang": "fr"}, content_type="application/json").json()
+
+    def test_disabled_uses_keywords(self):
+        self.assertEqual(self.ask("comment télécharger le plan de table")["found"]["id"] is not None, True)
+
+    def test_ai_answer_with_actions_and_feedback(self):
+        from unittest import mock
+        from django.test import override_settings
+        from events.models import AIAnswer
+        with override_settings(AI_ENABLED=True, AI_API_KEY="k" * 30), \
+             mock.patch("events.services.ai.requests.post", return_value=self._resp({"trouve": True, "cle": "tables-download", "reponse": "Touche ⤓ Télécharger le plan."})) as post:
+            d = self.ask("je veux imprimer mes tables")
+        self.assertTrue(d["found"]["ai"])
+        self.assertEqual(d["found"]["answer"], "Touche ⤓ Télécharger le plan.")
+        self.assertTrue(d["found"]["actions"])
+        sent = post.call_args.kwargs["json"]
+        self.assertIn("CONNAISSANCES", sent["messages"][0]["content"])
+        a = AIAnswer.objects.get()
+        self.client.post(f"/api/help/ai/{a.id}/feedback/", {"useful": False}, content_type="application/json")
+        a.refresh_from_db()
+        self.assertIs(a.useful, False)
+
+    def test_api_down_falls_back(self):
+        import requests
+        from unittest import mock
+        from django.test import override_settings
+        with override_settings(AI_ENABLED=True, AI_API_KEY="k" * 30), mock.patch("events.services.ai.requests.post", side_effect=requests.ConnectionError("x")):
+            d = self.ask("comment télécharger le plan de table")
+        self.assertIsNotNone(d["found"])
+        self.assertNotIn("ai", d["found"])
+
+    def test_daily_limit(self):
+        from unittest import mock
+        from django.test import override_settings
+        with override_settings(AI_ENABLED=True, AI_API_KEY="k" * 30, AI_DAILY_LIMIT=1), \
+             mock.patch("events.services.ai.requests.post", return_value=self._resp({"trouve": True, "cle": None, "reponse": "ok"})):
+            self.assertTrue(self.ask("question un")["found"]["ai"])
+            d = self.ask("comment télécharger le plan de table")
+        self.assertNotIn("ai", d["found"] or {})
+
+    def test_suggest_and_publish(self):
+        from unittest import mock
+        from django.test import override_settings
+        from events.models import HelpEntry, HelpSuggestion, UnansweredQuestion
+        from events.services import ai
+        q = UnansweredQuestion.objects.create(text="Puis-je imprimer des menus ?", normalized="menus", lang="fr")
+        sugg = {"type": "new", "cible": None, "cle": "menus", "categorie": "tables", "mots_cles": "menu menus imprimer",
+                "question": {"fr": "Puis-je imprimer des menus ?", "en": "Can I print menus?"},
+                "reponse": {"fr": "Pas encore : je ne fais pas les menus.", "en": "Not yet."}, "raison": "Nouvelle demande"}
+        with override_settings(AI_API_KEY="k" * 30), mock.patch("events.services.ai.requests.post", return_value=self._resp(sugg)):
+            self.assertEqual(ai.make_suggestions(), 1)
+        s = HelpSuggestion.objects.get()
+        self.assertEqual(s.status, "pending")
+        e = ai.publish(s, self.u)
+        self.assertEqual(HelpEntry.objects.get(pk=e.pk).answer["fr"], "Pas encore : je ne fais pas les menus.")
+        q.refresh_from_db()
+        self.assertEqual(q.resolved_id, e.id)

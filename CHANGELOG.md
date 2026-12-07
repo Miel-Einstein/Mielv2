@@ -9,6 +9,21 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.7.0 — 7 décembre 2026
+
+Assistant IA avec Claude (API d'Anthropic), activable dans ⚙️ Configuration → Assistant IA.
+- Les questions de l'aide passent d'abord par l'IA : elle comprend les formulations libres, les fautes et toutes les langues,
+  répond à la première personne comme Miel, uniquement à partir des réponses de la base et du contexte (étape, type d'événement,
+  nombre de réponses…), sans aucune donnée personnelle des invités. Mention « ✨ Réponse rédigée par l'IA de Miel ».
+- Repli automatique sur les mots-clés si l'IA est désactivée, sans clé, en panne, ou si la limite par jour est atteinte.
+- Admin → 🤖 Réponses de l'IA : chaque réponse, avec 👍/👎 des utilisateurs.
+- Admin → 💡 Propositions de l'IA : brouillons de nouvelles réponses ou d'améliorations (toutes les langues), à publier en un clic.
+  Créées chaque jour par `run_tasks`, à la demande par `python manage.py ai_suggest`, ou par l'action
+  « 🤖 Demander une proposition à l'IA » sur les questions sans réponse et les réponses notées 👎.
+- Conditions d'utilisation : un paragraphe sur l'IA s'affiche quand elle est activée.
+- PythonAnywhere gratuit ne peut pas joindre l'API d'Anthropic : il faut un compte payant pour l'IA.
+- Après mise à jour : `migrate`, `build_ui_i18n`, `collectstatic`.
+
 ## v1.6.0 — 7 décembre 2026
 
 Accessibilité — tout est désactivé par défaut, l'hôte choisit.

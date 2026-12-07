@@ -219,6 +219,8 @@ UI = {
     "Aucun besoin indiqué pour l'instant.": ('No needs mentioned yet.', 'Nessuna esigenza indicata per ora.', 'Posa moko te elobami naino.'),
     'Choisis au moins un besoin, ou réponds': ('Choose at least one need, or answer', "Scegli almeno un'esigenza, oppure rispondi", 'Pona ata posa moko, to zongisa'),
     'Non': ('No', 'No', 'Te'),
+    "🤖 Les questions posées à l'aide de Miel sont traitées par un service d'intelligence artificielle (Claude, d'Anthropic), avec l'étape en cours mais sans aucune donnée personnelle de vos invités.": ("🤖 Questions asked to Miel's help are processed by an artificial intelligence service (Claude, by Anthropic), with the current step but without any personal data about your guests.", "🤖 Le domande poste all'aiuto di Miel sono elaborate da un servizio di intelligenza artificiale (Claude, di Anthropic), con il passo in corso ma senza alcun dato personale dei tuoi invitati.", '🤖 Mituna oyo batunaka na lisalisi ya Miel esalemaka na intelligence artificielle (Claude, ya Anthropic), elongo na eteni oyo ozali, kasi kozanga ba données ya babyangami na yo.'),
+    "✨ Réponse rédigée par l'IA de Miel": ("✨ Answer written by Miel's AI", "✨ Risposta scritta dall'IA di Miel", '✨ Eyano ekomami na IA ya Miel'),
     "💡 Aide": ("💡 Help", "💡 Aiuto", "💡 Lisalisi"),
     "💬 Historique": ("💬 History", "💬 Cronologia", "💬 Lisolo"),
     "Récapitulatif": ("Summary", "Riepilogo", "Bokuse"),

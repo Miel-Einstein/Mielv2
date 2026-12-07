@@ -421,14 +421,15 @@
     $$('[data-act]', body).forEach(b => b.onclick = () => { const h = HL[+b.dataset.h]; act(h.res.found.actions[+b.dataset.act]); });
     $$('[data-alt]', body).forEach(b => b.onclick = () => openEntry(+b.dataset.alt, b.textContent));
     $$('[data-fb]', body).forEach(b => b.onclick = async () => { const h = HL[+b.dataset.h]; if (h.fb) return; h.fb = b.dataset.fb; drawHelp(body);
-      try { await api('/api/help/' + h.res.found.id + '/feedback/', { method: 'POST', json: { useful: h.fb === '1' } }); } catch (e) {} });
+      const f = h.res.found, url = f.ai ? '/api/help/ai/' + f.ai_id + '/feedback/' : '/api/help/' + f.id + '/feedback/';
+      try { await api(url, { method: 'POST', json: { useful: h.fb === '1' } }); } catch (e) {} });
     if (lastQ && lastQ.res && !lastQ.spoken) { lastQ.spoken = true; const m = $$('.msg.bot', body).pop(); voice.speak(m); }
   }
   function answerHTML(h, k) {
     const r = h.res;
     if (r.found) {
       const f = r.found;
-      return '<div class="msg bot"><span translate="no">' + esc(f.answer) + '</span>' +
+      return '<div class="msg bot"><span translate="no">' + esc(f.answer) + '</span>' + (f.ai ? '<div class="ai-note">✨ Réponse rédigée par l\'IA de Miel</div>' : '') +
         (f.actions.length ? '<div class="help-acts">' + f.actions.map((a, i) => '<button type="button" class="btn sm gold" translate="no" data-h="' + k + '" data-act="' + i + '">' + esc(a.label) + '</button>').join('') + '</div>' : '') +
         '<div class="help-fb">' + (h.fb ? (h.fb === '1' ? 'Merci ! 💛' : 'Merci, on va améliorer cette réponse.') : 'C\'était utile ? <button type="button" data-h="' + k + '" data-fb="1" aria-label="Oui">👍</button><button type="button" data-h="' + k + '" data-fb="0" aria-label="Non">👎</button>') + '</div></div>' +
         (r.alts.length ? '<div class="help-alts"><small>Tu voulais peut-être dire :</small>' + r.alts.map(a => '<button type="button" class="chip" translate="no" data-alt="' + a.id + '">' + esc(a.question) + '</button>').join('') + '</div>' : '');

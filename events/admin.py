@@ -92,7 +92,16 @@ class UnansweredQuestionAdmin(admin.ModelAdmin):
     list_filter = ("resolved", "lang")
     search_fields = ("text",)
     readonly_fields = ("normalized", "first_at", "last_at", "user", "event")
-    actions = ["mark_done"]
+    actions = ["ask_ai", "mark_done"]
+
+    @admin.action(description="🤖 Demander une proposition de réponse à l'IA")
+    def ask_ai(self, request, queryset):
+        from events.services import ai
+        if not cfg("AI_API_KEY"):
+            return self.message_user(request, "Aucune clé API : règle-la dans ⚙️ Configuration de Miel.", dj_messages.ERROR)
+        n = sum(ai.save_suggestion(ai.suggest(q.text, q.lang), source_question=q) for q in queryset[:10])
+        self.message_user(request, f"{n} proposition(s) prête(s) dans 💡 Propositions de l'IA." if n else
+                          "L'IA n'a pas pu répondre (clé, réseau ou compte gratuit PythonAnywhere ?).", dj_messages.SUCCESS if n else dj_messages.WARNING)
 
     @admin.display(description="Réponse")
     def answer_link(self, obj):
@@ -177,8 +186,8 @@ class SiteConfigForm(forms.ModelForm):
 
     def clean_ai_api_key(self):
         v = self.cleaned_data.get("ai_api_key", "")
-        if v and not v.startswith("sk-ant-"):
-            raise forms.ValidationError("Une clé API Anthropic commence par « sk-ant- ».")
+        if v and (len(v) < 20 or " " in v):
+            raise forms.ValidationError("Cette clé API semble incomplète : copie-la en entier depuis la Console Claude.")
         return v
 
     def save(self, commit=True):
@@ -266,3 +275,79 @@ class SiteConfigAdmin(admin.ModelAdmin):
         ok, msg = config_tests.run(what, request)
         (dj_messages.success if ok else dj_messages.error)(request, msg)
         return redirect(reverse("admin:events_siteconfig_change", args=[m.SiteConfig.load().pk]))
+
+
+# --------------------------------------------------------------------------- IA : réponses et propositions
+def _langs_table(d):
+    rows = "".join(format_html("<tr><th style='padding:4px 10px;text-align:left'>{}</th><td style='padding:4px 10px'>{}</td></tr>", k, v)
+                   for k, v in (d or {}).items())
+    return format_html("<table>{}</table>", format_html(rows)) if rows else "—"
+
+
+@admin.register(m.AIAnswer)
+class AIAnswerAdmin(admin.ModelAdmin):
+    list_display = ("question", "found", "useful", "lang", "entry", "created_at")
+    list_filter = ("found", "useful", "lang")
+    search_fields = ("question", "answer")
+    readonly_fields = [f.name for f in m.AIAnswer._meta.fields]
+    actions = ["ask_ai"]
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.action(description="🤖 Proposer une meilleure réponse (pour les 👎)")
+    def ask_ai(self, request, queryset):
+        from events.services import ai
+        n = sum(ai.save_suggestion(ai.suggest(a.question, a.lang, target=a.entry, bad_answer=a.answer), source_answer=a) for a in queryset[:10])
+        self.message_user(request, f"{n} proposition(s) prête(s) dans 💡 Propositions de l'IA.")
+
+
+@admin.register(m.HelpSuggestion)
+class HelpSuggestionAdmin(admin.ModelAdmin):
+    list_display = ("__str__", "kind", "status", "target", "created_at")
+    list_filter = ("status", "kind")
+    readonly_fields = ("kind", "target", "source_question", "source_answer", "reason", "questions", "answers", "keywords",
+                       "created_at", "decided_at", "decided_by")
+    fields = ("status", "kind", "target", "reason", "questions", "answers", "keywords", "payload", "source_question", "source_answer",
+              "created_at", "decided_at", "decided_by")
+    actions = ["approve", "reject"]
+
+    def has_add_permission(self, request):
+        return False
+
+    @admin.display(description="Question (toutes langues)")
+    def questions(self, obj):
+        return _langs_table((obj.payload or {}).get("question"))
+
+    @admin.display(description="Réponse (toutes langues)")
+    def answers(self, obj):
+        return _langs_table((obj.payload or {}).get("answer"))
+
+    @admin.display(description="Mots-clés")
+    def keywords(self, obj):
+        return (obj.payload or {}).get("keywords", "")
+
+    @admin.action(description="✅ Publier dans la base")
+    def approve(self, request, queryset):
+        from events.services import ai
+        n = 0
+        for s in queryset.filter(status="pending"):
+            ai.publish(s, request.user)
+            n += 1
+        self.message_user(request, f"{n} réponse(s) publiée(s) : Miel les utilise dès maintenant.")
+
+    @admin.action(description="❌ Rejeter")
+    def reject(self, request, queryset):
+        from django.utils import timezone
+        queryset.filter(status="pending").update(status="rejected", decided_by=request.user, decided_at=timezone.now())
+
+    def save_model(self, request, obj, form, change):
+        """Passer le statut à « Publiée » dans le formulaire publie aussi la réponse (après tes corrections du JSON)."""
+        from events.services import ai
+        if obj.status == "approved" and change and m.HelpSuggestion.objects.get(pk=obj.pk).status != "approved":
+            obj.status = "pending"
+            super().save_model(request, obj, form, change)
+            ai.publish(obj, request.user)
+            return
+        super().save_model(request, obj, form, change)
+
