@@ -3,7 +3,7 @@
 <div class="wrap"><div class="guest-page">
   <div class="gp-head">
     <h1>{% translate "Répondre à l’invitation" %}</h1>
-    <div class="muted">{{ event.title|tr:lang }}{% if event.date %} · {{ event.date|date:"l j F Y" }}{% endif %}</div>
+    <div class="muted">{{ event.title|tr:lang }}{% if event.date %} · {{ event.date|longdate:lang }}{% endif %}</div>
   </div>
   <form class="card grid" id="rsvpForm" novalidate>
     <div class="row">
@@ -38,7 +38,7 @@
     langsT:"{% translate 'Encore un petit détail…' %}",langsB:"{% translate 'Nous voulons que chacun se sente à l’aise à table et puisse discuter avec ses voisins 💬' %}",
     langsQ:"{% translate 'Dans quelles langues aimez-vous converser ?' %}",langsH:"{% translate 'Vous pouvez en choisir plusieurs, ou passer cette étape.' %}",
     other:"{% translate 'Autre' %}",cont:"{% translate '💖 Continuer' %}",skip:"{% translate 'Passer' %}",first:"{% translate 'Le prénom est obligatoire' %}"};
-  const LN={fr:'🇫🇷 Français',en:'🇬🇧 English',it:'🇮🇹 Italiano',ln:'🇨🇬 Lingála'};
+  const LN=Object.fromEntries((window.MIEL_LANGS||[]).map(([c,f,n])=>[c,f+' '+n]));
   let att=true,comps=[],kids=[];
   $('#kidsBlock').hidden=!C.kids_invited;
   const hint=a=>{if(a===''||a==null)return '';a=+a;if(a<C.age_with_parents)return T.withParents+(C.baby_chair?'':' '+T.noChair);if(C.kids_table&&a<=C.age_kids_max)return T.kidsTable;return T.adultSeat};

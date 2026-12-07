@@ -55,7 +55,7 @@ body.siteA{background:var(--paper);color:var(--ink2);font-family:'DM Sans',sans-
 {% block main %}
 <nav class="anchors" aria-label="Sections">{% if story %}<a href="#story">{% translate "Histoire" %}</a>{% endif %}{% if venues %}<a href="#events">{% translate "Programme" %}</a>{% endif %}<a href="{% url 'map' event.slug %}?lang={{ lang }}">{% translate "Y aller" %}</a><a href="#rsvp">RSVP</a></nav>
 <header class="hero">{% cover_img event "cover_image" "fimg hero-img" %}
-  <div>{% if event.subtitle|tr:lang %}<small>{{ event.subtitle|tr:lang }}</small>{% endif %}<h1>{{ event.title|tr:lang }}</h1>{% if event.date %}<div class="dt">{{ event.date|date:"l j F Y" }}</div>{% endif %}</div>
+  <div>{% if event.subtitle|tr:lang %}<small>{{ event.subtitle|tr:lang }}</small>{% endif %}<h1>{{ event.title|tr:lang }}</h1>{% if event.date %}<div class="dt">{{ event.date|longdate:lang }}</div>{% endif %}</div>
 </header>
 <div class="marquee" aria-hidden="true"><div class="marquee-track">{% for i in "12345678" %}<span>{{ event.title|tr:lang }}</span><span>●</span>{% endfor %}</div></div>
 {% include "events/partials/site_sections.html" %}

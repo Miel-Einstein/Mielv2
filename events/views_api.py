@@ -23,6 +23,7 @@ from events.services import alerter, notify, seating
 from events.services.defaults import CATEGORY_COLORS, reset_alerter
 from events.services.realtime import broadcast
 from events.config import cfg
+from events.languages import CODES as LANG_CODES
 
 
 # ---------------------------------------------------------------- outils
@@ -252,7 +253,7 @@ def event_detail(request, event):
                     focus[f] = {"x": round(num(v[f].get("x"), 0, 100, 50), 2), "y": round(num(v[f].get("y"), 0, 100, 50), 2), "z": round(num(v[f].get("z"), 1, 3, 1), 3)}
             event.cover_focus = focus
         elif k == "languages":
-            langs = [l for l in v if l in ("fr", "en", "it", "ln")]
+            langs = [l for l in v if l in LANG_CODES]
             if not langs:
                 return err("Choisissez au moins une langue")
             event.languages = langs

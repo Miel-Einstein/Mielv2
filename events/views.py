@@ -19,6 +19,7 @@ from events import serializers as S
 from django.contrib import messages
 
 from events.models import TRASH_DAYS, EventType, Event, Reaction, TermsAcceptance, UserSettings
+from events.languages import dj
 from events.ui_i18n import COOKIE as UI_COOKIE, UI_LANGS, ui_lang_for
 from events.services import pdf, seating
 from events.services import plan_svg as plan_render
@@ -318,7 +319,7 @@ def pick_lang(request, event):
     lang = (lang or "")[:2]
     if lang not in langs:
         lang = langs[0]
-    translation.activate(lang)
+    translation.activate(dj(lang))
     request.LANGUAGE_CODE = lang
     return lang
 
@@ -405,7 +406,7 @@ def card_preview(request, slug):
     lang = request.GET.get("lang") if request.GET.get("lang") in event.languages else event.languages[0]
     title = event.title_in(lang)
     sample = type("Sample", (), {"first_name": "Marie", "full_name": "Marie Dupont"})()
-    with translation.override(lang):
+    with translation.override(dj(lang)):
         return render(request, "events/partials/card.html", {
             "event": event, "lang": lang, "guest": sample, "venues": event.venues.all(), "song": S.song_data(event.song),
             "monogram": " & ".join(w[0] for w in title.replace("&", " ").split()[:2]) if title else "",

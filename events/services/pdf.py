@@ -4,6 +4,7 @@
 - plan_pdf : le plan de table (complet ou « noms seulement »).
 """
 from io import BytesIO
+import re
 from pathlib import Path
 
 import qrcode
@@ -24,6 +25,58 @@ from events.services.seating import SUPERVISOR, persons
 
 FONT_DIR = Path(settings.BASE_DIR) / "static" / "miel" / "fonts"
 _FONTS_READY = False
+CJK_FONT = Path(settings.BASE_DIR) / "events" / "fonts" / "NotoSansSC-Regular.ttf"
+CJK_CHARS = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uff00-\uffef\u3000-\u303f]")
+
+
+def has_cjk(text):
+    return bool(CJK_CHARS.search(str(text or "")))
+
+
+def cjk_canvas(*args, **kwargs):
+    """Canvas qui passe tout seul à la police chinoise/japonaise pour les textes qui en contiennent."""
+    from reportlab.pdfgen import canvas
+    from reportlab.pdfgen.textobject import PDFTextObject
+
+    class _Text(PDFTextObject):
+        def _swap(self, text, fn):
+            if has_cjk(text) and CJK_FONT.exists():
+                old = (self._fontname, self._fontsize)
+                self.setFont("CJK", old[1])
+                fn(text)
+                self.setFont(*old)
+            else:
+                fn(text)
+
+        def textLine(self, text=""):
+            self._swap(text, super().textLine)
+
+        def textOut(self, text):
+            self._swap(text, super().textOut)
+
+    class _Canvas(canvas.Canvas):
+        def _swap(self, fn, x, y, text, *a, **k):
+            if has_cjk(text) and CJK_FONT.exists():
+                old = (self._fontname, self._fontsize)
+                self.setFont("CJK", old[1])
+                fn(x, y, text, *a, **k)
+                self.setFont(*old)
+            else:
+                fn(x, y, text, *a, **k)
+
+        def drawString(self, x, y, text, *a, **k):
+            self._swap(super().drawString, x, y, text, *a, **k)
+
+        def drawCentredString(self, x, y, text, *a, **k):
+            self._swap(super().drawCentredString, x, y, text, *a, **k)
+
+        def drawRightString(self, x, y, text, *a, **k):
+            self._swap(super().drawRightString, x, y, text, *a, **k)
+
+        def beginText(self, x=0, y=0, direction=None):
+            return _Text(self, x, y, direction)
+
+    return _Canvas(*args, **kwargs)
 
 PALETTES = {
     "botanique": {"bg": "#fffdf8", "ph": "#e9d6b6", "ink": "#3a2a1d", "acc": "#9b7b5c", "box": "#fef6ea"},
@@ -35,6 +88,9 @@ LABELS = {
     "fr": {"dear": "Cher·e", "scan": "Scannez ou touchez le QR code : mur des vœux et vos photos", "plan": "Plan de table", "table": "Table", "seats": "places", "guest": "Invité·e", "type": "Type", "principal": "Invité principal", "accomp": "Accompagnant·e", "enfant": "Enfant", "supervisor": "Surveillance", "age": "ans"},
     "en": {"dear": "Dear", "scan": "Scan or tap the QR code: wish wall and your photos", "plan": "Seating plan", "table": "Table", "seats": "seats", "guest": "Guest", "type": "Type", "principal": "Main guest", "accomp": "Plus-one", "enfant": "Child", "supervisor": "Supervision", "age": "y/o"},
     "it": {"dear": "Caro/a", "scan": "Scansiona o tocca il QR code: muro degli auguri e le tue foto", "plan": "Piano dei tavoli", "table": "Tavolo", "seats": "posti", "guest": "Ospite", "type": "Tipo", "principal": "Ospite principale", "accomp": "Accompagnatore", "enfant": "Bambino", "supervisor": "Sorveglianza", "age": "anni"},
+    "zh": {"dear": "亲爱的", "scan": "扫描或点击二维码：祝福墙和你的照片", "plan": "座位表", "table": "桌", "seats": "座", "guest": "宾客", "type": "类型", "principal": "主宾", "accomp": "同行者", "enfant": "儿童", "supervisor": "看护", "age": "岁"},
+    "sw": {"dear": "Mpendwa", "scan": "Changanua au gusa msimbo wa QR: ukuta wa salamu na picha zako", "plan": "Mpangilio wa viti", "table": "Meza", "seats": "viti", "guest": "Mgeni", "type": "Aina", "principal": "Mgeni mkuu", "accomp": "Mwenza", "enfant": "Mtoto", "supervisor": "Usimamizi", "age": "miaka"},
+    "ja": {"dear": "親愛なる", "scan": "QRコードを読み取るかタップ：メッセージウォールとあなたの写真", "plan": "席次表", "table": "テーブル", "seats": "席", "guest": "ゲスト", "type": "種類", "principal": "主賓", "accomp": "同伴者", "enfant": "お子さま", "supervisor": "見守り", "age": "歳"},
     "ln": {"dear": "Ndeko", "scan": "Scanner mpo na lisango ya mabondeli", "plan": "Mokano ya bamesa", "table": "Mesa", "seats": "bitiyu", "guest": "Moto", "type": "Ndenge", "principal": "Moto ya liboso", "accomp": "Moninga", "enfant": "Mwana", "supervisor": "Mokengeli", "age": "mbula"},
 }
 
@@ -51,6 +107,8 @@ def _fonts():
     pdfmetrics.registerFont(TTFont("Sans-Bold", str(FONT_DIR / "DejaVuSans-Bold.ttf")))
     pdfmetrics.registerFont(TTFont("Serif", str(FONT_DIR / "DejaVuSerif.ttf")))
     pdfmetrics.registerFont(TTFont("Serif-Italic", str(FONT_DIR / "DejaVuSerif-Italic.ttf")))
+    if CJK_FONT.exists():
+        pdfmetrics.registerFont(TTFont("CJK", str(CJK_FONT)))
     _FONTS_READY = True
 
 
@@ -73,7 +131,7 @@ def card_pdf(event, guest, lang):
     from reportlab.pdfgen import canvas
 
     W, H = A6
-    c = canvas.Canvas(buf, pagesize=A6)
+    c = cjk_canvas(buf, pagesize=A6)
     c.setFillColor(colors.HexColor(pal["bg"]))
     c.rect(0, 0, W, H, stroke=0, fill=1)
     # bandeau photo, recadré comme à l'écran (point de cadrage + zoom)
@@ -110,7 +168,7 @@ def card_pdf(event, guest, lang):
         c.setFont("Sans", 8)
         from django.utils import formats, translation
 
-        with translation.override(lang if lang != "ln" else "fr"):
+        with translation.override({"ln": "fr", "zh": "zh-hans"}.get(lang, lang)):
             c.drawCentredString(W / 2, y, formats.date_format(event.date, "l j F Y"))
         y -= 0.45 * cm
     # lieux
@@ -218,7 +276,7 @@ def _photo_card_pdf(event, guest, lang):
     luxe = event.card_template == "luxe"
     gold, cream = colors.HexColor("#f3cd97" if luxe else "#e8d5b8"), colors.HexColor("#fff5ea")
     buf = BytesIO()
-    c = canvas.Canvas(buf, pagesize=A6)
+    c = cjk_canvas(buf, pagesize=A6)
     # fond : photo recadrée, sinon dégradé chaud
     drawn = False
     if event.cover_image:
@@ -252,7 +310,7 @@ def _photo_card_pdf(event, guest, lang):
         c.setFont(font, size)
         c.drawCentredString(W / 2, y, text)
 
-    with translation.override(lang):
+    with translation.override({"zh": "zh-hans", "ln": "fr"}.get(lang, lang)):
         title, subtitle = event.title_in(lang), event.subtitle_in(lang)
         message = t(event.card_message, lang) if event.card_message else ""
         theme = t(event.card_theme, lang) if event.card_theme else ""

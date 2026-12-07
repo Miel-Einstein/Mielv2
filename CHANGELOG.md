@@ -9,6 +9,19 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.4.0 — 7 décembre 2026
+
+- Trois nouvelles langues : **chinois simplifié** 🇨🇳, **swahili** 🇹🇿 et **japonais** 🇯🇵.
+  - Interface de l'organisateur (897 textes), pages des invités (carte, RSVP, mur, site, cadeaux, itinéraire).
+  - Aide de Miel (73 réponses) et recherche adaptée au chinois et au japonais (sans espaces entre les mots).
+  - E-mails (activation, mot de passe oublié), rappels de l'Alerter, message Telegram, message d'invitation à partager.
+  - Dates au bon format (« 2027年1月19日 火曜日 », « Jumanne 19 Januari 2027 »).
+  - PDF (plan de table, carte) : police Noto Sans SC pour les caractères chinois et japonais.
+  - Voix du bot en chinois, japonais et swahili si l'appareil en a une.
+- Liste des langues centralisée dans `events/languages.py` (drapeaux, noms, formats).
+- Traductions à faire relire par des personnes qui parlent chaque langue.
+- Après mise à jour : `build_translations`, `build_ui_i18n`, `load_help --update`, `collectstatic`.
+
 ## v1.3.0 — 7 décembre 2026
 
 - Inscription : le compte reste inactif jusqu'au clic sur le lien reçu par e-mail.

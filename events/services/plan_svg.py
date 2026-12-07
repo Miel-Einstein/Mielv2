@@ -10,6 +10,7 @@ render_pdf(...) produit un PDF A4 de plusieurs pages, sans couper une table en d
 """
 import base64
 import math
+import re
 from io import BytesIO
 from xml.sax.saxutils import escape
 
@@ -54,6 +55,12 @@ LABELS = {
            "kids": "children's table(s)", "honor": "Top table", "kids_name": "Children", "made": "Made with Miel", "sup": "Supervising adult", "page": "page"},
     "it": {"plan": "DISPOSIZIONE DEI TAVOLI", "thanks": "— Grazie di festeggiare con noi questo giorno —", "table": "TAVOLO", "tables": "tavoli", "guests": "invitati",
            "kids": "tavolo/i dei bambini", "honor": "Tavolo d'onore", "kids_name": "Bambini", "made": "Realizzato con Miel", "sup": "Adulto di sorveglianza", "page": "pagina"},
+    "zh": {"plan": "座位表", "thanks": "— 感谢你与我们共度这一天 —", "table": "桌", "tables": "桌", "guests": "位宾客",
+           "kids": "张儿童桌", "honor": "主桌", "kids_name": "儿童", "made": "由 Miel 制作", "sup": "看护成人", "page": "页"},
+    "sw": {"plan": "MPANGILIO WA VITI", "thanks": "— Asante kwa kusherehekea siku hii pamoja nasi —", "table": "MEZA", "tables": "meza", "guests": "wageni",
+           "kids": "meza ya/za watoto", "honor": "Meza kuu", "kids_name": "Watoto", "made": "Imetengenezwa na Miel", "sup": "Mtu mzima msimamizi", "page": "ukurasa"},
+    "ja": {"plan": "席次表", "thanks": "— この日を一緒にお祝いしてくださりありがとうございます —", "table": "テーブル", "tables": "卓", "guests": "名",
+           "kids": "卓のキッズテーブル", "honor": "メインテーブル", "kids_name": "キッズ", "made": "Miel で作成", "sup": "見守る大人", "page": "ページ"},
 }
 
 
@@ -112,8 +119,12 @@ def _monogram(event, lang):
 def _date_line(event, lang):
     parts = []
     if event.date:
-        with translation.override(lang if lang in ("fr", "en", "it") else "fr"):
-            parts.append(formats.date_format(event.date, "l j F Y").upper())
+        dj = {"zh": "zh-hans", "ja": "ja", "sw": "sw"}.get(lang, lang if lang in ("fr", "en", "it") else "fr")
+        with translation.override(dj):
+            if lang in ("zh", "ja"):  # 2027年1月19日 星期二 / 火曜日
+                parts.append(formats.date_format(event.date, "Y年n月j日 l"))
+            else:
+                parts.append(formats.date_format(event.date, "l j F Y").upper())
     venues = list(event.venues.all())
     if venues and venues[-1].address:
         segs = [x.strip() for x in venues[-1].address.split(",") if x.strip()]
@@ -455,7 +466,25 @@ def _register_svg_fonts():
         register_font(fam, normal, weight="normal", style="normal", rlgFontName=f"{fam}-n")
         register_font(fam, italic, weight="normal", style="italic", rlgFontName=f"{fam}-i")
         register_font(fam, b, weight="bold", style="normal", rlgFontName=f"{fam}-b")
+    from events.services.pdf import CJK_FONT
+    if CJK_FONT.exists():
+        for weight, style, suffix in (("normal", "normal", "n"), ("normal", "italic", "i"), ("bold", "normal", "b")):
+            register_font("Noto Sans SC", str(CJK_FONT), weight=weight, style=style, rlgFontName=f"NotoSansSC-{suffix}")
     _SVG_FONTS = True
+
+
+_TEXT_RE = re.compile(r'(<text\b[^>]*?)font-family="[^"]*"([^>]*>)([^<]*)(</text>)')
+
+
+def _cjk_fonts(svg):
+    """Dans le PDF, les textes en chinois ou japonais prennent la police Noto Sans SC (sinon : carrés vides)."""
+    from events.services.pdf import has_cjk
+
+    def fix(m):
+        if not has_cjk(m.group(3)):
+            return m.group(0)
+        return f'{m.group(1)}font-family="Noto Sans SC"{m.group(2)}{m.group(3)}{m.group(4)}'
+    return _TEXT_RE.sub(fix, svg)
 
 
 def render_pdf(event, style="jardin", lang="fr", photo=True, quotes=True, layout="cards", sort="prenom"):
@@ -469,7 +498,7 @@ def render_pdf(event, style="jardin", lang="fr", photo=True, quotes=True, layout
     c = canvas.Canvas(buf, pagesize=A4)
     c.setTitle(f"Plan de table — {event.title_in(lang)}")
     for page in render_pages(event, style, lang, photo, quotes, fonts=False, layout=layout, sort=sort):
-        drawing = svg2rlg(BytesIO(page.encode("utf-8")))
+        drawing = svg2rlg(BytesIO(_cjk_fonts(page).encode("utf-8")))
         scale = min(A4[0] / drawing.width, A4[1] / drawing.height)  # svglib peut compter en points plutôt qu'en pixels
         drawing.scale(scale, scale)
         drawing.width, drawing.height = A4

@@ -16,7 +16,15 @@ y a ai as avoir etre suis es sont ne n pas plus tres bien aussi encore deja moi 
 the a an of to in on for with and or is are be can could how what why when where do does i my me you your it this that please
 il lo la gli le un una di da in con per e o come cosa perche quando dove posso puoi mio mia tuo tua questo questa grazie
 na ya mpo ndenge nini ezali nakoki ngai yo
+kwa ni je vipi gani jinsi wapi lini nini kwenye katika au pia hii hiyo huu yangu wangu langu zangu yako wako lako
+ninaweza naweza unaweza ninawezaje ninajua tafadhali asante habari
 """.split())
+
+# Chinois et japonais : pas d'espaces entre les mots → on compare des paires de caractères (bigrammes)
+CJK_RE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]+")
+HIRAGANA_ONLY = re.compile(r"^[\u3040-\u309f]+$")
+CJK_STOP = set("""如何 怎么 怎样 什么 为什么 我的 我们 你们 可以 能否 是否 一个 这个 那个 哪里 在哪 请问 吗 呢 的 了
+どう どこ なぜ です ます でき ますか ください わたし 私の これ それ""".split())
 
 SYN = {  # mot (sans accent) -> forme commune
     "foto": "photo", "photos": "photo", "image": "photo", "images": "photo", "picture": "photo", "immagine": "photo", "elili": "photo", "bilili": "photo",
@@ -36,13 +44,43 @@ def norm(text):
     t = unicodedata.normalize("NFD", (text or "").lower())
     t = "".join(c for c in t if unicodedata.category(c) != "Mn")
     t = re.sub(r"[’'`]", " ", t)
-    t = re.sub(r"[^a-z0-9+]+", " ", t)
+    t = re.sub(r"[^a-z0-9+\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]+", " ", t)
     return " ".join(t.split())
+
+
+def _cjk_bigrams(run):
+    # On retire d'abord les mots vides (« 如何 », « どう »…) pour ne pas créer de paires à cheval dessus
+    for w in sorted(CJK_STOP, key=len, reverse=True):
+        run = run.replace(w, " ")
+    parts = [p for p in run.split() if p]
+    if len(parts) != 1:
+        return [b for p in parts for b in _cjk_bigrams(p)]
+    run = parts[0] if parts else ""
+    if not run:
+        return []
+    if len(run) == 1:
+        return [run]
+    out = []
+    for i in range(len(run) - 1):
+        b = run[i:i + 2]
+        if b in CJK_STOP or HIRAGANA_ONLY.match(b):
+            continue
+        out.append(b)
+    return out
 
 
 def tokens(text):
     out = []
     for w in norm(text).split():
+        if CJK_RE.search(w):  # mot latin collé à du chinois/japonais (« Miel的语言 ») : on sépare
+            for part in re.split(r"([\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]+)", w):
+                if not part:
+                    continue
+                if CJK_RE.fullmatch(part):
+                    out.extend(_cjk_bigrams(part))
+                elif part not in STOP and len(part) >= 2:
+                    out.append(SYN.get(part, part))
+            continue
         if w in STOP or len(w) < 2:
             continue
         w = SYN.get(w, w)
@@ -58,6 +96,8 @@ def _match(word, vocab):
     """Poids de la correspondance d'un mot de la question avec un ensemble de mots (exact, racine, faute de frappe)."""
     if word in vocab:
         return 1.0
+    if CJK_RE.search(word):  # pas de racine ni de faute de frappe pour les bigrammes
+        return 0.0
     st = _stem(word)
     if len(word) >= 4 and any(_stem(v) == st for v in vocab if len(v) >= 4):
         return 0.8
@@ -69,8 +109,11 @@ def _match(word, vocab):
 def _index(entry):
     kw = set(tokens(entry.keywords))
     qs = set()
-    for q in (entry.question or {}).values():
-        qs |= set(tokens(q))
+    for lang, q in (entry.question or {}).items():
+        t = set(tokens(q))
+        if lang in ("zh", "ja", "sw"):  # ces langues n'ont pas de mots-clés : la question en tient lieu
+            kw |= t
+        qs |= t
     an = set()
     for a in (entry.answer or {}).values():
         an |= set(tokens(a))
@@ -79,8 +122,10 @@ def _index(entry):
 
 # Questions dont les mots sont presque tous des mots vides : on les reconnaît à la phrase entière
 PHRASES = [
-    (re.compile(r"\b(qui (es|est|etes) (tu|vous)|tu (es|est) qui|t es qui|c est qui|qui (es|est) miel|presente(s)? toi|presentez vous|parle(s|z)? (moi|nous) de (toi|vous|miel)|dis moi qui tu es|tu t appelles?|comment tu t appelles?|ton nom|c est quoi miel|qu est ce que (c est )?miel|miel c est quoi|tu (es|est|sers|fais) (quoi|a quoi)|(a|à) quoi (tu )?sers|que fais tu|qu est ce que tu (fais|es)|tu (es|est) (un |une )?(ia|robot|humain|bot|vrai)|who are you|what is miel|what are you|tell me about (you|yourself|miel)|what do you do|are you (a )?(human|robot|bot|ai)|chi sei|cos e miel|che cos e miel|parlami di (te|miel)|cosa fai|sei (un )?(umano|robot)|nani ozali|miel ezali nini)\b"), "about"),
-    (re.compile(r"\b(comment (ca|tu|miel) (marche|fonctionne|fonctionnes)|ca marche comment|par ou (je )?commence|how (does it|do you) work|where do i start|come funziona|come funzioni|da dove comincio)\b"), "about-how"),
+    (re.compile(r"\b(qui (es|est|etes) (tu|vous)|tu (es|est) qui|t es qui|c est qui|qui (es|est) miel|presente(s)? toi|presentez vous|parle(s|z)? (moi|nous) de (toi|vous|miel)|dis moi qui tu es|tu t appelles?|comment tu t appelles?|ton nom|c est quoi miel|qu est ce que (c est )?miel|miel c est quoi|tu (es|est|sers|fais) (quoi|a quoi)|(a|à) quoi (tu )?sers|que fais tu|qu est ce que tu (fais|es)|tu (es|est) (un |une )?(ia|robot|humain|bot|vrai)|who are you|what is miel|what are you|tell me about (you|yourself|miel)|what do you do|are you (a )?(human|robot|bot|ai)|chi sei|cos e miel|che cos e miel|parlami di (te|miel)|cosa fai|sei (un )?(umano|robot)|nani ozali|miel ezali nini|wewe ni nani|miel ni nini|unafanya nini|wewe ni (roboti|binadamu|ai))\b"), "about"),
+    (re.compile(r"(你是谁|你是什么|miel是什么|miel 是什么|介绍一下你自己|你能做什么|你是机器人|あなたは誰|あなたはだれ|miel とは|mielとは|何ができ|自己紹介)"), "about"),
+    (re.compile(r"\b(comment (ca|tu|miel) (marche|fonctionne|fonctionnes)|ca marche comment|par ou (je )?commence|how (does it|do you) work|where do i start|come funziona|come funzioni|da dove comincio|inafanyaje kazi|unafanyaje kazi|nianzie wapi)\b"), "about-how"),
+    (re.compile(r"(怎么用|如何使用|从哪里开始|使い方|どうやって使|どこから始め)"), "about-how"),
 ]
 
 THIS_SECTION = {"section", "etape", "step", "sezione", "passo", "ici", "here", "qui", "remplir", "fill", "compilare", "cette", "this", "questa", "eteni", "bloque", "stuck", "bloccato"}
@@ -159,12 +204,23 @@ def log_unanswered(text, lang, context, user=None, event=None):
 
 def load_builtin(update=False):
     """Charge les réponses de départ (events/help_kb.py). Avec update=True, met à jour celles de Miel sans toucher à celles de l'admin."""
+    import copy
+
     from events.help_kb import ENTRIES
+    from events.help_kb_lang import EXTRA
     from events.models import HelpEntry
 
     n = 0
     for d in ENTRIES:
-        fields = {"category": d["cat"], "context": d["ctx"], "keywords": d["kw"], "question": d["q"], "answer": d["a"], "actions": d.get("actions", [])}
+        q, a, actions = dict(d["q"]), dict(d["a"]), copy.deepcopy(d.get("actions", []))
+        x = EXTRA.get(d["key"], {})  # chinois, swahili, japonais
+        q.update(x.get("q", {}))
+        a.update(x.get("a", {}))
+        for act, labels in zip(actions, x.get("actions", [])):
+            if isinstance(act.get("label"), dict):
+                act["label"] = {**act["label"], **labels}
+        kw = (d["kw"] + " " + x.get("kw", "")).strip()
+        fields = {"category": d["cat"], "context": d["ctx"], "keywords": kw, "question": q, "answer": a, "actions": actions}
         obj, created = HelpEntry.objects.get_or_create(key=d["key"], defaults=fields)
         if not created and update:
             for k, v in fields.items():

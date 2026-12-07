@@ -6,7 +6,7 @@
   const EV = window.EVENT;
   const BASE = '/api/e/' + EV.slug + '/';
   const UI_LOCALE = (window.MielUI && window.MielUI.locale) || 'fr-FR';
-  const LANGS = { fr: ['🇫🇷', 'Français'], en: ['🇬🇧', 'English'], it: ['🇮🇹', 'Italiano'], ln: ['🇨🇬', 'Lingala'] };
+  const LANGS = Object.fromEntries((window.MIEL_LANGS || [['fr', '🇫🇷', 'Français']]).map(([c, f, n]) => [c, [f, n]]));
   const TYPES = [['mariage', '💍', 'Mariage'], ['anniversaire', '🎂', 'Anniversaire'], ['bapteme', '🕊️', 'Baptême'], ['diner', '🍽️', 'Dîner au restaurant'], ['entreprise', '🏢', "Événement d'entreprise"]];
   const SERVICES = [['carte', '💌', "Carte d'invitation & RSVP", 1], ['cadeaux', '🎁', 'Liste de cadeaux'], ['tables', '🪑', 'Plan de table'], ['alerter', '⏰', 'Alerter (rappels & budget)'], ['mur', '💬', 'Mur des vœux & photos'], ['moments', '✨', 'Moments forts'], ['site', '🌐', 'Site du mariage', 0, 1]];
   let S = { step: 'accueil', log: [], paused: false };
@@ -40,7 +40,7 @@
       ui: b => { b.innerHTML = '<div class="row center"><button class="btn gold" data-a="go">C\'est parti ✨</button></div>'; b.querySelector('[data-a=go]').onclick = () => answer("C'est parti !"); } },
     { id: 'langue', label: 'Langue de Miel', ask: () => "Je te parle en quelle langue ? <i>Tu pourras la changer à tout moment dans 🎨 Préférences.</i>",
       ui: b => { const cur = document.documentElement.dataset.ui || 'fr';
-        b.innerHTML = '<div class="tiles-row" translate="no">' + [['fr', '🇫🇷', 'Français'], ['en', '🇬🇧', 'English'], ['it', '🇮🇹', 'Italiano'], ['ln', '🇨🇬', 'Lingála']].map(([k, f, n]) => tile(f, n, 'data-ul="' + k + '"', cur === k)).join('') + '</div>';
+        b.innerHTML = '<div class="tiles-row" translate="no">' + (window.MIEL_LANGS || []).map(([k, f, n]) => tile(f, n, 'data-ul="' + k + '"', cur === k)).join('') + '</div>';
         $$('[data-ul]', b).forEach(x => x.onclick = async () => { const k = x.dataset.ul;
           if (k === cur) return answer(x.textContent.trim());
           try { await api('/api/me/ui-lang/', { method: 'POST', json: { lang: k } }); } catch (e) { return toast(e.message); }
@@ -248,6 +248,9 @@
     const n = tr(EV.title, l), w = EV.type === 'mariage';
     if (l === 'en') return '✨🥂 ' + n + (w ? ' invite you to their wedding' : ' — you are invited') + ' ✨🥂\n\nWe would be delighted to have you with us. Could you please confirm your attendance?\n\n👉 ' + u + '\n\nLooking forward to seeing you ✨';
     if (l === 'it') return '✨🥂 ' + n + (w ? ' vi invitano al loro matrimonio' : ' — siete invitati') + ' ✨🥂\n\nSaremo felici di avervi con noi. Potete confermarci la vostra presenza?\n\n👉 ' + u + "\n\nNon vediamo l'ora di vedervi ✨";
+    if (l === 'zh') return '✨🥂 ' + n + (w ? ' 诚挚邀请您参加我们的婚礼' : ' 诚挚邀请您') + ' ✨🥂\n\n我们非常期待与您共度这一天。请您确认是否出席：\n\n👉 ' + u + '\n\n期待与您相见 ✨';
+    if (l === 'ja') return '✨🥂 ' + n + (w ? 'の結婚式へのご招待' : 'からのご招待') + ' ✨🥂\n\n皆さまにお越しいただけたら、とてもうれしいです。ご出欠をお知らせください。\n\n👉 ' + u + '\n\nお会いできるのを楽しみにしています ✨';
+    if (l === 'sw') return '✨🥂 ' + n + (w ? ' wanakualika kwenye harusi yao' : ' — umealikwa') + ' ✨🥂\n\nTutafurahi sana kuwa nawe. Tafadhali thibitisha kama utahudhuria:\n\n👉 ' + u + '\n\nTunatarajia kukuona ✨';
     if (l === 'ln' && w) return '✨🥂 ' + n + ' babengi bino na libunga la bolongani ✨🥂\n\nNa esengo, toko kosangisa mokolo wana elongo na bino. Okoki koyebisa biso soki oyeli?\n\n👉 ' + u + '\n\nTozali kozela bino ✨';
     return '✨🥂 ' + n + (w ? ' vous invitent à leur mariage' : ' — vous êtes invités') + " ✨🥂\n\nNous serions ravis de vous compter parmi nous. Pourriez-vous nous confirmer votre présence ?\n\n👉 " + u + "\n\nDans l'attente de vous retrouver ✨";
   }
@@ -321,14 +324,14 @@
   // ---------- voix du navigateur (synthèse vocale intégrée, gratuite)
   const voice = (() => {
     const synth = window.speechSynthesis, lang = (window.MielUI && window.MielUI.lang) || 'fr';
-    const CODES = { fr: 'fr', en: 'en', it: 'it' };
+    const CODES = { fr: 'fr', en: 'en', it: 'it', zh: 'zh', ja: 'ja', sw: 'sw' };  // lingala : pas de voix
     let on = false, rate = 1, last = '', lastText = '';
     try { on = localStorage.getItem('miel_voice') === '1'; rate = +(localStorage.getItem('miel_voice_rate') || 1); } catch (e) {}
     const supported = !!(synth && window.SpeechSynthesisUtterance);
     const pickVoice = () => {
       const code = CODES[lang]; if (!code) return null;
       const vs = synth.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith(code));
-      const good = /natural|neural|premium|enhanced|google|siri|amélie|amelie|thomas|alice|federica|samantha|daniel/i;
+      const good = /natural|neural|premium|enhanced|google|siri|amélie|amelie|thomas|alice|federica|samantha|daniel|tingting|kyoko|otoya|xiaoxiao|nanami/i;
       return vs.find(v => good.test(v.name) && v.localService === false) || vs.find(v => good.test(v.name)) || vs[0] || null;
     };
     // On ne lit que ce qui est dans la fenêtre du bot, et seulement une fois traduit dans la langue de l'interface
@@ -347,7 +350,7 @@
       const text = clean(src); if (!text) return;
       lastText = text; synth.cancel();
       const u = new SpeechSynthesisUtterance(text); const v = pickVoice();
-      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = ({ fr: 'fr-FR', en: 'en-GB', it: 'it-IT' })[lang];
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = ({ fr: 'fr-FR', en: 'en-GB', it: 'it-IT', zh: 'zh-CN', ja: 'ja-JP', sw: 'sw-TZ' })[lang];
       u.rate = rate; synth.speak(u);
     }
     function paint() {
@@ -366,6 +369,7 @@
         on = !on; try { localStorage.setItem('miel_voice', on ? '1' : '0'); } catch (e) {}
         paint();
         if (on && !CODES[lang]) toast('La voix n\'existe pas encore en lingala : les messages restent écrits.');
+        if (on && CODES[lang] && !synth.getVoices().some(v => (v.lang || '').toLowerCase().startsWith(CODES[lang]))) toast('Aucune voix installée pour cette langue sur cet appareil : les messages restent écrits.');
         if (on) speak($('#botBody .bot-ask') || $$('#botBody .msg.bot').pop()); else synth.cancel();
       },
       replay() { if (lastText) { const t = lastText; lastText = ''; speak(t); } else speak($('#botBody .bot-ask') || $$('#botBody .msg.bot').pop()); },

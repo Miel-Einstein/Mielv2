@@ -1,0 +1,418 @@
+#
+msgid ""
+msgstr ""
+"Language: zh\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Langue"
+msgstr "语言"
+
+msgid "Annuler"
+msgstr "撤销"
+
+msgid "Préparez-vous…"
+msgstr "准备好…"
+
+msgid "Bonjour"
+msgstr "你好"
+
+msgid "Dites-nous d’abord qui vous êtes 😊"
+msgstr "请先告诉我们你是谁 😊"
+
+msgid "Vœu supprimé"
+msgstr "祝福已删除"
+
+msgid "Envoyé ✦"
+msgstr "已发送 ✦"
+
+msgid "Merci"
+msgstr "谢谢"
+
+msgid "Votre carte personnalisée est prête 🎉"
+msgstr "你的专属邀请卡已准备好 🎉"
+
+msgid "Votre réponse a bien été enregistrée. Vous nous manquerez !"
+msgstr "你的回复已保存。我们会想念你的！"
+
+msgid "Télécharger ma carte"
+msgstr "下载我的邀请卡"
+
+msgid "En image"
+msgstr "保存为图片"
+
+msgid "Mur des vœux"
+msgstr "祝福墙"
+
+msgid "Y aller"
+msgstr "交通路线"
+
+msgid "Liste de cadeaux"
+msgstr "礼物清单"
+
+msgid "Préparation…"
+msgstr "准备中…"
+
+msgid "Je l’offre"
+msgstr "我来送"
+
+msgid "Déjà offert"
+msgstr "已有人送"
+
+msgid "Votre prénom et nom"
+msgstr "你的姓名"
+
+msgid "Quantité"
+msgstr "数量"
+
+msgid "Livraison"
+msgstr "配送"
+
+msgid "Merci ! Le cadeau est réservé 💛"
+msgstr "谢谢！礼物已为你预留 💛"
+
+msgid "Confirmer"
+msgstr "确认"
+
+msgid "restant(s)"
+msgstr "剩余"
+
+msgid "Carte"
+msgstr "地图"
+
+msgid "Distance"
+msgstr "距离"
+
+msgid "Direction"
+msgstr "方向"
+
+msgid "Arrivée estimée"
+msgstr "预计到达"
+
+msgid "Mode économie"
+msgstr "省电模式"
+
+msgid "Votre position reste sur votre téléphone : elle n’est jamais envoyée."
+msgstr "你的位置只保留在你的手机上，绝不会被发送。"
+
+msgid "La distance est calculée en ligne droite."
+msgstr "距离按直线计算。"
+
+msgid "Parcours de la journée"
+msgstr "今日路线"
+
+msgid "Me guider avec mon appli"
+msgstr "用我的应用导航"
+
+msgid "nord"
+msgstr "北"
+
+msgid "nord-est"
+msgstr "东北"
+
+msgid "est"
+msgstr "东"
+
+msgid "sud-est"
+msgstr "东南"
+
+msgid "sud"
+msgstr "南"
+
+msgid "sud-ouest"
+msgstr "西南"
+
+msgid "ouest"
+msgstr "西"
+
+msgid "nord-ouest"
+msgstr "西北"
+
+msgid ""
+"%(place)s commence dans %(min)s min, il vous reste environ %(eta)s min de "
+"trajet."
+msgstr "%(place)s 将在 %(min)s 分钟后开始，你大约还需要 %(eta)s 分钟到达。"
+
+msgid "Bienvenue"
+msgstr "欢迎"
+
+msgid "Vous êtes arrivé·e à"
+msgstr "你已到达"
+
+msgid "✅ Je suis arrivé·e"
+msgstr "✅ 我到了"
+
+msgid "💬 Laisser un vœu"
+msgstr "💬 留下祝福"
+
+msgid "Fermer"
+msgstr "关闭"
+
+msgid "Votre place vous attend 💛"
+msgstr "你的座位在等你 💛"
+
+msgid "Merci ! Les hôtes savent que vous êtes là."
+msgstr "谢谢！主人已知道你到了。"
+
+msgid "Activez la localisation pour vous voir sur la carte."
+msgstr "开启定位即可在地图上看到自己。"
+
+msgid "Position mise à jour moins souvent pour économiser la batterie"
+msgstr "为省电，位置更新频率较低"
+
+msgid "✧ AVEC TOUT NOTRE AMOUR ✧"
+msgstr "✧ 满怀爱意 ✧"
+
+msgid "Cher·e"
+msgstr "亲爱的"
+
+msgid "Avec joie, nous célébrons votre présence à nos côtés ! 🥂"
+msgstr "有你们在身边一起庆祝，我们满心欢喜！🥂"
+
+msgid "C'est aujourd'hui !"
+msgstr "就是今天！"
+
+msgid "Le grand jour approche !"
+msgstr "大日子快到了！"
+
+msgid "lieux de fête"
+msgstr "个庆祝场地"
+
+msgid "Lieu unique · Magie garantie ✨"
+msgstr "一个场地 · 精彩保证 ✨"
+
+msgid "CARTE D'INVITATION AU MARIAGE"
+msgstr "婚礼邀请函"
+
+msgid "CARTE D'INVITATION"
+msgstr "邀请函"
+
+msgid "Un grand merci pour votre réponse positive"
+msgstr "非常感谢你答应"
+
+msgid "Lieu unique · Célébration"
+msgstr "一个场地 · 欢庆"
+
+msgid "Ouvrir le mur des vœux"
+msgstr "打开祝福墙"
+
+msgid "Scannez ou touchez le QR code : mur des vœux et vos photos"
+msgstr "扫描或点击二维码：祝福墙和你的照片"
+
+msgid "Plus que…"
+msgstr "仅剩…"
+
+msgid "Jours"
+msgstr "天"
+
+msgid "Heures"
+msgstr "时"
+
+msgid "Min"
+msgstr "分"
+
+msgid "Sec"
+msgstr "秒"
+
+msgid "Notre histoire"
+msgstr "我们的故事"
+
+msgid "Notre histoire d’amour"
+msgstr "我们的爱情故事"
+
+msgid "Programme"
+msgstr "流程"
+
+msgid "Le programme de la journée"
+msgstr "当天流程"
+
+msgid "Musique"
+msgstr "音乐"
+
+msgid "La chanson de la fête"
+msgstr "当天的歌曲"
+
+msgid "Streamer sur"
+msgstr "在线收听"
+
+msgid "Serez-vous des nôtres ?"
+msgstr "你会来吗？"
+
+msgid "Répondre à l’invitation"
+msgstr "回复邀请"
+
+msgid "Prénom"
+msgstr "名字"
+
+msgid "Nom"
+msgstr "姓氏"
+
+msgid "E-mail (facultatif)"
+msgstr "邮箱（可选）"
+
+msgid "Téléphone (facultatif)"
+msgstr "电话（可选）"
+
+msgid "Serez-vous présent·e ?"
+msgstr "你会出席吗？"
+
+msgid "Oui, avec joie"
+msgstr "会，很高兴参加"
+
+msgid "Désolé·e, je ne pourrai pas"
+msgstr "抱歉，无法出席"
+
+msgid "Vous êtes…"
+msgstr "你是…"
+
+msgid "Accompagnant·e·s"
+msgstr "同行者"
+
+msgid "Vos enfants"
+msgstr "你的孩子"
+
+msgid "+ Ajouter un enfant"
+msgstr "+ 添加孩子"
+
+msgid "Un mot pour les hôtes (facultatif)"
+msgstr "给主人的留言（可选）"
+
+msgid "Vos vœux (facultatif)"
+msgstr "你的祝福（可选）"
+
+msgid "Envoyer ma réponse"
+msgstr "发送我的回复"
+
+msgid "Prénom de l’accompagnant·e"
+msgstr "同行者的名字"
+
+msgid "Âge"
+msgstr "年龄"
+
+msgid "reste avec ses parents"
+msgstr "与父母同坐"
+
+msgid "(sans chaise)"
+msgstr "（不占座位）"
+
+msgid "table des enfants"
+msgstr "儿童桌"
+
+msgid "place adulte"
+msgstr "成人座位"
+
+msgid "Encore un petit détail…"
+msgstr "还有一个小问题…"
+
+msgid ""
+"Nous voulons que chacun se sente à l’aise à table et puisse discuter avec "
+"ses voisins 💬"
+msgstr "我们希望每个人在餐桌上都感到自在，能和邻座聊天 💬"
+
+msgid "Dans quelles langues aimez-vous converser ?"
+msgstr "你喜欢用哪些语言聊天？"
+
+msgid "Vous pouvez en choisir plusieurs, ou passer cette étape."
+msgstr "可以选择多个，也可以跳过这一步。"
+
+msgid "Autre"
+msgstr "其他"
+
+msgid "💖 Continuer"
+msgstr "💖 继续"
+
+msgid "Passer"
+msgstr "跳过"
+
+msgid "Le prénom est obligatoire"
+msgstr "名字为必填项"
+
+msgid "Vœux flottants"
+msgstr "飘浮的祝福"
+
+msgid "Plein écran"
+msgstr "全屏"
+
+msgid "vœux"
+msgstr "条祝福"
+
+msgid "réactions"
+msgstr "个回应"
+
+msgid "Bientôt"
+msgstr "即将开始"
+
+msgid "Scannez pour laisser votre vœu 💛"
+msgstr "扫码留下你的祝福 💛"
+
+msgid "Histoire"
+msgstr "故事"
+
+msgid "Les mariés"
+msgstr "新人"
+
+msgid "Galerie"
+msgstr "相册"
+
+msgid "Nous nous marions"
+msgstr "我们要结婚了"
+
+msgid "Défiler"
+msgstr "向下滚动"
+
+msgid "Nos photos"
+msgstr "我们的照片"
+
+msgid "Merci d’être à nos côtés"
+msgstr "感谢你与我们同在"
+
+msgid "Retour en haut"
+msgstr "返回顶部"
+
+msgid "Messages d’amour de nos invités"
+msgstr "来自宾客的爱心留言"
+
+msgid "Écouter"
+msgstr "收听"
+
+msgid "Moments forts"
+msgstr "精彩时刻"
+
+msgid "Groupes connectés"
+msgstr "已关联的群组"
+
+msgid "Laissez un vœu"
+msgstr "留下祝福"
+
+msgid "Votre message…"
+msgstr "你的留言…"
+
+msgid "Envoyer mon vœu"
+msgstr "发送我的祝福"
+
+msgid ""
+"Vous n’avez pas votre carte ? Dites-nous qui vous êtes, une seule fois."
+msgstr "没有邀请卡？告诉我们你是谁，只需一次。"
+
+msgid "Reconnu·e grâce au QR code de votre carte."
+msgstr "已通过你邀请卡上的二维码识别。"
+
+msgid "Supprimer mon vœu"
+msgstr "删除我的祝福"
+
+msgid "Envoyer une photo ou une vidéo"
+msgstr "发送照片或视频"
+
+msgid "Photo envoyée aux mariés 📸"
+msgstr "照片已发送给新人 📸"
+
+msgid "Légende (facultatif)"
+msgstr "说明（可选）"
+
+msgid "Envoyé à"
+msgstr "已发送至"
+
+msgid "groupe(s) Telegram"
+msgstr "个 Telegram 群组"

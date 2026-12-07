@@ -47,7 +47,7 @@ body.siteB{background:var(--ivory);color:var(--charcoal);font-family:'Montserrat
 {% block bodyclass %}siteB{% endblock %}
 {% block main %}
 <header class="hero">{% cover_img event "cover_image" "fimg hero-img" %}
-  <div>{% if event.subtitle|tr:lang %}<small>{{ event.subtitle|tr:lang }}</small>{% endif %}<h1>{{ event.title|tr:lang }}</h1><div class="div"></div>{% if event.date %}<div class="dt">{{ event.date|date:"j F Y" }}</div>{% endif %}<a class="cta" href="{% url 'rsvp' event.slug %}?lang={{ lang }}">{% translate "Répondre à l’invitation" %}</a></div>
+  <div>{% if event.subtitle|tr:lang %}<small>{{ event.subtitle|tr:lang }}</small>{% endif %}<h1>{{ event.title|tr:lang }}</h1><div class="div"></div>{% if event.date %}<div class="dt">{{ event.date|shortdate:lang }}</div>{% endif %}<a class="cta" href="{% url 'rsvp' event.slug %}?lang={{ lang }}">{% translate "Répondre à l’invitation" %}</a></div>
 </header>
 {% include "events/partials/site_sections.html" %}
 {% endblock %}

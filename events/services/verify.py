@@ -41,6 +41,18 @@ TEXTS = {
            "intro": "Boyei malamu na Miel ! Mpo na kofungola compte na yo, ndimisa adresse e-mail na yo :",
            "button": "Fungola compte na ngai", "valid": "Lien oyo esalaka mbala moko kaka mpe ekosila na ngonga 24.",
            "ignore": "Soki ozali ye te osalaki compte na Miel, tika e-mail oyo.", "sign": "Équipe Miel"},
+    "zh": {"subject": "激活你的 Miel 账户 🐝", "hello": "{name}，你好 🐝",
+           "intro": "欢迎来到 Miel！请确认你的邮箱地址以激活账户：",
+           "button": "激活我的账户", "valid": "该链接只能使用一次，24 小时后失效。",
+           "ignore": "如果你没有在 Miel 上创建账户，请忽略此邮件。", "sign": "Miel 团队"},
+    "sw": {"subject": "Washa akaunti yako ya Miel 🐝", "hello": "Habari {name} 🐝",
+           "intro": "Karibu Miel! Ili kuwasha akaunti yako, tafadhali thibitisha anwani yako ya barua pepe:",
+           "button": "Washa akaunti yangu", "valid": "Kiungo hiki kinafanya kazi mara moja tu na kinaisha baada ya saa 24.",
+           "ignore": "Kama hukufungua akaunti ya Miel, puuza barua pepe hii.", "sign": "Timu ya Miel"},
+    "ja": {"subject": "Miel アカウントを有効にしてください 🐝", "hello": "{name} さん、こんにちは 🐝",
+           "intro": "Miel へようこそ！アカウントを有効にするため、メールアドレスを確認してください：",
+           "button": "アカウントを有効にする", "valid": "このリンクは1回のみ有効で、24時間で期限切れになります。",
+           "ignore": "Miel でアカウントを作成していない場合は、このメールを無視してください。", "sign": "Miel チーム"},
 }
 
 

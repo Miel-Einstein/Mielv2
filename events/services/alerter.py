@@ -43,6 +43,31 @@ MSG = {
 }
 
 
+# Chinois, swahili, japonais
+_NEW = {
+    "task_subject": {"zh": "⏰ 提醒：{title}", "sw": "⏰ Kikumbusho: {title}", "ja": "⏰ リマインダー：{title}"},
+    "task_body": {"zh": "你好 👋\n{role}\n任务：{title} — 截止 {due}\n活动：{event}\n如有疑问，请联系策划者：{email}",
+                  "sw": "Habari 👋\n{role}\nKazi: {title} — kabla ya {due}\nTukio: {event}\nUna swali? Wasiliana na mratibu: {email}",
+                  "ja": "こんにちは 👋\n{role}\nタスク：{title} — 期限 {due}\nイベント：{event}\nご不明な点は主催者へ：{email}"},
+    "role": {"zh": "角色：{name}", "sw": "Jukumu: {name}", "ja": "役割：{name}"},
+    "budget_subject": {"zh": "💰 预算已用 {pct}%", "sw": "💰 Bajeti imefika {pct}%", "ja": "💰 予算 {pct}%"},
+    "budget_body": {"zh": "你已使用 {used} {cur}，预算为 {budget} {cur}。", "sw": "Umetumia {used} {cur} kati ya {budget} {cur}.",
+                    "ja": "{budget} {cur} のうち {used} {cur} を使用しました。"},
+    "guests_subject": {"zh": "👥 回复延迟", "sw": "👥 Majibu yamechelewa", "ja": "👥 回答の遅れ"},
+    "guests_body": {"zh": "距活动 {off} 天时，{need} 位预期宾客中已确认 {conf} 位（{pct}%）。别忘了提醒尚未回复的宾客。",
+                    "sw": "Siku {off} kabla, watu {conf} wamethibitisha kati ya {need} wanaotarajiwa ({pct}%). Kumbuka kuwakumbusha wageni ambao hawajajibu.",
+                    "ja": "{off}日前の時点で、予定 {need} 人中 {conf} 人が出席確定（{pct}%）です。未回答のゲストへのリマインドをお忘れなく。"},
+    "photo_subject": {"zh": "📷 缺少照片", "sw": "📷 Picha haipo", "ja": "📷 写真がありません"},
+    "photo_body": {"zh": "精彩时刻「{m}」的照片尚未上传。", "sw": "Picha ya tukio «{m}» bado haijapakiwa.", "ja": "ハイライト「{m}」の写真がまだアップロードされていません。"},
+    "sched_body": {"zh": "精彩时刻「{m}」将在 {left} 内开始，但缺少照片。", "sw": "Tukio «{m}» linaanza baada ya chini ya {left} na picha yake haipo.",
+                   "ja": "ハイライト「{m}」が {left} 以内に始まりますが、写真がありません。"},
+    "kids_subject": {"zh": "👶 儿童桌", "sw": "👶 Meza ya watoto", "ja": "👶 キッズテーブル"},
+    "kids_body": {"zh": "还没有人被指定看护儿童桌。", "sw": "Bado hakuna aliyechaguliwa kuangalia meza ya watoto.", "ja": "キッズテーブルの見守り役がまだ決まっていません。"},
+}
+for _k, _v in _NEW.items():
+    MSG[_k].update(_v)
+
+
 def msg(key, lang, **kw):
     table = MSG[key]
     return table.get(lang, table["fr"]).format(**kw)

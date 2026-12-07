@@ -1,0 +1,418 @@
+#
+msgid ""
+msgstr ""
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "Langue"
+msgstr "言語"
+
+msgid "Annuler"
+msgstr "元に戻す"
+
+msgid "Préparez-vous…"
+msgstr "準備して…"
+
+msgid "Bonjour"
+msgstr "こんにちは"
+
+msgid "Dites-nous d’abord qui vous êtes 😊"
+msgstr "まずはお名前を教えてください 😊"
+
+msgid "Vœu supprimé"
+msgstr "メッセージを削除しました"
+
+msgid "Envoyé ✦"
+msgstr "送信しました ✦"
+
+msgid "Merci"
+msgstr "ありがとうございます"
+
+msgid "Votre carte personnalisée est prête 🎉"
+msgstr "あなた専用のカードができました 🎉"
+
+msgid "Votre réponse a bien été enregistrée. Vous nous manquerez !"
+msgstr "お返事を保存しました。お会いできず残念です！"
+
+msgid "Télécharger ma carte"
+msgstr "カードをダウンロード"
+
+msgid "En image"
+msgstr "画像で保存"
+
+msgid "Mur des vœux"
+msgstr "メッセージウォール"
+
+msgid "Y aller"
+msgstr "アクセス"
+
+msgid "Liste de cadeaux"
+msgstr "ギフトリスト"
+
+msgid "Préparation…"
+msgstr "準備中…"
+
+msgid "Je l’offre"
+msgstr "贈ります"
+
+msgid "Déjà offert"
+msgstr "贈呈済み"
+
+msgid "Votre prénom et nom"
+msgstr "お名前（姓名）"
+
+msgid "Quantité"
+msgstr "数量"
+
+msgid "Livraison"
+msgstr "配送"
+
+msgid "Merci ! Le cadeau est réservé 💛"
+msgstr "ありがとうございます！ギフトを予約しました 💛"
+
+msgid "Confirmer"
+msgstr "確定"
+
+msgid "restant(s)"
+msgstr "残り"
+
+msgid "Carte"
+msgstr "地図"
+
+msgid "Distance"
+msgstr "距離"
+
+msgid "Direction"
+msgstr "方向"
+
+msgid "Arrivée estimée"
+msgstr "到着予定"
+
+msgid "Mode économie"
+msgstr "省電力モード"
+
+msgid "Votre position reste sur votre téléphone : elle n’est jamais envoyée."
+msgstr "位置情報はスマホの中だけで使われ、送信されることはありません。"
+
+msgid "La distance est calculée en ligne droite."
+msgstr "距離は直線距離です。"
+
+msgid "Parcours de la journée"
+msgstr "本日のルート"
+
+msgid "Me guider avec mon appli"
+msgstr "地図アプリで案内"
+
+msgid "nord"
+msgstr "北"
+
+msgid "nord-est"
+msgstr "北東"
+
+msgid "est"
+msgstr "東"
+
+msgid "sud-est"
+msgstr "南東"
+
+msgid "sud"
+msgstr "南"
+
+msgid "sud-ouest"
+msgstr "南西"
+
+msgid "ouest"
+msgstr "西"
+
+msgid "nord-ouest"
+msgstr "北西"
+
+msgid ""
+"%(place)s commence dans %(min)s min, il vous reste environ %(eta)s min de "
+"trajet."
+msgstr "%(place)s はあと %(min)s 分で始まります。到着まで約 %(eta)s 分です。"
+
+msgid "Bienvenue"
+msgstr "ようこそ"
+
+msgid "Vous êtes arrivé·e à"
+msgstr "到着しました："
+
+msgid "✅ Je suis arrivé·e"
+msgstr "✅ 到着しました"
+
+msgid "💬 Laisser un vœu"
+msgstr "💬 メッセージを書く"
+
+msgid "Fermer"
+msgstr "閉じる"
+
+msgid "Votre place vous attend 💛"
+msgstr "お席でお待ちしています 💛"
+
+msgid "Merci ! Les hôtes savent que vous êtes là."
+msgstr "ありがとうございます！到着をお伝えしました。"
+
+msgid "Activez la localisation pour vous voir sur la carte."
+msgstr "位置情報をオンにすると地図に表示されます。"
+
+msgid "Position mise à jour moins souvent pour économiser la batterie"
+msgstr "省電力のため位置情報の更新を減らしています"
+
+msgid "✧ AVEC TOUT NOTRE AMOUR ✧"
+msgstr "✧ 心からの愛をこめて ✧"
+
+msgid "Cher·e"
+msgstr "親愛なる"
+
+msgid "Avec joie, nous célébrons votre présence à nos côtés ! 🥂"
+msgstr "皆さまと一緒にお祝いできることが、何よりの喜びです！🥂"
+
+msgid "C'est aujourd'hui !"
+msgstr "いよいよ今日です！"
+
+msgid "Le grand jour approche !"
+msgstr "特別な日がもうすぐです！"
+
+msgid "lieux de fête"
+msgstr "か所の会場"
+
+msgid "Lieu unique · Magie garantie ✨"
+msgstr "会場はひとつ · 素敵な時間をお約束 ✨"
+
+msgid "CARTE D'INVITATION AU MARIAGE"
+msgstr "結婚式のご招待"
+
+msgid "CARTE D'INVITATION"
+msgstr "ご招待"
+
+msgid "Un grand merci pour votre réponse positive"
+msgstr "ご出席のお返事をありがとうございます"
+
+msgid "Lieu unique · Célébration"
+msgstr "会場はひとつ · お祝い"
+
+msgid "Ouvrir le mur des vœux"
+msgstr "メッセージウォールを開く"
+
+msgid "Scannez ou touchez le QR code : mur des vœux et vos photos"
+msgstr "QRコードを読み取るかタップ：メッセージウォールとあなたの写真"
+
+msgid "Plus que…"
+msgstr "あと…"
+
+msgid "Jours"
+msgstr "日"
+
+msgid "Heures"
+msgstr "時間"
+
+msgid "Min"
+msgstr "分"
+
+msgid "Sec"
+msgstr "秒"
+
+msgid "Notre histoire"
+msgstr "ふたりの物語"
+
+msgid "Notre histoire d’amour"
+msgstr "ふたりのラブストーリー"
+
+msgid "Programme"
+msgstr "プログラム"
+
+msgid "Le programme de la journée"
+msgstr "当日のプログラム"
+
+msgid "Musique"
+msgstr "音楽"
+
+msgid "La chanson de la fête"
+msgstr "この日の一曲"
+
+msgid "Streamer sur"
+msgstr "配信で聴く"
+
+msgid "Serez-vous des nôtres ?"
+msgstr "ご出席いただけますか？"
+
+msgid "Répondre à l’invitation"
+msgstr "招待状に返信"
+
+msgid "Prénom"
+msgstr "名"
+
+msgid "Nom"
+msgstr "姓"
+
+msgid "E-mail (facultatif)"
+msgstr "メール（任意）"
+
+msgid "Téléphone (facultatif)"
+msgstr "電話（任意）"
+
+msgid "Serez-vous présent·e ?"
+msgstr "ご出席されますか？"
+
+msgid "Oui, avec joie"
+msgstr "はい、喜んで"
+
+msgid "Désolé·e, je ne pourrai pas"
+msgstr "申し訳ありませんが、欠席します"
+
+msgid "Vous êtes…"
+msgstr "あなたは…"
+
+msgid "Accompagnant·e·s"
+msgstr "同伴者"
+
+msgid "Vos enfants"
+msgstr "お子さま"
+
+msgid "+ Ajouter un enfant"
+msgstr "+ お子さまを追加"
+
+msgid "Un mot pour les hôtes (facultatif)"
+msgstr "主催者へのメッセージ（任意）"
+
+msgid "Vos vœux (facultatif)"
+msgstr "お祝いメッセージ（任意）"
+
+msgid "Envoyer ma réponse"
+msgstr "返信を送る"
+
+msgid "Prénom de l’accompagnant·e"
+msgstr "同伴者の名前"
+
+msgid "Âge"
+msgstr "年齢"
+
+msgid "reste avec ses parents"
+msgstr "保護者と同席"
+
+msgid "(sans chaise)"
+msgstr "（席なし）"
+
+msgid "table des enfants"
+msgstr "キッズテーブル"
+
+msgid "place adulte"
+msgstr "大人の席"
+
+msgid "Encore un petit détail…"
+msgstr "あともう一つだけ…"
+
+msgid ""
+"Nous voulons que chacun se sente à l’aise à table et puisse discuter avec "
+"ses voisins 💬"
+msgstr "テーブルで皆さまがくつろいで、隣の方とお話しできるようにしたいと思っています 💬"
+
+msgid "Dans quelles langues aimez-vous converser ?"
+msgstr "話しやすい言語はどれですか？"
+
+msgid "Vous pouvez en choisir plusieurs, ou passer cette étape."
+msgstr "複数選べます。スキップしてもかまいません。"
+
+msgid "Autre"
+msgstr "その他"
+
+msgid "💖 Continuer"
+msgstr "💖 続ける"
+
+msgid "Passer"
+msgstr "スキップ"
+
+msgid "Le prénom est obligatoire"
+msgstr "名前は必須です"
+
+msgid "Vœux flottants"
+msgstr "ふわふわメッセージ"
+
+msgid "Plein écran"
+msgstr "全画面"
+
+msgid "vœux"
+msgstr "件のメッセージ"
+
+msgid "réactions"
+msgstr "件のリアクション"
+
+msgid "Bientôt"
+msgstr "まもなく"
+
+msgid "Scannez pour laisser votre vœu 💛"
+msgstr "読み取ってメッセージを残してね 💛"
+
+msgid "Histoire"
+msgstr "ストーリー"
+
+msgid "Les mariés"
+msgstr "ふたり"
+
+msgid "Galerie"
+msgstr "ギャラリー"
+
+msgid "Nous nous marions"
+msgstr "結婚します"
+
+msgid "Défiler"
+msgstr "下にスクロール"
+
+msgid "Nos photos"
+msgstr "わたしたちの写真"
+
+msgid "Merci d’être à nos côtés"
+msgstr "一緒にいてくださりありがとうございます"
+
+msgid "Retour en haut"
+msgstr "ページの先頭へ"
+
+msgid "Messages d’amour de nos invités"
+msgstr "ゲストからの愛のメッセージ"
+
+msgid "Écouter"
+msgstr "聴く"
+
+msgid "Moments forts"
+msgstr "ハイライト"
+
+msgid "Groupes connectés"
+msgstr "連携済みのグループ"
+
+msgid "Laissez un vœu"
+msgstr "メッセージを書く"
+
+msgid "Votre message…"
+msgstr "メッセージ…"
+
+msgid "Envoyer mon vœu"
+msgstr "メッセージを送る"
+
+msgid ""
+"Vous n’avez pas votre carte ? Dites-nous qui vous êtes, une seule fois."
+msgstr "カードをお持ちでない方は、一度だけお名前を教えてください。"
+
+msgid "Reconnu·e grâce au QR code de votre carte."
+msgstr "カードのQRコードで確認しました。"
+
+msgid "Supprimer mon vœu"
+msgstr "メッセージを削除"
+
+msgid "Envoyer une photo ou une vidéo"
+msgstr "写真や動画を送る"
+
+msgid "Photo envoyée aux mariés 📸"
+msgstr "写真をふたりに送りました 📸"
+
+msgid "Légende (facultatif)"
+msgstr "キャプション（任意）"
+
+msgid "Envoyé à"
+msgstr "送信先"
+
+msgid "groupe(s) Telegram"
+msgstr "件の Telegram グループ"

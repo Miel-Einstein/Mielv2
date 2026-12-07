@@ -1,0 +1,420 @@
+#
+msgid ""
+msgstr ""
+"Language: sw\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Langue"
+msgstr "Lugha"
+
+msgid "Annuler"
+msgstr "Tendua"
+
+msgid "Préparez-vous…"
+msgstr "Jiandae…"
+
+msgid "Bonjour"
+msgstr "Habari"
+
+msgid "Dites-nous d’abord qui vous êtes 😊"
+msgstr "Kwanza tuambie wewe ni nani 😊"
+
+msgid "Vœu supprimé"
+msgstr "Salamu imefutwa"
+
+msgid "Envoyé ✦"
+msgstr "Imetumwa ✦"
+
+msgid "Merci"
+msgstr "Asante"
+
+msgid "Votre carte personnalisée est prête 🎉"
+msgstr "Kadi yako binafsi iko tayari 🎉"
+
+msgid "Votre réponse a bien été enregistrée. Vous nous manquerez !"
+msgstr "Jibu lako limehifadhiwa. Tutakukosa!"
+
+msgid "Télécharger ma carte"
+msgstr "Pakua kadi yangu"
+
+msgid "En image"
+msgstr "Kama picha"
+
+msgid "Mur des vœux"
+msgstr "Ukuta wa salamu"
+
+msgid "Y aller"
+msgstr "Jinsi ya kufika"
+
+msgid "Liste de cadeaux"
+msgstr "Orodha ya zawadi"
+
+msgid "Préparation…"
+msgstr "Inaandaliwa…"
+
+msgid "Je l’offre"
+msgstr "Nitaitoa"
+
+msgid "Déjà offert"
+msgstr "Imeshatolewa"
+
+msgid "Votre prénom et nom"
+msgstr "Jina lako kamili"
+
+msgid "Quantité"
+msgstr "Idadi"
+
+msgid "Livraison"
+msgstr "Kufikisha"
+
+msgid "Merci ! Le cadeau est réservé 💛"
+msgstr "Asante! Zawadi imehifadhiwa 💛"
+
+msgid "Confirmer"
+msgstr "Thibitisha"
+
+msgid "restant(s)"
+msgstr "imebaki"
+
+msgid "Carte"
+msgstr "Ramani"
+
+msgid "Distance"
+msgstr "Umbali"
+
+msgid "Direction"
+msgstr "Mwelekeo"
+
+msgid "Arrivée estimée"
+msgstr "Muda wa kufika"
+
+msgid "Mode économie"
+msgstr "Kuokoa betri"
+
+msgid "Votre position reste sur votre téléphone : elle n’est jamais envoyée."
+msgstr "Mahali ulipo panabaki kwenye simu yako: hapatumwi kamwe."
+
+msgid "La distance est calculée en ligne droite."
+msgstr "Umbali unapimwa kwa mstari ulionyooka."
+
+msgid "Parcours de la journée"
+msgstr "Njia ya leo"
+
+msgid "Me guider avec mon appli"
+msgstr "Niongoze kwa programu yangu"
+
+msgid "nord"
+msgstr "kaskazini"
+
+msgid "nord-est"
+msgstr "kaskazini-mashariki"
+
+msgid "est"
+msgstr "mashariki"
+
+msgid "sud-est"
+msgstr "kusini-mashariki"
+
+msgid "sud"
+msgstr "kusini"
+
+msgid "sud-ouest"
+msgstr "kusini-magharibi"
+
+msgid "ouest"
+msgstr "magharibi"
+
+msgid "nord-ouest"
+msgstr "kaskazini-magharibi"
+
+msgid ""
+"%(place)s commence dans %(min)s min, il vous reste environ %(eta)s min de "
+"trajet."
+msgstr ""
+"%(place)s inaanza baada ya dakika %(min)s, na umebakiza takriban dakika "
+"%(eta)s."
+
+msgid "Bienvenue"
+msgstr "Karibu"
+
+msgid "Vous êtes arrivé·e à"
+msgstr "Umefika"
+
+msgid "✅ Je suis arrivé·e"
+msgstr "✅ Nimefika"
+
+msgid "💬 Laisser un vœu"
+msgstr "💬 Acha salamu"
+
+msgid "Fermer"
+msgstr "Funga"
+
+msgid "Votre place vous attend 💛"
+msgstr "Kiti chako kinakusubiri 💛"
+
+msgid "Merci ! Les hôtes savent que vous êtes là."
+msgstr "Asante! Wenyeji wanajua umefika."
+
+msgid "Activez la localisation pour vous voir sur la carte."
+msgstr "Washa mahali ulipo ili ujione kwenye ramani."
+
+msgid "Position mise à jour moins souvent pour économiser la batterie"
+msgstr "Mahali panasasishwa mara chache ili kuokoa betri"
+
+msgid "✧ AVEC TOUT NOTRE AMOUR ✧"
+msgstr "✧ KWA UPENDO WETU WOTE ✧"
+
+msgid "Cher·e"
+msgstr "Mpendwa"
+
+msgid "Avec joie, nous célébrons votre présence à nos côtés ! 🥂"
+msgstr "Tunafurahi sana kusherehekea tukiwa nanyi kando yetu! 🥂"
+
+msgid "C'est aujourd'hui !"
+msgstr "Ni leo!"
+
+msgid "Le grand jour approche !"
+msgstr "Siku kuu inakaribia!"
+
+msgid "lieux de fête"
+msgstr "maeneo ya sherehe"
+
+msgid "Lieu unique · Magie garantie ✨"
+msgstr "Ukumbi mmoja · Uchawi umehakikishwa ✨"
+
+msgid "CARTE D'INVITATION AU MARIAGE"
+msgstr "MWALIKO WA HARUSI"
+
+msgid "CARTE D'INVITATION"
+msgstr "MWALIKO"
+
+msgid "Un grand merci pour votre réponse positive"
+msgstr "Asante sana kwa kukubali"
+
+msgid "Lieu unique · Célébration"
+msgstr "Ukumbi mmoja · Sherehe"
+
+msgid "Ouvrir le mur des vœux"
+msgstr "Fungua ukuta wa salamu"
+
+msgid "Scannez ou touchez le QR code : mur des vœux et vos photos"
+msgstr "Changanua au gusa msimbo wa QR: ukuta wa salamu na picha zako"
+
+msgid "Plus que…"
+msgstr "Zimebaki…"
+
+msgid "Jours"
+msgstr "Siku"
+
+msgid "Heures"
+msgstr "Saa"
+
+msgid "Min"
+msgstr "Dak"
+
+msgid "Sec"
+msgstr "Sek"
+
+msgid "Notre histoire"
+msgstr "Hadithi yetu"
+
+msgid "Notre histoire d’amour"
+msgstr "Hadithi yetu ya mapenzi"
+
+msgid "Programme"
+msgstr "Ratiba"
+
+msgid "Le programme de la journée"
+msgstr "Ratiba ya siku"
+
+msgid "Musique"
+msgstr "Muziki"
+
+msgid "La chanson de la fête"
+msgstr "Wimbo wa siku"
+
+msgid "Streamer sur"
+msgstr "Sikiliza kwenye"
+
+msgid "Serez-vous des nôtres ?"
+msgstr "Utajiunga nasi?"
+
+msgid "Répondre à l’invitation"
+msgstr "Jibu mwaliko"
+
+msgid "Prénom"
+msgstr "Jina la kwanza"
+
+msgid "Nom"
+msgstr "Jina la ukoo"
+
+msgid "E-mail (facultatif)"
+msgstr "Barua pepe (si lazima)"
+
+msgid "Téléphone (facultatif)"
+msgstr "Simu (si lazima)"
+
+msgid "Serez-vous présent·e ?"
+msgstr "Utahudhuria?"
+
+msgid "Oui, avec joie"
+msgstr "Ndiyo, kwa furaha"
+
+msgid "Désolé·e, je ne pourrai pas"
+msgstr "Samahani, sitaweza"
+
+msgid "Vous êtes…"
+msgstr "Wewe ni…"
+
+msgid "Accompagnant·e·s"
+msgstr "Wenza"
+
+msgid "Vos enfants"
+msgstr "Watoto wako"
+
+msgid "+ Ajouter un enfant"
+msgstr "+ Ongeza mtoto"
+
+msgid "Un mot pour les hôtes (facultatif)"
+msgstr "Ujumbe kwa wenyeji (si lazima)"
+
+msgid "Vos vœux (facultatif)"
+msgstr "Salamu zako (si lazima)"
+
+msgid "Envoyer ma réponse"
+msgstr "Tuma jibu langu"
+
+msgid "Prénom de l’accompagnant·e"
+msgstr "Jina la mwenza"
+
+msgid "Âge"
+msgstr "Umri"
+
+msgid "reste avec ses parents"
+msgstr "anakaa na wazazi"
+
+msgid "(sans chaise)"
+msgstr "(bila kiti)"
+
+msgid "table des enfants"
+msgstr "meza ya watoto"
+
+msgid "place adulte"
+msgstr "kiti cha mtu mzima"
+
+msgid "Encore un petit détail…"
+msgstr "Jambo moja dogo zaidi…"
+
+msgid ""
+"Nous voulons que chacun se sente à l’aise à table et puisse discuter avec "
+"ses voisins 💬"
+msgstr "Tunataka kila mtu ajisikie huru mezani na aongee na majirani zake 💬"
+
+msgid "Dans quelles langues aimez-vous converser ?"
+msgstr "Unapenda kuzungumza kwa lugha zipi?"
+
+msgid "Vous pouvez en choisir plusieurs, ou passer cette étape."
+msgstr "Unaweza kuchagua kadhaa, au kuruka hatua hii."
+
+msgid "Autre"
+msgstr "Nyingine"
+
+msgid "💖 Continuer"
+msgstr "💖 Endelea"
+
+msgid "Passer"
+msgstr "Ruka"
+
+msgid "Le prénom est obligatoire"
+msgstr "Jina la kwanza linahitajika"
+
+msgid "Vœux flottants"
+msgstr "Salamu zinazoelea"
+
+msgid "Plein écran"
+msgstr "Skrini nzima"
+
+msgid "vœux"
+msgstr "salamu"
+
+msgid "réactions"
+msgstr "maoni"
+
+msgid "Bientôt"
+msgstr "Inakuja"
+
+msgid "Scannez pour laisser votre vœu 💛"
+msgstr "Changanua uache salamu yako 💛"
+
+msgid "Histoire"
+msgstr "Hadithi"
+
+msgid "Les mariés"
+msgstr "Maharusi"
+
+msgid "Galerie"
+msgstr "Albamu"
+
+msgid "Nous nous marions"
+msgstr "Tunafunga ndoa"
+
+msgid "Défiler"
+msgstr "Shuka chini"
+
+msgid "Nos photos"
+msgstr "Picha zetu"
+
+msgid "Merci d’être à nos côtés"
+msgstr "Asante kwa kuwa nasi"
+
+msgid "Retour en haut"
+msgstr "Rudi juu"
+
+msgid "Messages d’amour de nos invités"
+msgstr "Jumbe za upendo kutoka kwa wageni wetu"
+
+msgid "Écouter"
+msgstr "Sikiliza"
+
+msgid "Moments forts"
+msgstr "Matukio makuu"
+
+msgid "Groupes connectés"
+msgstr "Vikundi vilivyounganishwa"
+
+msgid "Laissez un vœu"
+msgstr "Acha salamu"
+
+msgid "Votre message…"
+msgstr "Ujumbe wako…"
+
+msgid "Envoyer mon vœu"
+msgstr "Tuma salamu yangu"
+
+msgid ""
+"Vous n’avez pas votre carte ? Dites-nous qui vous êtes, une seule fois."
+msgstr "Huna kadi yako? Tuambie wewe ni nani, mara moja tu."
+
+msgid "Reconnu·e grâce au QR code de votre carte."
+msgstr "Umetambuliwa kupitia msimbo wa QR kwenye kadi yako."
+
+msgid "Supprimer mon vœu"
+msgstr "Futa salamu yangu"
+
+msgid "Envoyer une photo ou une vidéo"
+msgstr "Tuma picha au video"
+
+msgid "Photo envoyée aux mariés 📸"
+msgstr "Picha imetumwa kwa maharusi 📸"
+
+msgid "Légende (facultatif)"
+msgstr "Maelezo (si lazima)"
+
+msgid "Envoyé à"
+msgstr "Imetumwa kwa"
+
+msgid "groupe(s) Telegram"
+msgstr "kikundi/vikundi vya Telegram"

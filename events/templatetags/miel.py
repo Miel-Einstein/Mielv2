@@ -40,3 +40,32 @@ def days_until(d):
         return None
     n = (d - timezone.localdate()).days
     return n if n >= 0 else None
+
+
+@register.filter
+def lang_flag(code):
+    """Drapeau d'une langue (🇫🇷, 🇨🇳…)."""
+    from events.languages import FLAGS
+    return FLAGS.get(code, "🌐")
+
+
+@register.filter
+def longdate(value, lang=""):
+    """Date longue selon la langue : « samedi 29 août 2026 », « 2026年8月29日 土曜日 »."""
+    from django.utils import formats
+    if not value:
+        return ""
+    if lang in ("zh", "ja"):
+        return formats.date_format(value, "Y年n月j日 l")
+    return formats.date_format(value, "l j F Y")
+
+
+@register.filter
+def shortdate(value, lang=""):
+    from django.utils import formats
+    if not value:
+        return ""
+    if lang in ("zh", "ja"):
+        return formats.date_format(value, "Y年n月j日")
+    return formats.date_format(value, "j F Y")
+

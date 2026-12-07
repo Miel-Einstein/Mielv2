@@ -102,9 +102,14 @@ LANGUAGES = [
     ("en", "English"),
     ("it", "Italiano"),
     ("ln", "Lingála"),
+    ("zh", "中文"),
+    ("sw", "Kiswahili"),
+    ("ja", "日本語"),
 ]
 EXTRA_LANG_INFO = {
     "ln": {"bidi": False, "code": "ln", "name": "Lingala", "name_local": "Lingála"},
+    # Chinois simplifié sous le code court « zh » (Django connaît zh-hans)
+    "zh": {"bidi": False, "code": "zh", "name": "Chinese", "name_local": "中文"},
 }
 import django.conf.locale  # noqa: E402
 

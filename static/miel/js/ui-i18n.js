@@ -5,7 +5,7 @@
  * Les zones marquées translate="no" (noms, textes saisis par l'organisateur) ne sont pas touchées. */
 (function () {
   const root = document.documentElement, lang = root.dataset.ui || 'fr', D = window.MIEL_UI;
-  window.MielUI = { lang, locale: ({ fr: 'fr-FR', en: 'en-GB', it: 'it-IT', ln: 'fr-FR' })[lang] || 'fr-FR', t: s => s, translate: () => {} };
+  window.MielUI = { lang, locale: ({ fr: 'fr-FR', en: 'en-GB', it: 'it-IT', ln: 'fr-FR', zh: 'zh-CN', sw: 'sw-TZ', ja: 'ja-JP' })[lang] || 'fr-FR', t: s => s, translate: () => {} };
   if (lang === 'fr' || !D) { root.classList.remove('ui-pending'); return; }
   const SEP = /(\s*[·:]\s+|^[.,;]\s+|\s*[?!]+\s*|\s*[«»]\s*|\s+[+—–→]\s+|\d+(?:[.,:/h]\d+)*(?:\s?%)?)/;
   const SEP2 = /(\s+\(|\)(?=\s|$|[.,]))/; // parenthèses, seulement si la phrase n'est pas connue en entier

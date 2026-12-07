@@ -137,7 +137,7 @@ body.siteC::before{content:'';position:fixed;inset:0;pointer-events:none;z-index
     {% if gallery %}<a class="l" href="#gallery">{% translate "Galerie" %}</a>{% endif %}
     {% if venues %}<a class="l" href="#events">{% translate "Programme" %}</a>{% endif %}
     <a class="l" href="{% url 'map' event.slug %}?lang={{ lang }}">{% translate "Y aller" %}</a>
-    {% if langs|length > 1 %}<span class="c-langs">{% for code in langs %}<a href="?lang={{ code }}" class="{% if code == lang %}on{% endif %}">{% if code == 'fr' %}🇫🇷 FR{% elif code == 'en' %}🇬🇧 EN{% elif code == 'it' %}🇮🇹 IT{% else %}🇨🇬 LN{% endif %}</a>{% endfor %}</span>{% endif %}
+    {% if langs|length > 1 %}<span class="c-langs">{% for code in langs %}<a href="?lang={{ code }}" class="{% if code == lang %}on{% endif %}">{{ code|lang_flag }} {{ code|upper }}</a>{% endfor %}</span>{% endif %}
   </div>
 </nav>
 {% endblock %}

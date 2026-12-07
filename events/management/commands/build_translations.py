@@ -33,11 +33,11 @@ class Command(BaseCommand):
 
     def handle(self, *args, **opts):
         strings = extract()
-        for lang in ("en", "it", "ln"):
+        for lang in CATALOG:
             table = CATALOG.get(lang, {})
             po = polib.POFile()
             po.metadata = {"Content-Type": "text/plain; charset=utf-8", "Language": lang, "MIME-Version": "1.0",
-                           "Content-Transfer-Encoding": "8bit", "Plural-Forms": "nplurals=2; plural=(n != 1);"}
+                           "Content-Transfer-Encoding": "8bit", "Plural-Forms": "nplurals=1; plural=0;" if lang in ("zh", "ja") else "nplurals=2; plural=(n != 1);"}
             missing = []
             for s in strings:
                 if table.get(s):
@@ -48,6 +48,11 @@ class Command(BaseCommand):
             out.mkdir(parents=True, exist_ok=True)
             po.save(str(out / "django.po"))
             po.save_as_mofile(str(out / "django.mo"))
+            if lang == "zh":  # Django active « zh-hans » pour le chinois : même traduction dans locale/zh_Hans
+                alt = Path(settings.BASE_DIR, "locale", "zh_Hans", "LC_MESSAGES")
+                alt.mkdir(parents=True, exist_ok=True)
+                po.save(str(alt / "django.po"))
+                po.save_as_mofile(str(alt / "django.mo"))
             self.stdout.write(f"{lang}: {len(strings) - len(missing)}/{len(strings)} textes traduits")
             if opts["missing"] and missing:
                 for s in missing:
