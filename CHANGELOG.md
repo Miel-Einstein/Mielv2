@@ -9,6 +9,9 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.7.1 — 2026-12-07
+- Carte « Y aller » : les tuiles OpenStreetMap affichaient « Access blocked ». Le site n'envoyait pas d'en-tête Referer (politique `same-origin` de Django), exigé par OpenStreetMap. La carte envoie maintenant seulement l'adresse du site (`strict-origin-when-cross-origin`) et utilise l'adresse officielle `tile.openstreetmap.org`.
+
 ## v1.7.0 — 7 décembre 2026
 
 Assistant IA avec Claude (API d'Anthropic), activable dans ⚙️ Configuration → Assistant IA.

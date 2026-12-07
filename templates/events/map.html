@@ -47,7 +47,7 @@
   if(typeof L==='undefined'){document.getElementById('lmap').innerHTML='<p class="muted" style="padding:20px">'+esc(T.noGeo)+'</p>';return}
   const pts=V.filter(v=>v.lat!=null&&v.lng!=null);
   const map=L.map('lmap',{zoomControl:true}).setView(pts.length?[pts[0].lat,pts[0].lng]:[41.9,12.49],13);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,referrerPolicy:'strict-origin-when-cross-origin',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
   if(pts.length>1)map.fitBounds(pts.map(v=>[v.lat,v.lng]),{padding:[40,40]});
   let token=new URLSearchParams(location.search).get('g');try{token=token||localStorage.getItem('miel_g_'+SLUG)}catch(e){}
   // destination : premier lieu dont l'heure de fin n'est pas passée (le jour J)
