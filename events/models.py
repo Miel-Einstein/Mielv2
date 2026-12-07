@@ -411,6 +411,7 @@ class AlerterItem(models.Model):
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="alerter_items")
     title = models.CharField(max_length=200)
     due_offset_days = models.IntegerField(default=-30, help_text="Jours par rapport à l'événement (négatif = avant)")
+    base_offset = models.IntegerField(null=True, blank=True, help_text="Échéance du modèle de départ ; vide = date choisie à la main (jamais recalculée)")
     price = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     done = models.BooleanField(default=False)
     active = models.BooleanField(default=True)

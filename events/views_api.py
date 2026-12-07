@@ -21,7 +21,7 @@ from events import serializers as S
 from events.models import (CARD_TEMPLATES, AlerterItem, BotSession, Category, Child, Companion, Contact, DeliveryOption, Event, Gift,
                            GalleryImage, GiftReservation, TelegramChannel, Guest, Moment, Reaction, Role, StoryStep, Table, Venue, Visitor, Wish, t)
 from events.services import alerter, notify, seating
-from events.services.defaults import CATEGORY_COLORS, reset_alerter
+from events.services.defaults import CATEGORY_COLORS, reset_alerter, fit_alerter
 from events.services.realtime import broadcast
 from events.config import cfg
 from events.languages import CODES as LANG_CODES
@@ -291,9 +291,12 @@ def event_detail(request, event):
     if event.type != "mariage":
         event.services = [s for s in event.services if s != "site"]
     event.age_kids_max = max(event.age_kids_max, event.age_with_parents)
+    date_changed = "date" in data
     event.save()
     if type_changed:
         reset_alerter(event)
+    elif date_changed:
+        fit_alerter(event)  # les échéances de départ suivent la nouvelle date
     if {"kids_invited", "kids_table", "age_with_parents", "age_kids_max", "baby_chair"} & set(data):
         seating.clean_seats(event)
     return ok(S.event_data(event))
@@ -492,7 +495,13 @@ def alerter_list(request, event):
         d = body(request)
         if not d.get("title"):
             return err("Titre manquant")
-        AlerterItem.objects.create(event=event, title=d["title"][:200], due_offset_days=int(d.get("due", -14)),
+        due = int(d.get("due", -14))
+        if d.get("due_date") and event.date:
+            try:
+                due = (datetime.strptime(d["due_date"], "%Y-%m-%d").date() - event.date).days
+            except ValueError:
+                return err("Date invalide")
+        AlerterItem.objects.create(event=event, title=d["title"][:200], due_offset_days=due,
                                    price=Decimal(str(d["price"])) if d.get("price") not in (None, "") else None,
                                    role_id=d.get("role") or None)
     return ok([S.alerter_data(i, event) for i in event.alerter_items.all()])
@@ -511,6 +520,13 @@ def alerter_item(request, event, pk):
             setattr(i, f, d[f])
     if "due" in d:
         i.due_offset_days = int(d["due"])
+        i.base_offset = None  # choisie à la main : on ne la recalcule plus
+    if d.get("due_date") and event.date:
+        try:
+            i.due_offset_days = (datetime.strptime(d["due_date"], "%Y-%m-%d").date() - event.date).days
+        except ValueError:
+            return err("Date invalide")
+        i.base_offset = None
     if "price" in d:
         i.price = Decimal(str(d["price"])) if d["price"] not in (None, "") else None
     if "role" in d:

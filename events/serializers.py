@@ -59,7 +59,7 @@ def alerter_data(i, event):
     due = event.due_date(i.due_offset_days)
     return {"id": i.id, "title": i.title, "due": i.due_offset_days, "due_date": due.isoformat() if due else None,
             "price": float(i.price) if i.price is not None else None, "done": i.done, "active": i.active,
-            "role": i.role_id, "kind": i.kind}
+            "role": i.role_id, "kind": i.kind, "auto": i.base_offset is not None}
 
 
 def event_data(e):

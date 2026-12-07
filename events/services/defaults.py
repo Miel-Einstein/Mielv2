@@ -74,4 +74,37 @@ def reset_alerter(event):
     for title, offset, price in ALERTER_BASE.get(event.type, []):
         title = ui(title, lang)  # tâches de départ dans la langue de l'organisateur
         if title not in existing:
-            AlerterItem.objects.create(event=event, title=title, due_offset_days=offset, price=price)
+            AlerterItem.objects.create(event=event, title=title, due_offset_days=offset, base_offset=offset, price=price)
+    fit_alerter(event)
+
+
+def fit_offset(base, lead, span):
+    """Adapte une échéance du modèle au temps qui reste avant l'événement.
+
+    base : jours avant l'événement dans le modèle (ex. -365) ; lead : jours qui restent ; span : plus longue
+    échéance du modèle. Les tâches proches de l'événement gardent leur date ; les plus lointaines sont
+    resserrées dans la première moitié du temps qui reste, dans le même ordre, sans jamais tomber avant aujourd'hui."""
+    if base >= 0 or lead is None or lead <= 0 or span <= lead:
+        return base
+    x, half = -base, lead / 2
+    if x <= half:
+        return base
+    return -int(round(half + (x - half) * half / (span - half)))
+
+
+def fit_alerter(event, today=None):
+    """Recalcule les échéances des tâches de départ (pas celles choisies à la main ni celles déjà faites)."""
+    from django.utils import timezone
+
+    if not event.date:
+        return
+    items = list(event.alerter_items.filter(kind="task", base_offset__isnull=False, done=False))
+    if not items:
+        return
+    lead = (event.date - (today or timezone.localdate())).days
+    span = max([-b for _, b, _ in ALERTER_BASE.get(event.type, [])] + [-i.base_offset for i in items] + [1])
+    for i in items:
+        off = fit_offset(i.base_offset, lead, span)
+        if off != i.due_offset_days:
+            i.due_offset_days = off
+            i.save(update_fields=["due_offset_days"])

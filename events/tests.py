@@ -809,3 +809,49 @@ class AIAssistantTests(TestCase):
         self.assertEqual(HelpEntry.objects.get(pk=e.pk).answer["fr"], "Pas encore : je ne fais pas les menus.")
         q.refresh_from_db()
         self.assertEqual(q.resolved_id, e.id)
+
+
+class AlerterFitTests(TestCase):
+    """Les échéances de départ s'adaptent au temps qui reste ; celles choisies à la main ne bougent plus."""
+
+    def setUp(self):
+        from django.contrib.auth.models import User
+        from events.services.defaults import seed_event_defaults
+        self.u = User.objects.create_user("fit", password="x-pass-123")
+        self.ev = Event.objects.create(owner=self.u, type="mariage", title={"fr": "M"})
+        seed_event_defaults(self.ev)
+        self.client.force_login(self.u)
+
+    def items(self):
+        return {i.title: i for i in self.ev.alerter_items.filter(kind="task")}
+
+    def test_no_date_keeps_model(self):
+        self.assertEqual(self.items()["Fixer le budget"].due_offset_days, -365)
+
+    def test_short_lead_compresses_far_tasks_only(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        d = (timezone.localdate() + timedelta(days=60)).isoformat()
+        r = self.client.patch(f"/api/e/{self.ev.slug}/", data={"date": d}, content_type="application/json")
+        self.assertEqual(r.status_code, 200)
+        it = self.items()
+        self.assertEqual(it["Fixer le budget"].due_offset_days, -60)        # aujourd'hui, pas dans le passé
+        self.assertEqual(it["Plan de table définitif"].due_offset_days, -30)  # proche : inchangé
+        self.assertEqual(it["Payer les soldes"].due_offset_days, -7)
+        offs = [it[t].due_offset_days for t in ("Fixer le budget", "Réserver la salle", "Alliances", "Envoyer les invitations")]
+        self.assertEqual(offs, sorted(offs))                                 # même ordre
+        self.assertTrue(all(o >= -60 for o in offs))
+
+    def test_manual_date_is_kept(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        today = timezone.localdate()
+        self.client.patch(f"/api/e/{self.ev.slug}/", data={"date": (today + timedelta(days=60)).isoformat()}, content_type="application/json")
+        i = self.items()["Alliances"]
+        want = today + timedelta(days=10)
+        r = self.client.patch(f"/api/e/{self.ev.slug}/alerter/{i.id}/", data={"due_date": want.isoformat()}, content_type="application/json")
+        self.assertEqual(r.json()["data"]["due_date"] if "data" in r.json() else r.json()["due_date"], want.isoformat())
+        self.client.patch(f"/api/e/{self.ev.slug}/", data={"date": (today + timedelta(days=200)).isoformat()}, content_type="application/json")
+        i.refresh_from_db()
+        self.assertIsNone(i.base_offset)
+        self.assertEqual(self.items()["Fixer le budget"].due_offset_days, -200)

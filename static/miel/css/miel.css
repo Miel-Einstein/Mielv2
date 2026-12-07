@@ -575,3 +575,9 @@ body.bot-open .fab-bubble{display:none}
 .feel-btn{position:fixed;right:12px;top:70px;z-index:30}
 .feel-btn[hidden]{display:none}
 .ai-note{font-size:11px;opacity:.6;margin-top:6px}
+
+/* Alerter : date d'échéance modifiable + compte à rebours vivant */
+.al-when{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:3px}
+.al-date{font:inherit;font-size:12px;color:inherit;background:transparent;border:1px dashed var(--line);border-radius:8px;padding:2px 6px;cursor:pointer;color-scheme:dark light}
+.al-date:hover,.al-date:focus{border-color:var(--honey);outline:none}
+.al-row.done .al-date{opacity:.6}

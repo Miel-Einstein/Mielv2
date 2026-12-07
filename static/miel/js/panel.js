@@ -6,6 +6,19 @@
   const L1 = EV.languages[0];
   let D = null;
   const money = v => Number(v || 0).toLocaleString(((window.MielUI && window.MielUI.locale) || 'fr-FR'), { maximumFractionDigits: 0 }) + ' ' + EV.currency;
+  // Échéance vivante : calculée chaque jour par rapport à aujourd'hui (pas un « J-30 » figé)
+  const DAY = 864e5, today0 = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
+  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const defDue = () => { const ev = new Date(EV.date + 'T12:00'), d = new Date(ev - 14 * DAY), t = today0(); return iso(d < t ? (ev < t ? t : new Date(Math.min(+ev, +t + 7 * DAY))) : d); };
+  const dueWhen = i => {
+    if (!i.due_date) return '<span class="muted">Date à définir</span>';
+    const n = Math.round((new Date(i.due_date + 'T12:00') - today0()) / DAY);
+    if (i.done) return '';
+    if (n < 0) return '<span class="pill bad">⚠️ <span>en retard de</span> ' + (-n) + ' <span>' + (n === -1 ? 'jour' : 'jours') + '</span></span>';
+    if (n === 0) return '<span class="pill warn">Aujourd\'hui</span>';
+    if (n === 1) return '<span class="pill warn">Demain</span>';
+    return '<span class="pill ' + (n <= 7 ? 'warn' : '') + '"><span>dans</span> ' + n + ' <span>jours</span></span>';
+  };
 
   async function load() {
     [D, EV] = await Promise.all([api(BASE + 'dashboard/'), api(BASE)]);
@@ -66,8 +79,8 @@
       (EV.services.includes('alerter') ? '<div class="card"><div class="row" style="justify-content:space-between"><h2 style="font-size:26px">⏰ Alerter</h2><span class="pill ' + (pct > 100 ? 'bad' : pct >= 80 ? 'warn' : 'ok') + '">' + money(b.used) + ' / ' + money(b.budget) + '</span></div>' +
         '<div class="bar ' + (pct > 100 ? 'bad' : pct >= 80 ? 'warn' : '') + '" style="margin:10px 0"><i style="width:' + Math.min(pct, 100) + '%"></i></div>' +
         (pct > 100 ? '<div class="warn-box" style="border-color:var(--bad)">Budget dépassé de <b>' + money(b.over) + '</b>.</div>' : pct >= 80 ? '<div class="warn-box">Tu as utilisé ' + pct + '% du budget. Une alerte part à 80 % et à 100 %.</div>' : '') +
-        EV.alerter.filter(i => i.active).map(i => '<div class="al-row ' + (i.done ? 'done' : '') + '"><input type="checkbox" data-done="' + i.id + '" ' + (i.done ? 'checked' : '') + ' style="width:20px;height:20px;accent-color:#e9a83b" aria-label="Fait"><span class="t">' + esc(i.title) + '<br><small class="muted">' + (i.due_date ? new Date(i.due_date + 'T12:00').toLocaleDateString(((window.MielUI && window.MielUI.locale) || 'fr-FR')) : '') + ' · J' + i.due + (i.role ? ' · ' + esc(roleName(i.role)) : '') + '</small></span><input class="inp" type="number" placeholder="' + esc(EV.currency) + '" data-price="' + i.id + '" value="' + (i.price ?? '') + '" aria-label="Prix"></div>').join('') +
-        '<div class="row" style="margin-top:10px"><input class="inp" style="flex:2 1 180px" id="al-new" placeholder="Ajouter un rappel"><input class="inp" style="flex:1 1 80px" type="number" id="al-due" value="-14" title="Jours avant l\'événement"><select class="inp" style="flex:1 1 140px" id="al-role"><option value="">Organisateur</option>' + EV.roles.map(r => '<option value="' + r.id + '">' + esc(r.name) + '</option>').join('') + '</select><button class="btn sm" id="alAdd">+ Ajouter</button></div>' +
+        EV.alerter.filter(i => i.active).map(i => '<div class="al-row ' + (i.done ? 'done' : '') + '"><input type="checkbox" data-done="' + i.id + '" ' + (i.done ? 'checked' : '') + ' style="width:20px;height:20px;accent-color:#e9a83b" aria-label="Fait"><span class="t">' + esc(i.title) + '<br><small class="muted al-when">' + (i.due_date ? '<input type="date" class="al-date" data-dd="' + i.id + '" value="' + i.due_date + '" aria-label="Modifier la date" title="Modifier la date">' : '') + ' ' + dueWhen(i) + (i.role ? ' · ' + esc(roleName(i.role)) : '') + '</small></span><input class="inp" type="number" placeholder="' + esc(EV.currency) + '" data-price="' + i.id + '" value="' + (i.price ?? '') + '" aria-label="Prix"></div>').join('') +
+        '<div class="row" style="margin-top:10px"><input class="inp" style="flex:2 1 180px" id="al-new" placeholder="Ajouter un rappel">' + (EV.date ? '<input class="inp" style="flex:1 1 130px" type="date" id="al-due" value="' + defDue() + '" title="Date du rappel" aria-label="Date du rappel">' : '') + '<select class="inp" style="flex:1 1 140px" id="al-role"><option value="">Organisateur</option>' + EV.roles.map(r => '<option value="' + r.id + '">' + esc(r.name) + '</option>').join('') + '</select><button class="btn sm" id="alAdd">+ Ajouter</button></div>' +
         (D.alerts_sent.length ? '<details style="margin-top:10px"><summary class="muted" style="cursor:pointer">Alertes envoyées</summary>' + D.alerts_sent.map(x => '<div class="muted" style="font-size:12.5px">' + new Date(x.at).toLocaleString(((window.MielUI && window.MielUI.locale) || 'fr-FR')) + ' · ' + esc(x.message) + '</div>').join('') + '</details>' : '') + '</div>' : '') +
       // invités
       '<div class="card"><h2 style="font-size:26px">👥 Suivi des invités</h2><p class="muted" style="font-size:13px;margin:6px 0 12px">' + g.confirmed + ' personnes confirmées sur ' + (g.target || '?') + ' attendues.</p>' +
@@ -95,8 +108,9 @@
     $$('[data-reset]').forEach(b => b.onclick = async () => { const fd = new FormData(); fd.append('reset', '1'); await api(BASE + 'moments/' + b.dataset.reset + '/', { method: 'POST', form: fd }); load(); });
     $$('[data-ph]').forEach(i => i.onchange = async () => { const fd = new FormData(); fd.append('photo', i.files[0]); await api(BASE + 'moments/' + i.dataset.ph + '/', { method: 'POST', form: fd }); toast('Photo chargée ✦'); load(); });
     $$('[data-done]').forEach(c => c.onchange = async () => { await api(BASE + 'alerter/' + c.dataset.done + '/', { method: 'PATCH', json: { done: c.checked } }); load(); });
+    $$('[data-dd]').forEach(c => c.onchange = async () => { if (!c.value) return; await api(BASE + 'alerter/' + c.dataset.dd + '/', { method: 'PATCH', json: { due_date: c.value } }); toast('Date enregistrée ✦'); load(); });
     $$('[data-price]').forEach(c => c.onchange = async () => { await api(BASE + 'alerter/' + c.dataset.price + '/', { method: 'PATCH', json: { price: c.value } }); load(); });
-    const add = $('#alAdd'); if (add) add.onclick = async () => { const v = $('#al-new').value.trim(); if (!v) return; await api(BASE + 'alerter/', { method: 'POST', json: { title: v, due: +$('#al-due').value || -14, role: $('#al-role').value || null } }); load(); };
+    const add = $('#alAdd'); if (add) add.onclick = async () => { const v = $('#al-new').value.trim(); if (!v) return; await api(BASE + 'alerter/', { method: 'POST', json: { title: v, due_date: ($('#al-due') || {}).value || null, role: $('#al-role').value || null } }); load(); };
     $$('[data-rt]').forEach(b => b.onclick = async () => { const r = EV.roles.find(x => x.id === +b.dataset.rt); await api(BASE + 'roles/' + r.id + '/', { method: 'PATCH', json: { active: !r.active } }); toast(r.active ? 'Rôle en pause : plus aucun rappel ne part' : 'Rôle réactivé'); load(); });
     $$('[data-rd]').forEach(b => b.onclick = () => {
       const r = EV.roles.find(x => x.id === +b.dataset.rd);
