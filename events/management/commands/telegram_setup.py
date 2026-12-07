@@ -10,6 +10,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
 from events.services import telegram_link
+from events.config import cfg
 
 
 class Command(BaseCommand):
@@ -21,7 +22,7 @@ class Command(BaseCommand):
         parser.add_argument("--info", action="store_true")
 
     def handle(self, url=None, poll=False, info=False, **kw):
-        if not settings.TELEGRAM_BOT_TOKEN:
+        if not cfg("TELEGRAM_BOT_TOKEN"):
             raise CommandError("TELEGRAM_BOT_TOKEN manquant")
         if info:
             me = telegram_link.api("getMe")
@@ -32,10 +33,10 @@ class Command(BaseCommand):
             self.stdout.write(f"Webhook : {telegram_link.api('getWebhookInfo')}")
             return
         if url:
-            if len(settings.TELEGRAM_WEBHOOK_SECRET) < 16:
+            if len(cfg("TELEGRAM_WEBHOOK_SECRET")) < 16:
                 raise CommandError("TELEGRAM_WEBHOOK_SECRET doit faire au moins 16 caractères")
-            hook = url.rstrip("/") + f"/telegram/webhook/{settings.TELEGRAM_WEBHOOK_SECRET}/"
-            res = telegram_link.api("setWebhook", url=hook, secret_token=settings.TELEGRAM_WEBHOOK_SECRET,
+            hook = url.rstrip("/") + f"/telegram/webhook/{cfg("TELEGRAM_WEBHOOK_SECRET")}/"
+            res = telegram_link.api("setWebhook", url=hook, secret_token=cfg("TELEGRAM_WEBHOOK_SECRET"),
                                     allowed_updates='["message","channel_post","edited_message","edited_channel_post","my_chat_member"]')
             self.stdout.write(f"Webhook : {res}")
             return

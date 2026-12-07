@@ -12,6 +12,8 @@ import uuid
 from datetime import datetime, time, timedelta
 
 from django.conf import settings
+
+from events.config import cfg
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
@@ -186,7 +188,7 @@ class Event(models.Model):
         return self.date + timedelta(days=offset_days)
 
     def public_url(self, name="rsvp", **kwargs):
-        return settings.SITE_URL + reverse(name, kwargs={"slug": self.slug, **kwargs})
+        return cfg("SITE_URL") + reverse(name, kwargs={"slug": self.slug, **kwargs})
 
 
 class Venue(models.Model):
@@ -554,3 +556,64 @@ class UnansweredQuestion(models.Model):
 
     def __str__(self):
         return self.text
+
+
+class SiteConfig(models.Model):
+    """Réglages de toute la plateforme, modifiables dans l'admin (une seule ligne, pk=1).
+
+    Les champs *secret* sont chiffrés (events.crypto). Un champ vide = on prend la valeur du .env.
+    """
+    SECRETS = ("telegram_bot_token", "telegram_webhook_secret", "email_password", "whatsapp_token", "ai_api_key")
+
+    site_url = models.URLField("Adresse publique du site", blank=True, help_text="ex. https://mieleinstein.pythonanywhere.com")
+    # Telegram
+    telegram_bot_token = models.TextField("Token du bot", blank=True)
+    telegram_bot_username = models.CharField("Nom du bot (sans @)", max_length=64, blank=True)
+    telegram_webhook_secret = models.TextField("Secret du webhook", blank=True)
+    # E-mails
+    email_host = models.CharField("Serveur SMTP", max_length=200, blank=True, help_text="Gmail : smtp.gmail.com")
+    email_port = models.PositiveIntegerField("Port", null=True, blank=True, help_text="Gmail : 587")
+    email_use_tls = models.BooleanField("TLS", default=True)
+    email_user = models.CharField("Identifiant", max_length=200, blank=True, help_text="L'adresse Gmail de Miel")
+    email_password = models.TextField("Mot de passe", blank=True, help_text="Gmail : le mot de passe d'application (16 lettres)")
+    default_from_email = models.CharField("Expéditeur", max_length=200, blank=True, help_text="ex. Miel <miel.evenements@gmail.com>")
+    # WhatsApp
+    whatsapp_token = models.TextField("Token WhatsApp Business", blank=True)
+    whatsapp_phone_id = models.CharField("ID du numéro WhatsApp", max_length=64, blank=True)
+    # Assistant IA
+    ai_enabled = models.BooleanField("Assistant IA activé", default=False)
+    ai_api_key = models.TextField("Clé API Anthropic", blank=True)
+    ai_model = models.CharField("Modèle", max_length=64, default="claude-haiku-5-5", blank=True)
+    ai_daily_limit = models.PositiveSmallIntegerField("Questions IA max par utilisateur et par jour", default=30)
+    # GIF
+    giphy_api_key = models.CharField("Clé API GIPHY", max_length=120, blank=True,
+                                     help_text="Clé publique : elle est envoyée aux téléphones des invités pour chercher les GIF.")
+
+    updated_at = models.DateTimeField(auto_now=True)
+    updated_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        verbose_name = "⚙️ Configuration de Miel"
+        verbose_name_plural = "⚙️ Configuration de Miel"
+
+    def __str__(self):
+        return "Configuration de Miel"
+
+    @classmethod
+    def load(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    def secret(self, name):
+        from events.crypto import decrypt
+        return decrypt(getattr(self, name))[0]
+
+    def set_secret(self, name, value):
+        from events.crypto import encrypt
+        setattr(self, name, encrypt(value.strip()) if value else "")
+
+    def unreadable(self):
+        """Secrets chiffrés avec une autre clé (CONFIG_KEY ou SECRET_KEY changée)."""
+        from events.crypto import decrypt
+        return [n for n in self.SECRETS if getattr(self, n) and not decrypt(getattr(self, n))[1]]
+

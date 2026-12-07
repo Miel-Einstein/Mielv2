@@ -155,7 +155,8 @@ CELERY_BEAT_SCHEDULE = {
 # ---------------------------------------------------------------------------
 # E-mail, Telegram, WhatsApp
 # ---------------------------------------------------------------------------
-EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+# Par défaut : réglages de la page « Configuration de Miel » (admin), sinon ceux ci-dessous ; console si aucun serveur
+EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "events.mail.ConfigEmailBackend")
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
@@ -168,6 +169,12 @@ TELEGRAM_WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
 # WhatsApp Business API : préparé, désactivé tant que les identifiants ne sont pas fournis.
 WHATSAPP_TOKEN = os.environ.get("WHATSAPP_TOKEN", "")
 WHATSAPP_PHONE_ID = os.environ.get("WHATSAPP_PHONE_ID", "")
+# Assistant IA et GIF (réglables aussi dans la page Configuration de l'admin)
+AI_ENABLED = env_bool("AI_ENABLED", False)
+AI_API_KEY = os.environ.get("AI_API_KEY", "")
+AI_MODEL = os.environ.get("AI_MODEL", "claude-haiku-5-5")
+AI_DAILY_LIMIT = int(os.environ.get("AI_DAILY_LIMIT", "30"))
+GIPHY_API_KEY = os.environ.get("GIPHY_API_KEY", "")
 
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

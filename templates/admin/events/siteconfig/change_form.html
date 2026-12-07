@@ -1,0 +1,19 @@
+{% extends "admin/change_form.html" %}
+{% block form_top %}
+<div style="margin:0 0 18px;padding:14px 16px;border-radius:10px;background:#fdf6e9;border:1px solid #e9c98b;color:#4a3518;line-height:1.55">
+  <b>Comment ça marche</b> — un champ rempli ici remplace la valeur du <code>.env</code> ; un champ vide laisse celle du <code>.env</code>.
+  Les secrets sont chiffrés dans la base et ne sont jamais réaffichés. Les changements s'appliquent en moins d'une minute, sans Reload.<br>
+  {% if key_source == "CONFIG_KEY" %}🔐 Chiffrement : clé <code>CONFIG_KEY</code> du .env.
+  {% else %}⚠️ Chiffrement : pas de <code>CONFIG_KEY</code> dans le .env, la clé est dérivée de <code>SECRET_KEY</code>. Pour en créer une : <code>python manage.py config_key --write</code>, puis Reload.{% endif %}
+  {% if unreadable %}<br><b style="color:#b3261e">⚠️ Illisibles avec la clé actuelle : {{ unreadable|join:", " }} — ressaisis-les.</b>{% endif %}
+  <div style="margin-top:8px;font-size:12px;color:#7a6446">Origine actuelle :
+    {% for name, src in sources %}<code>{{ name }}</code> → {{ src }}{% if not forloop.last %} · {% endif %}{% endfor %}</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px">
+  <button class="button" type="submit" formaction="{% url 'admin:events_siteconfig_test' 'telegram' %}" formnovalidate>✈️ Tester Telegram (et brancher le webhook)</button>
+  <button class="button" type="submit" formaction="{% url 'admin:events_siteconfig_test' 'email' %}" formnovalidate>📧 M'envoyer un e-mail de test</button>
+  <button class="button" type="submit" formaction="{% url 'admin:events_siteconfig_test' 'ai' %}" formnovalidate>🤖 Tester l'IA</button>
+  <button class="button" type="submit" formaction="{% url 'admin:events_siteconfig_test' 'giphy' %}" formnovalidate>🎞 Tester GIPHY</button>
+</div>
+<p style="font-size:12px;color:#7a6446;margin:-8px 0 16px">Les tests utilisent les réglages <b>enregistrés</b> : enregistre d'abord tes changements, puis teste.</p>
+{% endblock %}

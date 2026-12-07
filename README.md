@@ -108,6 +108,17 @@ Telegram : un compte gratuit ne peut joindre que les sites de la liste autorisé
 Si `api.telegram.org` n'y est pas, les envois Telegram échouent ; un compte payant n'a pas cette limite.
 Le webhook se branche avec `python manage.py telegram_setup --url https://TON_NOM.pythonanywhere.com`.
 
+## Configuration de Miel (admin)
+
+Tokens, clés et réglages d'e-mail se règlent dans l'admin → **⚙️ Configuration de Miel** (superutilisateur).
+Un champ vide garde la valeur du `.env`. Les secrets sont chiffrés avec `CONFIG_KEY` :
+
+```
+python manage.py config_key --write   # une seule fois, puis Reload
+```
+
+Garde une copie de cette clé : sans elle, il faudrait ressaisir les secrets de la page.
+
 ## Avant la production (obligatoire)
 
 - [ ] **Token Telegram** : changer celui de @MielProdBOT (affiché pendant les tests) → @BotFather, `/revoke`, nouveau token dans `TELEGRAM_BOT_TOKEN`.

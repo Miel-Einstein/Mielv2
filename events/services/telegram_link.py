@@ -18,6 +18,7 @@ import requests
 
 from events.redact import redact
 from django.conf import settings
+from events.config import cfg
 
 log = logging.getLogger(__name__)
 TOKEN_RE = re.compile(r"\b[a-f0-9]{64}\b")
@@ -45,10 +46,10 @@ def regenerate_token(event):
 
 
 def api(method, **data):
-    if not settings.TELEGRAM_BOT_TOKEN:
+    if not cfg("TELEGRAM_BOT_TOKEN"):
         return None
     try:
-        r = requests.post(f"https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/{method}", data=data, timeout=10)
+        r = requests.post(f"https://api.telegram.org/bot{cfg("TELEGRAM_BOT_TOKEN")}/{method}", data=data, timeout=10)
         return r.json() if r.ok else None
     except requests.RequestException as exc:  # pragma: no cover
         log.warning("Telegram %s : %s", method, redact(exc))

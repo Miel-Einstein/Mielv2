@@ -6,6 +6,7 @@ import requests
 from events.redact import redact
 from django.conf import settings
 from django.core.mail import send_mail
+from events.config import cfg
 
 log = logging.getLogger(__name__)
 
@@ -23,11 +24,11 @@ def send_email(to, subject, body):
 
 
 def send_telegram(chat_id, text):
-    if not (settings.TELEGRAM_BOT_TOKEN and chat_id):
+    if not (cfg("TELEGRAM_BOT_TOKEN") and chat_id):
         return False
     try:
         r = requests.post(
-            f"https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/sendMessage",
+            f"https://api.telegram.org/bot{cfg("TELEGRAM_BOT_TOKEN")}/sendMessage",
             data={"chat_id": chat_id, "text": text}, timeout=10,
         )
         return r.ok
@@ -38,14 +39,14 @@ def send_telegram(chat_id, text):
 
 def send_telegram_media(chat_id, file_obj, caption="", is_video=False, name="photo.jpg", content=None):
     """Envoie une photo ou une vidéo du mur des vœux à un groupe ou canal Telegram."""
-    if not (settings.TELEGRAM_BOT_TOKEN and chat_id):
+    if not (cfg("TELEGRAM_BOT_TOKEN") and chat_id):
         return False
     method, field = ("sendVideo", "video") if is_video else ("sendPhoto", "photo")
     if content is None:
         content, name = file_obj.read(), file_obj.name
     try:
         r = requests.post(
-            f"https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/{method}",
+            f"https://api.telegram.org/bot{cfg("TELEGRAM_BOT_TOKEN")}/{method}",
             data={"chat_id": chat_id, "caption": caption[:1000]},
             files={field: (name, content)}, timeout=60,
         )
@@ -57,13 +58,13 @@ def send_telegram_media(chat_id, file_obj, caption="", is_video=False, name="pho
 
 def send_whatsapp(number, text):
     """WhatsApp Business API : actif seulement si WHATSAPP_TOKEN est configuré."""
-    if not (settings.WHATSAPP_TOKEN and settings.WHATSAPP_PHONE_ID and number):
+    if not (cfg("WHATSAPP_TOKEN") and cfg("WHATSAPP_PHONE_ID") and number):
         log.info("WhatsApp non configuré : message pour %s mis de côté", number)
         return False
     try:  # pragma: no cover - nécessite un compte Meta validé
         r = requests.post(
-            f"https://graph.facebook.com/v20.0/{settings.WHATSAPP_PHONE_ID}/messages",
-            headers={"Authorization": f"Bearer {settings.WHATSAPP_TOKEN}"},
+            f"https://graph.facebook.com/v20.0/{cfg("WHATSAPP_PHONE_ID")}/messages",
+            headers={"Authorization": f"Bearer {cfg("WHATSAPP_TOKEN")}"},
             json={"messaging_product": "whatsapp", "to": number.replace(" ", ""), "type": "text", "text": {"body": text}},
             timeout=10,
         )

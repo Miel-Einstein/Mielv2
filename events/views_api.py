@@ -22,6 +22,7 @@ from events.models import (CARD_TEMPLATES, AlerterItem, BotSession, Category, Ch
 from events.services import alerter, notify, seating
 from events.services.defaults import CATEGORY_COLORS, reset_alerter
 from events.services.realtime import broadcast
+from events.config import cfg
 
 
 # ---------------------------------------------------------------- outils
@@ -382,8 +383,8 @@ def telegram_payload(event):
     from django.conf import settings
     from events.services.telegram_link import ensure_token
     token = ensure_token(event)
-    bot = settings.TELEGRAM_BOT_USERNAME
-    return {"token": token, "bot": bot, "configured": bool(settings.TELEGRAM_BOT_TOKEN),
+    bot = cfg("TELEGRAM_BOT_USERNAME")
+    return {"token": token, "bot": bot, "configured": bool(cfg("TELEGRAM_BOT_TOKEN")),
             "group_link": f"https://t.me/{bot}?startgroup={token}" if bot else "",
             "channel_link": f"https://t.me/{bot}?startchannel&admin=post_messages+delete_messages" if bot else "",
             "channels": [{"id": c.id, "title": c.title, "kind": c.kind, "active": c.active} for c in event.telegram_channels.all()]}
@@ -412,7 +413,7 @@ def telegram_webhook(request, secret):
     """Point d'entrée des mises à jour Telegram (setWebhook avec le même secret)."""
     from django.conf import settings
     from events.services.telegram_link import handle_update
-    expected = settings.TELEGRAM_WEBHOOK_SECRET
+    expected = cfg("TELEGRAM_WEBHOOK_SECRET")
     if not expected or secret != expected or request.headers.get("X-Telegram-Bot-Api-Secret-Token", expected) != expected:
         raise Http404
     try:

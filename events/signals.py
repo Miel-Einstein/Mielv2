@@ -23,3 +23,9 @@ def load_help_if_empty(sender, **kwargs):
             load_builtin()
     except (OperationalError, ProgrammingError):
         pass
+
+
+def clear_config_cache(sender, **kwargs):
+    from events import config
+    config.clear()
+

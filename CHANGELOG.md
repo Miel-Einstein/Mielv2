@@ -9,6 +9,17 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.2.0 — 7 décembre 2026
+
+- Admin : page **⚙️ Configuration de Miel** (superutilisateur seulement) : site, Telegram, e-mails, WhatsApp, assistant IA, GIF.
+- Secrets chiffrés dans la base, jamais réaffichés (`••••••••ke12`) ; champ vide = on garde ; case « Effacer ».
+- Un champ vide dans la page = la valeur du `.env` est utilisée (rien ne casse pendant la transition).
+- Boutons : tester Telegram (et brancher le webhook), m'envoyer un e-mail de test, tester l'IA, tester GIPHY.
+- Le secret du webhook Telegram est créé tout seul. Historique des changements sans les valeurs.
+- Nouvelle commande `python manage.py config_key --write` : crée la clé de chiffrement `CONFIG_KEY` dans le `.env`.
+- E-mails : envoyés avec les réglages de la page (console si aucun serveur n'est réglé).
+- Après mise à jour : `pip install -r requirements.txt`, `migrate`, `config_key --write`, Reload.
+
 ## v1.1.0 — 7 décembre 2026
 
 - Supprimer un événement : bouton 🗑 sur chaque carte de « Mes événements », confirmation en tapant le nom.

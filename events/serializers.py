@@ -5,6 +5,7 @@ from django.utils import timezone
 
 from events.models import Reaction, Song, t
 from events.services.seating import person_key
+from events.config import cfg
 
 
 def _url(f):
@@ -76,7 +77,7 @@ def event_data(e):
         "start_ms": e.start_datetime().timestamp() * 1000 if e.start_datetime() else None,
         "urls": {"rsvp": e.public_url("rsvp"), "site": e.public_url("event_home"), "wall": e.public_url("wall"),
                  "screen": e.public_url("screen"), "map": e.public_url("map"),
-                 "share": settings.SITE_URL + reverse("share_link", kwargs={"token": e.share_token})},
+                 "share": cfg("SITE_URL") + reverse("share_link", kwargs={"token": e.share_token})},
         "categories": [category_data(c) for c in e.categories.all()],
         "venues": [venue_data(v) for v in e.venues.all()],
         "story": [story_data(s) for s in e.story.all()],

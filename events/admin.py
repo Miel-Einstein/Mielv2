@@ -113,3 +113,156 @@ from django.conf import settings as _settings  # noqa: E402
 admin.site.site_header = "🍯 Miel — administration"
 admin.site.site_title = "Miel admin"
 admin.site.index_title = f"Tableau de bord · version {_settings.MIEL_VERSION}"
+
+
+# --------------------------------------------------------------------------- Configuration de Miel
+from django import forms  # noqa: E402
+from django.contrib import messages as dj_messages  # noqa: E402
+from django.shortcuts import redirect  # noqa: E402
+from django.urls import path, reverse  # noqa: E402
+
+import re  # noqa: E402
+
+from events import crypto  # noqa: E402
+from events.config import cfg, clear as clear_cfg  # noqa: E402
+
+
+class SiteConfigForm(forms.ModelForm):
+    """Les secrets ne sont jamais réaffichés : un champ vide garde l'ancienne valeur, « effacer » la retire."""
+
+    def _secret():
+        return forms.CharField(required=False, strip=True,
+                               widget=forms.PasswordInput(render_value=False, attrs={"autocomplete": "new-password", "size": 50}))
+
+    telegram_bot_token = _secret()
+    telegram_webhook_secret = _secret()
+    email_password = _secret()
+    whatsapp_token = _secret()
+    ai_api_key = _secret()
+    telegram_bot_token__clear = forms.BooleanField(required=False)
+    telegram_webhook_secret__clear = forms.BooleanField(required=False)
+    email_password__clear = forms.BooleanField(required=False)
+    whatsapp_token__clear = forms.BooleanField(required=False)
+    ai_api_key__clear = forms.BooleanField(required=False)
+
+    class Meta:
+        model = m.SiteConfig
+        exclude = ("updated_by",) + m.SiteConfig.SECRETS
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        inst = self.instance
+        bad = inst.unreadable() if inst.pk else []
+        for name in m.SiteConfig.SECRETS:
+            if name not in self.fields:
+                continue
+            mf = m.SiteConfig._meta.get_field(name)
+            current = inst.secret(name) if inst.pk else ""
+            hint = ("⚠️ Illisible avec la clé actuelle : ressaisis-le." if name in bad
+                    else f"Actuel : {crypto.mask(current)} — laisse vide pour le garder." if current
+                    else "Vide : la valeur du .env est utilisée s'il y en a une.")
+            self.fields[name].label = f"{mf.verbose_name}"
+            self.fields[name].help_text = f"{hint} {mf.help_text}".strip()
+            if name + "__clear" in self.fields:
+                self.fields[name + "__clear"].label = f"Effacer : {str(mf.verbose_name).lower()}"
+
+    def clean_telegram_bot_token(self):
+        v = self.cleaned_data.get("telegram_bot_token", "")
+        if v and not re.fullmatch(r"\d{6,12}:[A-Za-z0-9_-]{30,}", v):
+            raise forms.ValidationError("Ce n'est pas un token de bot Telegram (format attendu : 123456789:AA…).")
+        return v
+
+    def clean_telegram_bot_username(self):
+        return (self.cleaned_data.get("telegram_bot_username") or "").strip().lstrip("@")
+
+    def clean_ai_api_key(self):
+        v = self.cleaned_data.get("ai_api_key", "")
+        if v and not v.startswith("sk-ant-"):
+            raise forms.ValidationError("Une clé API Anthropic commence par « sk-ant- ».")
+        return v
+
+    def save(self, commit=True):
+        obj = super().save(commit=False)
+        for name in m.SiteConfig.SECRETS:
+            if self.cleaned_data.get(name + "__clear"):
+                obj.set_secret(name, "")
+            elif self.cleaned_data.get(name):
+                obj.set_secret(name, self.cleaned_data[name])
+        if obj.telegram_bot_token and not obj.telegram_webhook_secret:  # secret du webhook créé tout seul
+            import secrets as _s
+            obj.set_secret("telegram_webhook_secret", _s.token_urlsafe(32))
+        if commit:
+            obj.save()
+        return obj
+
+
+
+@admin.register(m.SiteConfig)
+class SiteConfigAdmin(admin.ModelAdmin):
+    form = SiteConfigForm
+    change_form_template = "admin/events/siteconfig/change_form.html"
+    readonly_fields = ("updated_at", "updated_by")
+
+    def get_fieldsets(self, request, obj=None):
+        sec = lambda *names: [x for n in names for x in ((n, n + "__clear") if n in m.SiteConfig.SECRETS else (n,))]  # noqa: E731
+        return [
+            ("🌐 Site", {"fields": ["site_url"]}),
+            ("✈️ Telegram", {"fields": sec("telegram_bot_token", "telegram_bot_username", "telegram_webhook_secret")}),
+            ("📧 E-mails", {"fields": sec("email_host", "email_port", "email_use_tls", "email_user", "email_password", "default_from_email")}),
+            ("💬 WhatsApp (préparé)", {"fields": sec("whatsapp_token", "whatsapp_phone_id"), "classes": ["collapse"]}),
+            ("🤖 Assistant IA", {"fields": sec("ai_enabled", "ai_api_key", "ai_model", "ai_daily_limit")}),
+            ("🎞 GIF", {"fields": ["giphy_api_key"]}),
+            ("Historique", {"fields": ["updated_at", "updated_by"]}),
+        ]
+
+    # Réservé au superutilisateur, une seule page, jamais supprimée
+    def has_module_permission(self, request):
+        return request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    def changelist_view(self, request, extra_context=None):
+        obj = m.SiteConfig.load()
+        return redirect(reverse("admin:events_siteconfig_change", args=[obj.pk]))
+
+    def save_model(self, request, obj, form, change):
+        obj.updated_by = request.user
+        super().save_model(request, obj, form, change)
+        clear_cfg()
+
+    def construct_change_message(self, request, form, formsets, add=False):
+        # Historique : les noms des champs modifiés, jamais les valeurs
+        changed = [f.replace("__clear", " (effacé)") for f in form.changed_data if form.cleaned_data.get(f) not in (None, "", False) or not f.endswith("__clear")]
+        return [{"changed": {"fields": changed}}] if changed else []
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        from events.config import source
+        obj = m.SiteConfig.load()
+        ctx = {
+            "key_source": crypto.key_source(),
+            "unreadable": obj.unreadable(),
+            "sources": [(n, source(n)) for n in ("TELEGRAM_BOT_TOKEN", "EMAIL_HOST", "EMAIL_HOST_PASSWORD", "AI_API_KEY", "GIPHY_API_KEY", "SITE_URL")],
+        }
+        ctx.update(extra_context or {})
+        return super().change_view(request, object_id, form_url, ctx)
+
+    def get_urls(self):
+        return [path("tester/<str:what>/", self.admin_site.admin_view(self.run_test), name="events_siteconfig_test")] + super().get_urls()
+
+    def run_test(self, request, what):
+        if not request.user.is_superuser or request.method != "POST":
+            return redirect("admin:index")
+        from events.services import config_tests
+        ok, msg = config_tests.run(what, request)
+        (dj_messages.success if ok else dj_messages.error)(request, msg)
+        return redirect(reverse("admin:events_siteconfig_change", args=[m.SiteConfig.load().pk]))

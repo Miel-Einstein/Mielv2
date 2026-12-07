@@ -567,3 +567,50 @@ class TrashTests(TestCase):
         self.client.force_login(other)
         r = self.client.post("/app/e/fete-test/supprimer/", {"confirm": "Awa & Daniel"})
         self.assertEqual(r.status_code, 404)
+
+
+class SiteConfigTests(TestCase):
+    def setUp(self):
+        from events import config
+        config.clear()
+        self.admin = User.objects.create_superuser("boss", "boss@x.co", "pw-12345678")
+        self.client.force_login(self.admin)
+
+    def tearDown(self):
+        from events import config
+        config.clear()
+
+    def test_secret_encrypted_masked_and_kept(self):
+        from django.test import override_settings
+        from events.config import cfg
+        from events.models import SiteConfig
+        url = "/admin/events/siteconfig/1/change/"
+        SiteConfig.load()
+        tok = "1234567890:AAFakeFakeFakeFakeFakeFakeFakeFake12"
+        data = {"telegram_bot_token": tok, "telegram_bot_username": "@MielProdBOT", "email_use_tls": "on",
+                "ai_model": "claude-haiku-5-5", "ai_daily_limit": "30", "_continue": "1"}
+        self.client.post(url, data)
+        obj = SiteConfig.load()
+        self.assertTrue(obj.telegram_bot_token.startswith("enc:v1:"))
+        self.assertNotIn("AAFake", obj.telegram_bot_token)
+        self.assertTrue(obj.telegram_webhook_secret)  # créé tout seul
+        self.assertEqual(cfg("TELEGRAM_BOT_TOKEN"), tok)
+        self.assertEqual(cfg("TELEGRAM_BOT_USERNAME"), "MielProdBOT")
+        page = self.client.get(url).content.decode()
+        self.assertNotIn("AAFake", page)
+        self.assertIn("ke12", page)
+        data.pop("telegram_bot_token")
+        self.client.post(url, data)  # champ vide → on garde
+        self.assertEqual(cfg("TELEGRAM_BOT_TOKEN"), tok)
+        self.client.post(url, {**data, "telegram_bot_token__clear": "on"})
+        with override_settings(TELEGRAM_BOT_TOKEN="from-env"):
+            self.assertEqual(cfg("TELEGRAM_BOT_TOKEN"), "from-env")  # vide → .env
+
+    def test_bad_token_rejected_and_staff_blocked(self):
+        from events.models import SiteConfig
+        SiteConfig.load()
+        r = self.client.post("/admin/events/siteconfig/1/change/", {"telegram_bot_token": "pas-un-token", "ai_daily_limit": "30"})
+        self.assertContains(r, "token de bot Telegram")
+        staff = User.objects.create_user("staff", "s@x.co", "pw-12345678", is_staff=True)
+        self.client.force_login(staff)
+        self.assertIn(self.client.get("/admin/events/siteconfig/1/change/").status_code, (302, 403))
