@@ -23,6 +23,12 @@ def env_bool(name, default=False):
     return os.environ.get(name, str(default)).lower() in ("1", "true", "yes", "on")
 
 
+# Numéro de version (fichier VERSION à la racine, mis à jour à chaque version publiée)
+try:
+    MIEL_VERSION = (BASE_DIR / "VERSION").read_text().strip()
+except OSError:
+    MIEL_VERSION = "dev"
+
 SECRET_KEY = os.environ.get("SECRET_KEY", "dev-insecure-change-me")
 DEBUG = env_bool("DEBUG", True)
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1,.railway.app,.up.railway.app").split(",") if h.strip()]

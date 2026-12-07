@@ -102,3 +102,11 @@ class UnansweredQuestionAdmin(admin.ModelAdmin):
         from events.models import HelpEntry
         done, _ = HelpEntry.objects.get_or_create(key="traitee-sans-reponse", defaults={"question": {"fr": "(question traitée sans réponse)"}, "answer": {"fr": ""}, "active": False})
         queryset.update(resolved=done)
+
+
+# En-tête de l'admin avec le numéro de version
+from django.conf import settings as _settings  # noqa: E402
+
+admin.site.site_header = "🍯 Miel — administration"
+admin.site.site_title = "Miel admin"
+admin.site.index_title = f"Tableau de bord · version {_settings.MIEL_VERSION}"

@@ -1,0 +1,25 @@
+# Journal des versions de Miel
+
+Chaque version a un tag Git (`v1.0.0`, `v1.1.0`…). Les anciennes versions restent dans GitHub.
+
+- **Majeur** (2.0.0) : gros changement qui demande une action particulière.
+- **Mineur** (1.1.0) : nouvelle fonctionnalité.
+- **Correctif** (1.0.1) : correction de bug.
+
+Revenir à une version sur le serveur : `git checkout v1.0.0`, puis `collectstatic` et **Reload**.
+Revenir à la dernière version : `git checkout main && git pull`.
+
+## v1.0.0 — 7 décembre 2026
+
+Première version numérotée : tout ce qui existait avant ce jour.
+
+- Événements avec l'assistant pas à pas (types, langues, date et lieux, photos, services).
+- Cartes d'invitation (5 modèles), RSVP, QR code cliquable, téléchargement PDF et image identique à l'écran.
+- Plan de table (tables spéciales, thèmes, versets), téléchargement SVG / PDF / PNG.
+- Site du mariage (3 modèles, fond personnalisable), mur des vœux, écran géant avec vœux flottants, moments forts.
+- Liste de cadeaux, Alerter, budget, tâches.
+- Telegram : liaison par token, photos du mur envoyées en direct.
+- Interface en français, anglais, italien et lingala ; palette de fond ; voix du navigateur.
+- Aide de Miel : 73 réponses, questions inconnues gardées pour l'admin.
+- Mot de passe oublié, conditions d'utilisation à l'inscription.
+- Déploiement PythonAnywhere (`run_tasks` sans Celery).

@@ -108,6 +108,15 @@ Telegram : un compte gratuit ne peut joindre que les sites de la liste autorisé
 Si `api.telegram.org` n'y est pas, les envois Telegram échouent ; un compte payant n'a pas cette limite.
 Le webhook se branche avec `python manage.py telegram_setup --url https://TON_NOM.pythonanywhere.com`.
 
+## Versions
+
+Le numéro est dans `VERSION`, le détail dans `CHANGELOG.md`, et chaque version a un tag Git.
+Il s'affiche en haut de l'admin.
+
+- Voir les versions : `git tag`
+- Revenir à une version sur le serveur : `git checkout v1.0.0`, puis `python manage.py collectstatic --noinput` et **Reload**
+- Revenir à la dernière : `git checkout main && git pull`
+
 ## Organisation du code
 
 | Dossier / fichier | Rôle |
