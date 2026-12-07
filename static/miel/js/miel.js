@@ -184,13 +184,14 @@
   M.on = (kind, fn) => ((handlers[kind] = handlers[kind] || []).push(fn));
   function emit(kind, payload) { (handlers[kind] || []).forEach(fn => { try { fn(payload); } catch (e) { console.error(e); } }); }
   M.connect = function (slug) {
-    let ws, polling = null, lastMomentKey = null;
+    let ws, polling = null, lastMomentKey = null, lastCaption = 0;
     const poll = async () => {
       try {
         const d = await M.api('/api/p/' + slug + '/live/');
         M.serverOffset = d.server_now - Date.now();
         const key = d.moment ? d.moment.id + ':' + d.moment.ends_at : null;
         if (key && key !== lastMomentKey) { lastMomentKey = key; emit('moment', d.moment); }
+        (d.captions || []).forEach(c => { if (c.id > lastCaption) { lastCaption = c.id; emit('caption', c); } });
         emit('poll', d);
       } catch (e) { /* hors ligne : on réessaie */ }
     };
@@ -204,6 +205,7 @@
         const m = JSON.parse(e.data);
         if (m.server_now) M.serverOffset = m.server_now - Date.now();
         if (m.kind === 'moment' && m.payload) lastMomentKey = m.payload.id + ':' + m.payload.ends_at;
+        if (m.kind === 'caption' && m.payload) { if (m.payload.id <= lastCaption) return; lastCaption = m.payload.id; }
         emit(m.kind, m.payload);
       };
       ws.onclose = () => { startPolling(); setTimeout(open, opened ? 3000 : 15000); };

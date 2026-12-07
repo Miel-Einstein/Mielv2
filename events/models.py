@@ -123,6 +123,8 @@ class Event(models.Model):
     max_companions = models.PositiveSmallIntegerField(default=3)
     # RSVP
     ask_languages = models.BooleanField(default=True)
+    access_needs = models.JSONField(default=list, blank=True,
+                                    help_text="Besoins demandés dans le RSVP (vide = la question n'est pas posée) : hearing, mobility, sight, diet, other")
     conversation_languages = models.JSONField(default=list, blank=True, help_text="Langues proposées pour la conversation à table")
     # Alerter
     budget = models.DecimalField(max_digits=12, decimal_places=2, default=0)
@@ -284,6 +286,7 @@ class Guest(models.Model):
     category = models.ForeignKey(Category, null=True, blank=True, on_delete=models.SET_NULL)
     languages = models.JSONField(default=list, blank=True, help_text="Langues de conversation (vide = langue de navigation)")
     nav_language = models.CharField(max_length=5, default="fr")
+    needs = models.JSONField(default=dict, blank=True, help_text="Besoins indiqués au RSVP (audition, mobilité, vue, alimentation, autre)")
     message = models.TextField(blank=True)
     token = models.CharField(max_length=40, unique=True, default=new_token)
     arrived = models.BooleanField(default=False)

@@ -5,9 +5,11 @@
 <div class="tv full" id="tv">
   <div class="row" style="justify-content:space-between;align-items:flex-start">
     <div><div class="muted" style="letter-spacing:.3em;text-transform:uppercase;font-size:12px">{% translate "Mur des vœux" %}</div><h1>{{ event.title|tr:lang }}</h1></div>
-    <div class="row" style="gap:8px"><button class="btn sm" id="floatBtn" type="button" aria-pressed="false">💫 {% translate "Vœux flottants" %}</button><button class="btn sm" id="fsBtn" type="button">⛶ {% translate "Plein écran" %}</button></div>
+    <div class="row" style="gap:8px;justify-content:flex-end"><button class="btn sm" id="capBtn" type="button" aria-pressed="false">💬 {% translate "Sous-titres" %}</button><button class="btn sm" id="vizBtn" type="button" aria-pressed="false">🎵 {% translate "Musique en visuel" %}</button><button class="btn sm" id="floatBtn" type="button" aria-pressed="false">💫 {% translate "Vœux flottants" %}</button><button class="btn sm" id="fsBtn" type="button">⛶ {% translate "Plein écran" %}</button></div>
   </div>
   <div class="big-wish" id="bigWish" aria-live="polite"></div>
+  <canvas class="viz" id="viz" hidden aria-hidden="true"></canvas>
+  <div class="captions" id="caps" hidden aria-live="polite"><div class="cap-prev" id="capPrev"></div><div class="cap-now" id="capNow"></div><div class="cap-note" id="capNote"></div></div>
   <div class="foot">
     <div class="stats"><div><b id="nW">0</b><span class="muted">{% translate "vœux" %}</span></div><div><b id="nR">0</b><span class="muted">{% translate "réactions" %}</span></div>{% if next_moment %}<div><span class="muted" style="font-size:12px">{% translate "Bientôt" %}</span><b style="font-size:clamp(18px,2vw,30px);font-style:italic">{{ next_moment.title|tr:lang }}</b></div>{% endif %}</div>
     <div class="qrbox"><div class="qr" data-qr="{{ request.scheme }}://{{ request.get_host }}{% url 'wall' event.slug %}"></div><div style="max-width:220px;font-weight:700">{% translate "Scannez pour laisser votre vœu 💛" %}</div></div>
@@ -28,11 +30,45 @@
     clearInterval(tW);clearInterval(tH);if(!on){layer.innerHTML='';return}
     floatWish();tW=setInterval(()=>{floatWish();setTimeout(()=>floatWish(),2000)},5000);tH=setInterval(()=>{for(let k=0;k<3;k++)setTimeout(floatHeart,k*300)},2000)}
   fb.onclick=()=>setFloat(!floatOn);
-  Miel.on('wish',p=>{if(p&&p.text)floatWish(p)});
+  Miel.on('wish',p=>{if(p&&(p.text||p.gif))floatWish(p)});
   Miel.on('wish',()=>load().then(()=>{i=0;show()}));Miel.on('wish_deleted',load);Miel.on('wishes_changed',load);
   Miel.on('reaction',p=>{if(p.emoji)Miel.floatEmoji(p.emoji);load()});
   load().then(()=>{show();let on=false;try{on=localStorage.getItem(KEY)==='1'}catch(e){}if(on)setFloat(true)});setInterval(show,6000);setInterval(load,60000);
   Miel.renderQRs();
+  const LANG="{{ lang }}",OWNER={{ is_owner|yesno:"true,false" }};
+  const LOCALES={fr:'fr-FR',en:'en-GB',it:'it-IT',ln:'fr-FR',zh:'zh-CN',sw:'sw-TZ',ja:'ja-JP'};
+  const TX={noRec:"{% translate 'Les sous-titres demandent Chrome, Edge ou Safari.' %}",noMic:"{% translate 'Micro inaccessible : autorise-le dans le navigateur.' %}",
+    local:"{% translate 'Visibles seulement sur cet écran. Connecte-toi à Miel sur cet ordinateur pour les envoyer aussi aux téléphones.' %}",shared:"{% translate 'Aussi envoyés aux téléphones des invités (mur des vœux).' %}"};
+  // ---- Sous-titres en direct : le navigateur transcrit ce qui est dit au micro (discours, annonces)
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,cb=$('#capBtn'),caps=$('#caps');let rec=null,capOn=false,share=OWNER;
+  function setCaps(on){capOn=on;cb.classList.toggle('gold',on);cb.setAttribute('aria-pressed',on);caps.hidden=!on;try{localStorage.setItem('miel_caps_'+SLUG,on?'1':'0')}catch(e){}
+    if(!on){if(rec){rec.onend=null;try{rec.stop()}catch(e){}rec=null}return}
+    if(!SR){Miel.toast(TX.noRec);return setCaps(false)}
+    $('#capNote').textContent=share?TX.shared:TX.local;
+    rec=new SR();rec.lang=LOCALES[LANG]||'fr-FR';rec.continuous=true;rec.interimResults=true;
+    rec.onresult=e=>{let interim='';for(let k=e.resultIndex;k<e.results.length;k++){const r=e.results[k],t=r[0].transcript.trim();if(!t)continue;
+        if(r.isFinal){$('#capPrev').textContent=t;$('#capNow').textContent='';if(share)api('/api/e/'+SLUG+'/captions/',{method:'POST',json:{text:t}}).catch(()=>{share=false;$('#capNote').textContent=TX.local})}
+        else interim+=t+' '}
+      if(interim)$('#capNow').textContent=interim};
+    rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){Miel.toast(TX.noMic);setCaps(false)}};
+    rec.onend=()=>{if(capOn)setTimeout(()=>{try{rec.start()}catch(e){}},300)};  // redémarre après chaque pause
+    try{rec.start()}catch(e){}}
+  cb.onclick=()=>setCaps(!capOn);
+  // ---- Musique en visuel : le micro capte la musique, l'écran l'affiche en barres qui battent au rythme
+  const vb=$('#vizBtn'),cv=$('#viz');let vizOn=false,actx=null,stream=null,raf=0;
+  async function setViz(on){vizOn=on;vb.classList.toggle('gold',on);vb.setAttribute('aria-pressed',on);cv.hidden=!on;try{localStorage.setItem('miel_viz_'+SLUG,on?'1':'0')}catch(e){}
+    cancelAnimationFrame(raf);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}if(actx){actx.close().catch(()=>{});actx=null}document.body.style.removeProperty('--beat');
+    if(!on)return;
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){Miel.toast(TX.noMic);return setViz(false)}
+    actx=new (window.AudioContext||window.webkitAudioContext)();const an=actx.createAnalyser();an.fftSize=256;actx.createMediaStreamSource(stream).connect(an);
+    const data=new Uint8Array(an.frequencyBinCount),g=cv.getContext('2d');let avg=0;
+    const draw=()=>{raf=requestAnimationFrame(draw);an.getByteFrequencyData(data);const W=cv.width=cv.clientWidth*devicePixelRatio,H=cv.height=cv.clientHeight*devicePixelRatio;g.clearRect(0,0,W,H);
+      const n=48,bw=W/n;let bass=0;for(let k=0;k<6;k++)bass+=data[k];bass/=6*255;avg=avg*.92+bass*.08;const beat=Math.max(0,bass-avg)*4;
+      document.body.style.setProperty('--beat',Math.min(1,beat).toFixed(2));
+      for(let k=0;k<n;k++){const v=data[Math.floor(k*data.length/n/1.4)]/255,h=Math.max(2,v*H*.95);const grd=g.createLinearGradient(0,H-h,0,H);grd.addColorStop(0,'#ffd27a');grd.addColorStop(1,'#d4782c');g.fillStyle=grd;g.fillRect(k*bw+bw*.15,H-h,bw*.7,h)}};
+    draw()}
+  vb.onclick=()=>setViz(!vizOn);
+  try{if(localStorage.getItem('miel_caps_'+SLUG)==='1')setCaps(true);if(localStorage.getItem('miel_viz_'+SLUG)==='1')setViz(true)}catch(e){}
   // l'écran ne se met pas en veille pendant la fête
   let lock=null;const wake=async()=>{try{lock=await navigator.wakeLock.request('screen')}catch(e){}};wake();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
   $('#fsBtn').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p&&p.catch&&p.catch(()=>{})};

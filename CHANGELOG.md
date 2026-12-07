@@ -9,6 +9,19 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.6.0 — 7 décembre 2026
+
+Accessibilité — tout est désactivé par défaut, l'hôte choisit.
+- Assistant : nouvelle étape « Besoins des invités ». Si l'hôte répond non (par défaut), rien n'apparaît dans le RSVP.
+  S'il répond oui, il choisit quoi demander : audition (et langue des signes), mobilité, vue, alimentation, autre besoin.
+- RSVP : « As-tu un besoin particulier pour profiter pleinement de la fête ? (facultatif) » — sans rien promettre aux invités.
+- Tableau de bord : carte « 🤝 Besoins des invités » et besoins visibles dans la liste des réponses et la copie zip.
+- Écran géant : bouton « 💬 Sous-titres » (le navigateur transcrit les discours au micro ; Chrome, Edge ou Safari).
+  Si l'organisateur est connecté sur cet ordinateur, les sous-titres arrivent aussi sur le téléphone des invités (mur des vœux).
+- Écran géant : bouton « 🎵 Musique en visuel » (barres qui suivent la musique captée au micro, titre qui pulse sur les basses).
+- Mur des vœux, si l'hôte demande l'audition : bouton « 📳 Sentir la musique » (le téléphone vibre sur les basses ; Android).
+- Après mise à jour : `migrate`, `build_translations`, `build_ui_i18n`, `collectstatic`.
+
 ## v1.5.0 — 7 décembre 2026
 
 - Mur des vœux : barre d'écriture façon chat (texte, émojis rapides ❤️🥂🎉, bouton GIF, envoi ➤), collée en bas de l'écran sur téléphone, vœux en bulles.

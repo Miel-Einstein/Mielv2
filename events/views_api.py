@@ -183,9 +183,10 @@ def help_feedback(request, pk):
 
 
 # ---------------------------------------------------------------- événement
+NEEDS = ("hearing", "mobility", "sight", "diet", "other")  # besoins qu'on peut demander au RSVP
 EVENT_FIELDS = {"type", "title", "subtitle", "date", "time", "timezone", "languages", "services", "card_template",
                 "site_template", "kids_invited", "kids_table", "age_with_parents", "age_kids_max", "baby_chair",
-                "supervisor_name", "max_companions", "ask_languages", "conversation_languages", "budget", "currency",
+                "supervisor_name", "max_companions", "ask_languages", "conversation_languages", "access_needs", "budget", "currency",
                 "guest_target", "song", "telegram_chat_id", "social_links", "couple", "site_bg", "plan_header", "card_message", "card_theme", "cover_focus"}
 
 
@@ -258,6 +259,8 @@ def event_detail(request, event):
             if not langs:
                 return err("Choisissez au moins une langue")
             event.languages = langs
+        elif k == "access_needs":  # seulement les besoins connus
+            event.access_needs = [n for n in NEEDS if n in (v or [])]
         elif k == "services":
             services = list(dict.fromkeys(["carte", *v]))
             if event.type != "mariage" and data.get("type", event.type) != "mariage":
@@ -819,6 +822,23 @@ def gift_reservations(request, event):
 
 
 # =================================================================== PUBLIC
+def clean_needs(raw, event):
+    """Garde seulement les besoins que l'hôte a choisi de demander."""
+    if not isinstance(raw, dict) or not event.access_needs:
+        return {}
+    out = {}
+    for n in event.access_needs:
+        v = raw.get(n)
+        if n in ("diet", "other"):
+            if isinstance(v, str) and v.strip():
+                out[n] = v.strip()[:200]
+        elif v:
+            out[n] = True
+    if out.get("hearing") and isinstance(raw.get("sign_language"), str) and raw["sign_language"].strip():
+        out["sign_language"] = raw["sign_language"].strip()[:60]
+    return out
+
+
 @require_http_methods(["POST"])
 @public_api
 def rsvp_submit(request, event):
@@ -833,7 +853,8 @@ def rsvp_submit(request, event):
         g = Guest.objects.create(event=event, first_name=first[:80], last_name=last[:80], email=(d.get("email") or "")[:254],
                                  phone=(d.get("phone") or "")[:40], country=(d.get("country") or "")[:80], attending=attending,
                                  category=cat, nav_language=lang, message=(d.get("message") or "")[:2000],
-                                 languages=[str(l)[:30] for l in (d.get("languages") or [])][:8])
+                                 languages=[str(l)[:30] for l in (d.get("languages") or [])][:8],
+                                 needs=clean_needs(d.get("needs"), event) if attending else {})
         if attending:
             for name in (d.get("companions") or [])[: event.max_companions]:
                 Companion.objects.create(guest=g, first_name=(name or "Accompagnant·e")[:80])
@@ -852,9 +873,11 @@ def rsvp_submit(request, event):
 @public_api
 def live(request, event):
     att = event.guests.filter(attending=True)
+    from events.services import captions
     return ok({"server_now": timezone.now().timestamp() * 1000, "moment": S.live_moment(event),
                "arrived": att.filter(arrived=True).count(), "total": att.count(),
-               "wishes": event.wishes.filter(hidden=False).count()})
+               "wishes": event.wishes.filter(hidden=False).count(),
+               "captions": [{"id": c["id"], "text": c["text"]} for c in captions.recent(event)]})
 
 
 @require_http_methods(["GET"])
@@ -1022,3 +1045,17 @@ def gift_reserve(request, event, pk):
         GiftReservation.objects.create(gift=g, full_name=name[:160], token=who["token"] if who else "", quantity=qty,
                                        delivery_option=event.delivery_options.filter(id=d.get("delivery_option")).first())
     return ok(gift_data(g))
+
+
+@require_http_methods(["POST"])
+@owner_api
+def captions_push(request, event):
+    """Sous-titres envoyés par l'écran géant de l'organisateur connecté, diffusés aux téléphones."""
+    from events.services import captions
+    text = (body(request).get("text") or "").strip()
+    if not text:
+        return err("Texte vide")
+    line = captions.push(event, text)
+    broadcast(event, "caption", {"id": line["id"], "text": line["text"]})
+    return ok({"id": line["id"]})
+

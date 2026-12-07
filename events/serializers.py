@@ -70,7 +70,7 @@ def event_data(e):
         "site_template": e.site_template, "cover_image": _url(e.cover_image), "cover_image_2": _url(e.cover_image_2),
         "kids_invited": e.kids_invited, "kids_table": e.kids_table, "age_with_parents": e.age_with_parents,
         "age_kids_max": e.age_kids_max, "baby_chair": e.baby_chair, "supervisor_name": e.supervisor_name,
-        "max_companions": e.max_companions, "ask_languages": e.ask_languages,
+        "max_companions": e.max_companions, "ask_languages": e.ask_languages, "access_needs": e.access_needs or [],
         "conversation_languages": e.conversation_languages, "budget": float(e.budget), "currency": e.currency,
         "guest_target": e.guest_target, "song": e.song_id, "telegram_chat_id": e.telegram_chat_id,
         "social_links": e.social_links, "table_config": e.table_config,
@@ -97,7 +97,7 @@ def guest_data(g):
             "companions": [c.first_name for c in g.companions.all()],
             "children": [{"name": c.first_name, "age": c.age} for c in g.children.all()],
             "arrived": g.arrived, "arrived_at": g.arrived_at.isoformat() if g.arrived_at else None,
-            "key": person_key(g.id, "p")}
+            "needs": g.needs or {}, "key": person_key(g.id, "p")}
 
 
 def wish_data(w, token=None):

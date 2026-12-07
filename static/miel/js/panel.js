@@ -15,6 +15,25 @@
   Miel.on('wish', () => load());
   window.addEventListener('miel:event-changed', () => load());
 
+
+  // Besoins des invités (si l'hôte a choisi de les demander)
+  const NEED_IC = { hearing: '🦻', mobility: '♿', sight: '👁', diet: '🥗', other: '✍️' };
+  function needsLine(n) {
+    if (!n || !Object.keys(n).length) return '';
+    const parts = [];
+    if (n.hearing) parts.push('🦻' + (n.sign_language ? ' ' + esc(n.sign_language) : ''));
+    if (n.mobility) parts.push('♿');
+    if (n.sight) parts.push('👁');
+    if (n.diet) parts.push('🥗 ' + esc(n.diet));
+    if (n.other) parts.push('✍️ ' + esc(n.other));
+    return '<br><span class="needs-line">' + parts.join(' · ') + '</span>';
+  }
+  function needsCard() {
+    if (!(EV.access_needs || []).length) return '';
+    const list = D.guest_list.filter(x => x.attending && x.needs && Object.keys(x.needs).length);
+    return '<div class="card"><h2 style="font-size:26px">🤝 Besoins des invités</h2><p class="muted" style="font-size:13px;margin:6px 0 10px">Ce que tes invités ont indiqué dans le RSVP, pour mieux les accueillir.</p>' +
+      (list.length ? '<div class="grid" style="gap:6px">' + list.map(x => '<div style="font-size:13px;border-bottom:1px solid rgba(233,168,59,.1);padding:6px 0"><b>' + esc(x.first_name + ' ' + x.last_name) + '</b>' + needsLine(x.needs) + '</div>').join('') + '</div>' : '<p class="muted">Aucun besoin indiqué pour l\'instant.</p>') + '</div>';
+  }
   function render() {
     const b = D.budget, pct = b.pct, g = D.guests, a = D.arrivals;
     const roleName = id => (EV.roles.find(r => r.id === id) || {}).name || '';
@@ -53,7 +72,8 @@
       // invités
       '<div class="card"><h2 style="font-size:26px">👥 Suivi des invités</h2><p class="muted" style="font-size:13px;margin:6px 0 12px">' + g.confirmed + ' personnes confirmées sur ' + (g.target || '?') + ' attendues.</p>' +
       (g.target ? '<div class="mini-bars">' + g.milestones.map(r => '<div><div class="lb"><span>J' + r.offset + ' : ' + r.pct + '% attendus (' + r.need + ')</span><span class="pill ' + (r.reached ? 'ok' : r.passed ? 'bad' : 'warn') + '">' + (r.reached ? 'atteint' : r.passed ? 'alerte envoyée' : 'à venir') + '</span></div><div class="bar ' + (r.reached ? '' : 'warn') + '"><i style="width:' + Math.min(100, Math.round(g.confirmed / Math.max(1, r.need) * 100)) + '%"></i></div></div>').join('') + '</div>' : '<p class="muted">Indique le nombre d\'invités attendus dans l\'assistant (étape Alerter).</p>') +
-      '<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Liste des réponses (' + D.guest_list.length + ')</summary><div class="grid" style="gap:6px;margin-top:8px">' + D.guest_list.map(x => '<div class="row" style="font-size:13px;border-bottom:1px solid rgba(233,168,59,.1);padding:6px 0"><span style="flex:1;min-width:150px"><b>' + esc(x.first_name + ' ' + x.last_name) + '</b> ' + (x.attending ? '' : '<span class="pill bad">absent·e</span>') + '<br><span class="muted">' + esc(tr((EV.categories.find(c => c.id === x.category) || {}).name, L1) || '—') + (x.companions.length ? ' · +' + x.companions.length : '') + (x.children.length ? ' · ' + x.children.length + ' enfant(s)' : '') + ' · ' + esc(x.languages.join(', ')) + '</span></span>' + (x.attending ? '<button class="btn sm ' + (x.arrived ? 'gold' : 'ghost') + '" data-arr="' + x.id + '">' + (x.arrived ? '✅ Arrivé·e' : 'Marquer arrivé·e') + '</button>' : '') + '<button class="icon-btn" data-delg="' + x.id + '" aria-label="Supprimer cette réponse" title="Supprimer cette réponse">🗑</button></div>').join('') + '</div></details></div>' +
+      '<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Liste des réponses (' + D.guest_list.length + ')</summary><div class="grid" style="gap:6px;margin-top:8px">' + D.guest_list.map(x => '<div class="row" style="font-size:13px;border-bottom:1px solid rgba(233,168,59,.1);padding:6px 0"><span style="flex:1;min-width:150px"><b>' + esc(x.first_name + ' ' + x.last_name) + '</b> ' + (x.attending ? '' : '<span class="pill bad">absent·e</span>') + '<br><span class="muted">' + esc(tr((EV.categories.find(c => c.id === x.category) || {}).name, L1) || '—') + (x.companions.length ? ' · +' + x.companions.length : '') + (x.children.length ? ' · ' + x.children.length + ' enfant(s)' : '') + ' · ' + esc(x.languages.join(', ')) + needsLine(x.needs) + '</span></span>' + (x.attending ? '<button class="btn sm ' + (x.arrived ? 'gold' : 'ghost') + '" data-arr="' + x.id + '">' + (x.arrived ? '✅ Arrivé·e' : 'Marquer arrivé·e') + '</button>' : '') + '<button class="icon-btn" data-delg="' + x.id + '" aria-label="Supprimer cette réponse" title="Supprimer cette réponse">🗑</button></div>').join('') + '</div></details></div>' +
+      needsCard() +
       // arrivées
       '<div class="card"><h2 style="font-size:26px">🟢 Arrivées</h2><p class="muted" style="font-size:13px;margin:6px 0 10px">Mises à jour en direct, sans alerte à chaque arrivée.</p><div class="mini-bars">' +
       a.by_category.map(c => '<div><div class="lb"><span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:' + c.color + '"></i> ' + esc(tr(c.name, L1)) + '</span><span>' + c.arrived + ' / ' + c.total + '</span></div><div class="bar"><i style="width:' + Math.round(c.arrived / c.total * 100) + '%"></i></div></div>').join('') + '</div>' +

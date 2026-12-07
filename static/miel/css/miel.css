@@ -552,3 +552,25 @@ body.bot-open .fab-bubble{display:none}
 }
 .big-gif{display:block;max-height:34vh;max-width:min(520px,80vw);border-radius:16px;margin:0 0 14px}
 .fw-gif{display:block;width:100%;max-width:220px;border-radius:10px;margin:2px 0 6px}
+.needs-box{display:grid;gap:8px;padding:12px;border-radius:14px;border:1px dashed rgba(200,147,74,.45);background:rgba(255,250,242,.6)}
+.needs-box .chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.4}
+.needs-box [hidden]{display:none}
+.needs-line{color:#c9873a;font-weight:600}
+
+/* Écran géant : sous-titres en direct et musique en visuel */
+.tv .captions{position:fixed;left:50%;bottom:clamp(14px,3vh,34px);transform:translateX(-50%);width:min(1100px,92vw);z-index:45;background:rgba(10,7,5,.82);border:1px solid rgba(255,210,122,.35);border-radius:18px;padding:14px 22px;text-align:center}
+.tv .captions[hidden]{display:none}
+.tv .cap-prev{font-size:clamp(18px,2.2vw,30px);color:rgba(255,245,234,.7);line-height:1.3}
+.tv .cap-now{font-size:clamp(22px,2.8vw,40px);font-weight:700;color:#fff5ea;line-height:1.3;min-height:1.3em}
+.tv .cap-note{font-size:12px;color:rgba(255,245,234,.5);margin-top:6px}
+.tv .viz{position:fixed;left:0;right:0;bottom:0;height:22vh;width:100%;z-index:39;pointer-events:none;opacity:.85}
+.tv .viz[hidden]{display:none}
+.tv h1{text-shadow:0 0 calc(var(--beat,0) * 40px) rgba(255,210,122,.9)}
+/* Mur : sous-titres reçus sur le téléphone */
+.cap-band{position:fixed;left:8px;right:8px;top:8px;z-index:170;background:rgba(20,14,10,.9);color:#fff5ea;border-radius:14px;padding:10px 40px 10px 14px;font-size:15px;line-height:1.4;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
+.cap-band[hidden]{display:none}
+.cap-band b{color:#ffd27a;font-size:12px;letter-spacing:.06em;display:block}
+.cap-band button{position:absolute;top:6px;right:6px;border:none;background:none;color:#fff;font-size:18px;cursor:pointer}
+.feel-on{animation:none;box-shadow:inset 0 0 0 calc(var(--beat,0) * 10px) rgba(212,120,44,.55)}
+.feel-btn{position:fixed;right:12px;top:70px;z-index:30}
+.feel-btn[hidden]{display:none}

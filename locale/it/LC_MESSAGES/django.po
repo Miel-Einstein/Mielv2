@@ -271,6 +271,31 @@ msgstr "Sei…"
 msgid "Accompagnant·e·s"
 msgstr "Accompagnatori"
 
+msgid "As-tu un besoin particulier pour profiter pleinement de la fête ?"
+msgstr "Hai un’esigenza particolare per goderti appieno la festa?"
+
+msgid "facultatif"
+msgstr "facoltativo"
+
+msgid "Je suis sourd·e ou malentendant·e"
+msgstr "Sono sordo/a o ipoudente"
+
+msgid "Langue des signes (facultatif), ex. LSF"
+msgstr "Lingua dei segni (facoltativo), es. LIS"
+
+msgid "J'ai besoin d'un accès sans marches (fauteuil, mobilité réduite)"
+msgstr ""
+"Ho bisogno di un accesso senza gradini (sedia a rotelle, mobilità ridotta)"
+
+msgid "Je suis aveugle ou malvoyant·e"
+msgstr "Sono cieco/a o ipovedente"
+
+msgid "Allergies ou régime alimentaire (facultatif)"
+msgstr "Allergie o dieta (facoltativo)"
+
+msgid "Autre besoin (facultatif)"
+msgstr "Altra esigenza (facoltativo)"
+
 msgid "Vos enfants"
 msgstr "I tuoi figli"
 
@@ -332,6 +357,12 @@ msgstr "Salta"
 msgid "Le prénom est obligatoire"
 msgstr "Il nome è obbligatorio"
 
+msgid "Sous-titres"
+msgstr "Sottotitoli"
+
+msgid "Musique en visuel"
+msgstr "Musica visiva"
+
 msgid "Vœux flottants"
 msgstr "Auguri fluttuanti"
 
@@ -349,6 +380,22 @@ msgstr "A breve"
 
 msgid "Scannez pour laisser votre vœu 💛"
 msgstr "Scansiona per lasciare il tuo desiderio 💛"
+
+msgid "Les sous-titres demandent Chrome, Edge ou Safari."
+msgstr "I sottotitoli richiedono Chrome, Edge o Safari."
+
+msgid "Micro inaccessible : autorise-le dans le navigateur."
+msgstr "Microfono non disponibile: autorizzalo nel browser."
+
+msgid ""
+"Visibles seulement sur cet écran. Connecte-toi à Miel sur cet ordinateur "
+"pour les envoyer aussi aux téléphones."
+msgstr ""
+"Visibili solo su questo schermo. Accedi a Miel su questo computer per "
+"inviarli anche ai telefoni."
+
+msgid "Aussi envoyés aux téléphones des invités (mur des vœux)."
+msgstr "Inviati anche ai telefoni degli invitati (muro degli auguri)."
 
 msgid "Histoire"
 msgstr "Storia"
@@ -385,6 +432,12 @@ msgstr "Momenti speciali"
 
 msgid "Groupes connectés"
 msgstr "Gruppi collegati"
+
+msgid "Sous-titres en direct"
+msgstr "Sottotitoli in diretta"
+
+msgid "Sentir la musique"
+msgstr "Senti la musica"
 
 msgid "Rechercher un GIF…"
 msgstr "Cerca una GIF…"

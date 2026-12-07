@@ -71,6 +71,15 @@ def purge_expired():
     return n
 
 
+def _needs(n):
+    n = n or {}
+    parts = [label for key, label in (("hearing", "audition"), ("mobility", "mobilité"), ("sight", "vue")) if n.get(key)]
+    if n.get("sign_language"):
+        parts.append("langue des signes : " + n["sign_language"])
+    parts += [n[k] for k in ("diet", "other") if n.get(k)]
+    return " ; ".join(parts)
+
+
 def _name(value):
     if isinstance(value, dict):
         return value.get("fr") or next(iter(value.values()), "")
@@ -102,11 +111,11 @@ def export_zip(event):
             w.writerows(rows)
             z.writestr(name, s.getvalue())
 
-        csv_file("invites.csv", ["Prénom", "Nom", "E-mail", "Téléphone", "Pays", "Présent", "Catégorie", "Accompagnants", "Enfants", "Arrivé", "Message"],
+        csv_file("invites.csv", ["Prénom", "Nom", "E-mail", "Téléphone", "Pays", "Présent", "Catégorie", "Accompagnants", "Enfants", "Arrivé", "Message", "Besoins"],
                  [[g.first_name, g.last_name, g.email, g.phone, g.country, "oui" if g.attending else "non",
                    _name(g.category.name) if g.category_id else "",
                    ", ".join(c.first_name for c in g.companions.all()), ", ".join(c.first_name for c in g.children.all()),
-                   "oui" if g.arrived else "", g.message] for g in event.guests.all().select_related("category")])
+                   "oui" if g.arrived else "", g.message, _needs(g.needs)] for g in event.guests.all().select_related("category")])
         csv_file("voeux.csv", ["Auteur", "Vœu", "Date", "Masqué"],
                  [[w.author_name, w.text, timezone.localtime(w.created_at).strftime("%d/%m/%Y %H:%M"), "oui" if w.hidden else ""]
                   for w in event.wishes.all()])

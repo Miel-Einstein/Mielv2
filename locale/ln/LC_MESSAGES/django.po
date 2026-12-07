@@ -28,11 +28,63 @@ msgstr "Kanga"
 msgid "Nom"
 msgstr "Nkombo"
 
+msgid "As-tu un besoin particulier pour profiter pleinement de la fête ?"
+msgstr "Ozali na posa moko ya sipesiale mpo na kosepela fɛti malamu?"
+
+msgid "facultatif"
+msgstr "ezali ya makasi te"
+
+msgid "Je suis sourd·e ou malentendant·e"
+msgstr "Nazali ebubu to nayokaka malamu te"
+
+msgid "Langue des signes (facultatif), ex. LSF"
+msgstr "Monoko ya bilembo (ezali ya makasi te)"
+
+msgid "J'ai besoin d'un accès sans marches (fauteuil, mobilité réduite)"
+msgstr "Nazali na posa ya nzela kozanga matambe (kiti ya ba bakɔni)"
+
+msgid "Je suis aveugle ou malvoyant·e"
+msgstr "Nazali mokufi miso to namonaka malamu te"
+
+msgid "Allergies ou régime alimentaire (facultatif)"
+msgstr "Allergie to ndenge ya kolya (ezali ya makasi te)"
+
+msgid "Autre besoin (facultatif)"
+msgstr "Posa mosusu (ezali ya makasi te)"
+
+msgid "Sous-titres"
+msgstr "Ba sous-titre"
+
+msgid "Musique en visuel"
+msgstr "Miziki ya komona"
+
 msgid "Vœux flottants"
 msgstr "Mabondeli oyo ezali kopumbwa"
 
+msgid "Les sous-titres demandent Chrome, Edge ou Safari."
+msgstr "Ba sous-titre esengeli Chrome, Edge to Safari."
+
+msgid "Micro inaccessible : autorise-le dans le navigateur."
+msgstr "Micro ekoki kosala te : pesa ndingisa na navigateur."
+
+msgid ""
+"Visibles seulement sur cet écran. Connecte-toi à Miel sur cet ordinateur "
+"pour les envoyer aussi aux téléphones."
+msgstr ""
+"Ezali kaka na écran oyo. Kota na Miel na ordinateur oyo mpo na kotinda yango"
+" na ba telefone."
+
+msgid "Aussi envoyés aux téléphones des invités (mur des vœux)."
+msgstr "Etindami mpe na ba telefone ya babyangami."
+
 msgid "Groupes connectés"
 msgstr "Masanga ekangami"
+
+msgid "Sous-titres en direct"
+msgstr "Ba sous-titre na mbala moko"
+
+msgid "Sentir la musique"
+msgstr "Yoka miziki"
 
 msgid "Rechercher un GIF…"
 msgstr "Luka GIF…"

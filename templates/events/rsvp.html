@@ -19,6 +19,15 @@
     <div id="attBlock" class="grid">
       {% if categories %}<label class="f">{% translate "Vous êtes…" %}<select class="inp" id="r-cat">{% for c in categories %}<option value="{{ c.id }}">{{ c.name|tr:lang }}</option>{% endfor %}</select></label>{% endif %}
       <div><div class="row" style="justify-content:space-between"><span class="f">{% translate "Accompagnant·e·s" %}</span><div class="row"><button type="button" class="icon-btn" data-comp="-1" aria-label="-">−</button><b id="compN" style="min-width:20px;text-align:center">0</b><button type="button" class="icon-btn" data-comp="1" aria-label="+">+</button></div></div><div id="comps"></div></div>
+      {% if event.access_needs %}<div class="needs-box">
+        <div class="f">{% translate "As-tu un besoin particulier pour profiter pleinement de la fête ?" %} <span class="muted">({% translate "facultatif" %})</span></div>
+        {% if "hearing" in event.access_needs %}<label class="chk"><input type="checkbox" id="n-hearing"> 🦻 {% translate "Je suis sourd·e ou malentendant·e" %}</label>
+        <input class="inp" id="n-sign" placeholder="{% translate 'Langue des signes (facultatif), ex. LSF' %}" hidden>{% endif %}
+        {% if "mobility" in event.access_needs %}<label class="chk"><input type="checkbox" id="n-mobility"> ♿ {% translate "J'ai besoin d'un accès sans marches (fauteuil, mobilité réduite)" %}</label>{% endif %}
+        {% if "sight" in event.access_needs %}<label class="chk"><input type="checkbox" id="n-sight"> 👁 {% translate "Je suis aveugle ou malvoyant·e" %}</label>{% endif %}
+        {% if "diet" in event.access_needs %}<input class="inp" id="n-diet" placeholder="🥗 {% translate 'Allergies ou régime alimentaire (facultatif)' %}">{% endif %}
+        {% if "other" in event.access_needs %}<input class="inp" id="n-other" placeholder="✍️ {% translate 'Autre besoin (facultatif)' %}">{% endif %}
+      </div>{% endif %}
       <div id="kidsBlock" hidden><div class="f" style="margin-bottom:6px">{% translate "Vos enfants" %}</div><div id="kids"></div><button type="button" class="btn sm" id="addKid">{% translate "+ Ajouter un enfant" %}</button></div>
     </div>
     <label class="f">{% translate "Un mot pour les hôtes (facultatif)" %}<textarea class="inp" id="r-msg" rows="3"></textarea></label>
@@ -49,12 +58,15 @@
     $$('[data-kx]').forEach(b=>b.onclick=()=>{kids.splice(+b.dataset.kx,1);drawKids()})}
   $$('[data-att]').forEach(b=>b.onclick=()=>{att=b.dataset.att==='1';$$('[data-att]').forEach(x=>x.classList.toggle('on',x===b));$('#attBlock').hidden=!att});
   $$('[data-comp]').forEach(b=>b.onclick=()=>{const n=Math.max(0,Math.min(C.max_companions,comps.length+(+b.dataset.comp)));while(comps.length<n)comps.push('');comps.length=n;drawComps()});
+  const nh=$('#n-hearing');if(nh)nh.onchange=()=>{$('#n-sign').hidden=!nh.checked};
+  function readNeeds(){const v=id=>{const el=$('#n-'+id);return el?(el.type==='checkbox'?el.checked:el.value.trim()):''};
+    return {hearing:v('hearing'),sign_language:v('sign'),mobility:v('mobility'),sight:v('sight'),diet:v('diet'),other:v('other')}}
   $('#addKid').onclick=()=>{kids.push({name:'',age:''});drawKids()};
   $('#rsvpForm').onsubmit=e=>{e.preventDefault();
     if(!$('#r-first').value.trim())return toast(T.first);
     const data={first_name:$('#r-first').value,last_name:$('#r-last').value,email:$('#r-email').value,phone:$('#r-phone').value,attending:att,
       category:$('#r-cat')?$('#r-cat').value:null,companions:comps.map(c=>c.trim()).filter(Boolean),children:kids.filter(k=>k.name.trim()).map(k=>({name:k.name,age:+k.age||0})),
-      message:$('#r-msg').value,wish:$('#r-wish')?$('#r-wish').value:'',lang:LANG,languages:[]};
+      message:$('#r-msg').value,wish:$('#r-wish')?$('#r-wish').value:'',lang:LANG,languages:[],needs:readNeeds()};
     if(att&&C.ask_languages){const sel=new Set();const g=openGlass(`<h3>✨ ${esc(T.langsT)} ✨</h3><p>${esc(T.langsB)}<br><b>${esc(T.langsQ)}</b></p><div class="chips" style="justify-content:center;margin:12px 0">${C.conversation_languages.map(k=>`<button type="button" class="chip" data-ll="${k}">${LN[k]||esc(k)}</button>`).join('')}</div><input class="inp" id="llOther" placeholder="${esc(T.other)}…" style="margin-bottom:6px"><p style="font-size:12px;opacity:.8">${esc(T.langsH)}</p><div class="row" style="justify-content:center"><button type="button" class="btn gold" id="llOk">${esc(T.cont)}</button><button type="button" class="btn ghost" id="llSkip">${esc(T.skip)}</button></div>`);
       $$('[data-ll]',g).forEach(c=>c.onclick=()=>{sel.has(c.dataset.ll)?sel.delete(c.dataset.ll):sel.add(c.dataset.ll);c.classList.toggle('on')});
       $('#llOk',g).onclick=()=>{const o=$('#llOther',g).value.trim();if(o)sel.add(o);data.languages=[...sel];closeGlass();send(data)};

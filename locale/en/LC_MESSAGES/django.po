@@ -271,6 +271,30 @@ msgstr "You are…"
 msgid "Accompagnant·e·s"
 msgstr "Plus-ones"
 
+msgid "As-tu un besoin particulier pour profiter pleinement de la fête ?"
+msgstr "Do you have any particular need to fully enjoy the celebration?"
+
+msgid "facultatif"
+msgstr "optional"
+
+msgid "Je suis sourd·e ou malentendant·e"
+msgstr "I am deaf or hard of hearing"
+
+msgid "Langue des signes (facultatif), ex. LSF"
+msgstr "Sign language (optional), e.g. BSL"
+
+msgid "J'ai besoin d'un accès sans marches (fauteuil, mobilité réduite)"
+msgstr "I need step-free access (wheelchair, reduced mobility)"
+
+msgid "Je suis aveugle ou malvoyant·e"
+msgstr "I am blind or visually impaired"
+
+msgid "Allergies ou régime alimentaire (facultatif)"
+msgstr "Allergies or diet (optional)"
+
+msgid "Autre besoin (facultatif)"
+msgstr "Other need (optional)"
+
 msgid "Vos enfants"
 msgstr "Your children"
 
@@ -332,6 +356,12 @@ msgstr "Skip"
 msgid "Le prénom est obligatoire"
 msgstr "First name is required"
 
+msgid "Sous-titres"
+msgstr "Captions"
+
+msgid "Musique en visuel"
+msgstr "Visual music"
+
 msgid "Vœux flottants"
 msgstr "Floating wishes"
 
@@ -349,6 +379,22 @@ msgstr "Coming up"
 
 msgid "Scannez pour laisser votre vœu 💛"
 msgstr "Scan to leave your wish 💛"
+
+msgid "Les sous-titres demandent Chrome, Edge ou Safari."
+msgstr "Captions need Chrome, Edge or Safari."
+
+msgid "Micro inaccessible : autorise-le dans le navigateur."
+msgstr "Microphone unavailable: allow it in your browser."
+
+msgid ""
+"Visibles seulement sur cet écran. Connecte-toi à Miel sur cet ordinateur "
+"pour les envoyer aussi aux téléphones."
+msgstr ""
+"Only visible on this screen. Log in to Miel on this computer to also send "
+"them to phones."
+
+msgid "Aussi envoyés aux téléphones des invités (mur des vœux)."
+msgstr "Also sent to guests’ phones (wish wall)."
 
 msgid "Histoire"
 msgstr "Story"
@@ -385,6 +431,12 @@ msgstr "Highlights"
 
 msgid "Groupes connectés"
 msgstr "Connected groups"
+
+msgid "Sous-titres en direct"
+msgstr "Live captions"
+
+msgid "Sentir la musique"
+msgstr "Feel the music"
 
 msgid "Rechercher un GIF…"
 msgstr "Search for a GIF…"

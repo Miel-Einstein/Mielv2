@@ -272,6 +272,30 @@ msgstr "Wewe ni…"
 msgid "Accompagnant·e·s"
 msgstr "Wenza"
 
+msgid "As-tu un besoin particulier pour profiter pleinement de la fête ?"
+msgstr "Je, una hitaji lolote maalum ili kufurahia sherehe kikamilifu?"
+
+msgid "facultatif"
+msgstr "si lazima"
+
+msgid "Je suis sourd·e ou malentendant·e"
+msgstr "Mimi ni kiziwi au sisikii vizuri"
+
+msgid "Langue des signes (facultatif), ex. LSF"
+msgstr "Lugha ya ishara (si lazima), mf. KSL"
+
+msgid "J'ai besoin d'un accès sans marches (fauteuil, mobilité réduite)"
+msgstr "Nahitaji njia isiyo na ngazi (kiti cha magurudumu, uhamaji mdogo)"
+
+msgid "Je suis aveugle ou malvoyant·e"
+msgstr "Mimi ni kipofu au sioni vizuri"
+
+msgid "Allergies ou régime alimentaire (facultatif)"
+msgstr "Mzio au lishe maalum (si lazima)"
+
+msgid "Autre besoin (facultatif)"
+msgstr "Hitaji lingine (si lazima)"
+
 msgid "Vos enfants"
 msgstr "Watoto wako"
 
@@ -331,6 +355,12 @@ msgstr "Ruka"
 msgid "Le prénom est obligatoire"
 msgstr "Jina la kwanza linahitajika"
 
+msgid "Sous-titres"
+msgstr "Manukuu"
+
+msgid "Musique en visuel"
+msgstr "Muziki kwa macho"
+
 msgid "Vœux flottants"
 msgstr "Salamu zinazoelea"
 
@@ -348,6 +378,22 @@ msgstr "Inakuja"
 
 msgid "Scannez pour laisser votre vœu 💛"
 msgstr "Changanua uache salamu yako 💛"
+
+msgid "Les sous-titres demandent Chrome, Edge ou Safari."
+msgstr "Manukuu yanahitaji Chrome, Edge au Safari."
+
+msgid "Micro inaccessible : autorise-le dans le navigateur."
+msgstr "Kipaza sauti hakipatikani: kiruhusu kwenye kivinjari."
+
+msgid ""
+"Visibles seulement sur cet écran. Connecte-toi à Miel sur cet ordinateur "
+"pour les envoyer aussi aux téléphones."
+msgstr ""
+"Yanaonekana kwenye skrini hii tu. Ingia Miel kwenye kompyuta hii ili "
+"kuyatuma pia kwenye simu."
+
+msgid "Aussi envoyés aux téléphones des invités (mur des vœux)."
+msgstr "Pia yanatumwa kwenye simu za wageni (ukuta wa salamu)."
 
 msgid "Histoire"
 msgstr "Hadithi"
@@ -384,6 +430,12 @@ msgstr "Matukio makuu"
 
 msgid "Groupes connectés"
 msgstr "Vikundi vilivyounganishwa"
+
+msgid "Sous-titres en direct"
+msgstr "Manukuu ya moja kwa moja"
+
+msgid "Sentir la musique"
+msgstr "Hisi muziki"
 
 msgid "Rechercher un GIF…"
 msgstr "Tafuta GIF…"

@@ -13,6 +13,8 @@
   <div class="wishes" id="wishes" aria-live="polite"></div>
   <div id="writeBox"></div>
 </div></div>
+<div class="cap-band" id="capBand" hidden aria-live="polite"><b>💬 {% translate "Sous-titres en direct" %}</b><span id="capTx"></span><button type="button" id="capHide" aria-label="{% translate 'Fermer' %}">✕</button></div>
+{% if "hearing" in event.access_needs %}<button type="button" class="btn sm feel-btn" id="feelBtn" hidden>📳 {% translate "Sentir la musique" %}</button>{% endif %}
 <div class="gif-back" id="gifBack" hidden></div>
 <div class="gif-sheet" id="gifSheet" hidden role="dialog" aria-label="GIF">
   <div class="gif-head"><input class="inp" id="gifQ" type="search" autocomplete="off" placeholder="{% translate 'Rechercher un GIF…' %}"><button type="button" class="btn sm" id="gifClose" aria-label="{% translate 'Fermer' %}">✕</button></div>
@@ -78,6 +80,19 @@
   function draw(){$('#wishes').innerHTML=wishes.map(w=>`<div class="wish"><div class="who">${esc(w.author)}</div>${w.text?`<div class="tx">“${esc(w.text)}”</div>`:''}${w.gif?`<img class="wish-gif" src="${esc(w.gif.url)}" width="${w.gif.w}" height="${w.gif.h}" loading="lazy" alt="${esc(w.gif.title||'GIF')}">`:''}<div class="reacts">${EMO.map(e=>`<button type="button" data-w="${w.id}" data-e="${e}" class="${w.mine.includes(e)?'on':''}" aria-label="${e}">${e} ${w.reactions[e]||''}</button>`).join('')}</div>${w.own?`<button class="btn sm" type="button" data-del="${w.id}" style="align-self:flex-start">${esc(T.del)}</button>`:''}</div>`).join('');
     $$('[data-e]').forEach(b=>b.onclick=async()=>{if(!me)return toast(Miel.t('whoFirst'));try{const w=await api('/api/p/'+SLUG+'/wishes/'+b.dataset.w+'/react/',{method:'POST',json:{token,emoji:b.dataset.e}});const i=wishes.findIndex(x=>x.id===w.id);wishes[i]=w;if(w.mine.includes(b.dataset.e))Miel.floatEmoji(b.dataset.e);draw()}catch(err){toast(err.message)}});
     $$('[data-del]').forEach(b=>b.onclick=async()=>{await api('/api/p/'+SLUG+'/wishes/'+b.dataset.del+'/?g='+encodeURIComponent(token),{method:'DELETE'});toast(Miel.t('wishDeleted'));load()})}
+  // ---- Sous-titres envoyés par l'écran géant (discours, annonces)
+  let capHidden=false,capTimer=null;
+  Miel.on('caption',c=>{if(capHidden||!c||!c.text)return;$('#capTx').textContent=c.text;$('#capBand').hidden=false;clearTimeout(capTimer);capTimer=setTimeout(()=>{$('#capBand').hidden=true},12000)});
+  $('#capHide').onclick=()=>{capHidden=true;$('#capBand').hidden=true};
+  // ---- Sentir la musique : le téléphone écoute la musique et vibre sur les basses (Android ; iPhone ne permet pas la vibration)
+  const fb=$('#feelBtn');
+  if(fb&&navigator.vibrate&&navigator.mediaDevices){fb.hidden=false;let on=false,st=null,ac=null,raf=0,last=0;
+    fb.onclick=async()=>{on=!on;fb.classList.toggle('gold',on);document.body.classList.toggle('feel-on',on);cancelAnimationFrame(raf);
+      if(st){st.getTracks().forEach(t=>t.stop());st=null}if(ac){ac.close().catch(()=>{});ac=null}if(!on){document.body.style.removeProperty('--beat');return}
+      try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}})}catch(e){on=false;fb.classList.remove('gold');document.body.classList.remove('feel-on');return toast("{% translate 'Micro inaccessible : autorise-le dans le navigateur.' %}")}
+      ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=256;ac.createMediaStreamSource(st).connect(an);const d=new Uint8Array(an.frequencyBinCount);let avg=0;
+      const loop=()=>{raf=requestAnimationFrame(loop);an.getByteFrequencyData(d);let b=0;for(let k=0;k<6;k++)b+=d[k];b/=6*255;avg=avg*.93+b*.07;const beat=b-avg;
+        document.body.style.setProperty('--beat',Math.max(0,Math.min(1,beat*4)).toFixed(2));const now=performance.now();if(beat>.08&&now-last>220){last=now;navigator.vibrate(60)}};loop()}}
   Miel.on('wish',load);Miel.on('wish_deleted',load);Miel.on('wishes_changed',load);
   Miel.on('reaction',p=>{const w=wishes.find(x=>x.id===p.id);if(w){w.reactions=p.reactions;draw()}if(p.emoji)Miel.floatEmoji(p.emoji)});
   const bb=$('#bgmBtn');if(bb)bb.onclick=()=>{const a=$('#bgm');if(a.paused){a.play().then(()=>bb.textContent='⏸').catch(()=>{})}else{a.pause();bb.textContent='▶'}};

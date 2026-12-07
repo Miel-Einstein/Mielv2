@@ -270,6 +270,30 @@ msgstr "あなたは…"
 msgid "Accompagnant·e·s"
 msgstr "同伴者"
 
+msgid "As-tu un besoin particulier pour profiter pleinement de la fête ?"
+msgstr "パーティーを楽しむために、何か特別なご要望はありますか？"
+
+msgid "facultatif"
+msgstr "任意"
+
+msgid "Je suis sourd·e ou malentendant·e"
+msgstr "耳が聞こえない、または聞こえにくい"
+
+msgid "Langue des signes (facultatif), ex. LSF"
+msgstr "手話（任意）例：日本手話"
+
+msgid "J'ai besoin d'un accès sans marches (fauteuil, mobilité réduite)"
+msgstr "段差のない通路が必要です（車椅子・歩行が困難）"
+
+msgid "Je suis aveugle ou malvoyant·e"
+msgstr "目が見えない、または見えにくい"
+
+msgid "Allergies ou régime alimentaire (facultatif)"
+msgstr "アレルギー・食事制限（任意）"
+
+msgid "Autre besoin (facultatif)"
+msgstr "その他のご要望（任意）"
+
 msgid "Vos enfants"
 msgstr "お子さま"
 
@@ -329,6 +353,12 @@ msgstr "スキップ"
 msgid "Le prénom est obligatoire"
 msgstr "名前は必須です"
 
+msgid "Sous-titres"
+msgstr "字幕"
+
+msgid "Musique en visuel"
+msgstr "音楽を目で見る"
+
 msgid "Vœux flottants"
 msgstr "ふわふわメッセージ"
 
@@ -346,6 +376,20 @@ msgstr "まもなく"
 
 msgid "Scannez pour laisser votre vœu 💛"
 msgstr "読み取ってメッセージを残してね 💛"
+
+msgid "Les sous-titres demandent Chrome, Edge ou Safari."
+msgstr "字幕には Chrome、Edge、Safari が必要です。"
+
+msgid "Micro inaccessible : autorise-le dans le navigateur."
+msgstr "マイクを使えません：ブラウザで許可してください。"
+
+msgid ""
+"Visibles seulement sur cet écran. Connecte-toi à Miel sur cet ordinateur "
+"pour les envoyer aussi aux téléphones."
+msgstr "この画面にのみ表示されます。このパソコンで Miel にログインすると、ゲストのスマホにも送れます。"
+
+msgid "Aussi envoyés aux téléphones des invités (mur des vœux)."
+msgstr "ゲストのスマホ（メッセージウォール）にも送られます。"
 
 msgid "Histoire"
 msgstr "ストーリー"
@@ -382,6 +426,12 @@ msgstr "ハイライト"
 
 msgid "Groupes connectés"
 msgstr "連携済みのグループ"
+
+msgid "Sous-titres en direct"
+msgstr "ライブ字幕"
+
+msgid "Sentir la musique"
+msgstr "音楽を感じる"
 
 msgid "Rechercher un GIF…"
 msgstr "GIF を検索…"

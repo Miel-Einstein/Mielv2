@@ -85,6 +85,7 @@ urlpatterns = [
     path("api/p/<slug:slug>/me/", api.me),
     path("api/p/<slug:slug>/visitor/", api.visitor),
     path("api/p/<slug:slug>/wishes/", api.wishes),
+    path("api/e/<slug:slug>/captions/", api.captions_push),
     path("api/p/<slug:slug>/wishes/<int:pk>/", api.wish_delete),
     path("api/p/<slug:slug>/wishes/<int:pk>/react/", api.wish_react),
     path("api/p/<slug:slug>/moment-react/", api.moment_react),

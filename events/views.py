@@ -386,7 +386,8 @@ def rsvp(request, slug):
         "categories": cats, "venues": event.venues.all(),
         "rsvp_conf": {"kids_invited": event.kids_invited, "kids_table": event.kids_table, "age_with_parents": event.age_with_parents,
                       "age_kids_max": event.age_kids_max, "baby_chair": event.baby_chair, "ask_languages": event.ask_languages,
-                      "conversation_languages": event.conversation_languages or event.languages, "max_companions": event.max_companions}})
+                      "conversation_languages": event.conversation_languages or event.languages, "max_companions": event.max_companions,
+                      "access_needs": event.access_needs or []}})
 
 
 def card(request, slug, token):
@@ -433,7 +434,8 @@ def wall(request, slug):
 
 def screen(request, slug):
     event = get_object_or_404(Event, slug=slug)
-    return guest_render(request, "events/screen.html", event, {"next_moment": event.moments.filter(status="ready").first()})
+    is_owner = request.user.is_authenticated and (request.user.id == event.owner_id or request.user.is_superuser)
+    return guest_render(request, "events/screen.html", event, {"next_moment": event.moments.filter(status="ready").first(), "is_owner": is_owner})
 
 
 def map_page(request, slug):

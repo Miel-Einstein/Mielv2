@@ -270,6 +270,30 @@ msgstr "你是…"
 msgid "Accompagnant·e·s"
 msgstr "同行者"
 
+msgid "As-tu un besoin particulier pour profiter pleinement de la fête ?"
+msgstr "为了尽情享受庆典，你有什么特别需要吗？"
+
+msgid "facultatif"
+msgstr "可选"
+
+msgid "Je suis sourd·e ou malentendant·e"
+msgstr "我是聋人或听力障碍者"
+
+msgid "Langue des signes (facultatif), ex. LSF"
+msgstr "手语（可选），例如 CSL"
+
+msgid "J'ai besoin d'un accès sans marches (fauteuil, mobilité réduite)"
+msgstr "我需要无台阶通道（轮椅、行动不便）"
+
+msgid "Je suis aveugle ou malvoyant·e"
+msgstr "我是盲人或视力障碍者"
+
+msgid "Allergies ou régime alimentaire (facultatif)"
+msgstr "过敏或饮食要求（可选）"
+
+msgid "Autre besoin (facultatif)"
+msgstr "其他需要（可选）"
+
 msgid "Vos enfants"
 msgstr "你的孩子"
 
@@ -329,6 +353,12 @@ msgstr "跳过"
 msgid "Le prénom est obligatoire"
 msgstr "名字为必填项"
 
+msgid "Sous-titres"
+msgstr "字幕"
+
+msgid "Musique en visuel"
+msgstr "可视化音乐"
+
 msgid "Vœux flottants"
 msgstr "飘浮的祝福"
 
@@ -346,6 +376,20 @@ msgstr "即将开始"
 
 msgid "Scannez pour laisser votre vœu 💛"
 msgstr "扫码留下你的祝福 💛"
+
+msgid "Les sous-titres demandent Chrome, Edge ou Safari."
+msgstr "字幕需要使用 Chrome、Edge 或 Safari。"
+
+msgid "Micro inaccessible : autorise-le dans le navigateur."
+msgstr "无法使用麦克风：请在浏览器中允许。"
+
+msgid ""
+"Visibles seulement sur cet écran. Connecte-toi à Miel sur cet ordinateur "
+"pour les envoyer aussi aux téléphones."
+msgstr "仅在此屏幕显示。在这台电脑上登录 Miel 即可同时发送到宾客手机。"
+
+msgid "Aussi envoyés aux téléphones des invités (mur des vœux)."
+msgstr "同时发送到宾客手机（祝福墙）。"
 
 msgid "Histoire"
 msgstr "故事"
@@ -382,6 +426,12 @@ msgstr "精彩时刻"
 
 msgid "Groupes connectés"
 msgstr "已关联的群组"
+
+msgid "Sous-titres en direct"
+msgstr "实时字幕"
+
+msgid "Sentir la musique"
+msgstr "感受音乐"
 
 msgid "Rechercher un GIF…"
 msgstr "搜索 GIF…"

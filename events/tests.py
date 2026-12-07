@@ -697,3 +697,35 @@ class WishGifTests(TestCase):
         self.assertEqual(r.json()["gif"]["url"], url)
         r = self.client.post("/api/p/gif-test/wishes/", {"token": g.token, "text": "", "gif": {"url": "https://evil.com/x.gif"}}, content_type="application/json")
         self.assertEqual(r.status_code, 400)
+
+
+class AccessibilityTests(TestCase):
+    def setUp(self):
+        from events.models import Event
+        self.u = User.objects.create_user("acc", "a@x.co", "pw-12345678")
+        self.e = Event.objects.create(owner=self.u, slug="acc-test", title={"fr": "T"}, languages=["fr"], services=["carte", "mur"])
+
+    def _rsvp(self, needs):
+        return self.client.post("/api/p/acc-test/rsvp/", {"first_name": "Ana", "attending": True, "lang": "fr", "needs": needs},
+                                content_type="application/json")
+
+    def test_needs_off_by_default(self):
+        from events.models import Guest
+        self._rsvp({"hearing": True, "diet": "sans gluten"})
+        self.assertEqual(Guest.objects.get().needs, {})
+        self.assertNotContains(self.client.get("/e/acc-test/rsvp/"), "needs-box")
+
+    def test_only_chosen_needs_kept(self):
+        from events.models import Guest
+        self.e.access_needs = ["hearing", "diet"]
+        self.e.save()
+        self.assertContains(self.client.get("/e/acc-test/rsvp/"), "needs-box")
+        self._rsvp({"hearing": True, "sign_language": "LSF", "diet": "sans gluten", "mobility": True, "other": "x"})
+        self.assertEqual(Guest.objects.get().needs, {"hearing": True, "sign_language": "LSF", "diet": "sans gluten"})
+
+    def test_captions_owner_only(self):
+        self.assertIn(self.client.post("/api/e/acc-test/captions/", {"text": "x"}, content_type="application/json").status_code, (302, 403))
+        self.client.force_login(self.u)
+        self.assertEqual(self.client.post("/api/e/acc-test/captions/", {"text": "Bonsoir à tous"}, content_type="application/json").status_code, 200)
+        live = self.client.get("/api/p/acc-test/live/").json()
+        self.assertEqual(live["captions"][-1]["text"], "Bonsoir à tous")
