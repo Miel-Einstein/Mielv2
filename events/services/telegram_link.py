@@ -15,6 +15,8 @@ import re
 import secrets
 
 import requests
+
+from events.redact import redact
 from django.conf import settings
 
 log = logging.getLogger(__name__)
@@ -49,7 +51,7 @@ def api(method, **data):
         r = requests.post(f"https://api.telegram.org/bot{settings.TELEGRAM_BOT_TOKEN}/{method}", data=data, timeout=10)
         return r.json() if r.ok else None
     except requests.RequestException as exc:  # pragma: no cover
-        log.warning("Telegram %s : %s", method, exc)
+        log.warning("Telegram %s : %s", method, redact(exc))
         return None
 
 

@@ -9,6 +9,12 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.0.1 — 7 décembre 2026
+
+- Sécurité : le token du bot Telegram est masqué (`1234…:••••`) dans tous les messages d'erreur et les journaux.
+- `telegram_setup --info` affiche le nom du bot et explique clairement quand Telegram est injoignable (compte gratuit PythonAnywhere).
+- README : liste « Avant la production » des points obligatoires.
+
 ## v1.0.0 — 7 décembre 2026
 
 Première version numérotée : tout ce qui existait avant ce jour.

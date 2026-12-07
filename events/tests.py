@@ -509,3 +509,15 @@ class CreateAndHelpVoiceTests(TestCase):
             best, _, _ = search(q, "fr", "")
             self.assertEqual(best and best.key, key, q)
         self.assertIsNone(search("quelle est la capitale du Japon", "fr", "")[0])
+
+
+class RedactTests(TestCase):
+    def test_bot_token_is_masked_in_logs(self):
+        import logging
+        from events.redact import RedactSecretsFilter, redact
+        tok = "1234567890:AAFakeFakeFakeFakeFakeFakeFakeFake12"
+        self.assertNotIn("AAFake", redact(f"https://api.telegram.org/bot{tok}/getMe"))
+        rec = logging.LogRecord("x", logging.WARNING, __file__, 1, "erreur %s", (f"/bot{tok}/sendMessage",), None)
+        RedactSecretsFilter().filter(rec)
+        self.assertNotIn("AAFake", rec.getMessage())
+        self.assertIn("1234…:••••", rec.getMessage())

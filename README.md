@@ -108,6 +108,19 @@ Telegram : un compte gratuit ne peut joindre que les sites de la liste autorisé
 Si `api.telegram.org` n'y est pas, les envois Telegram échouent ; un compte payant n'a pas cette limite.
 Le webhook se branche avec `python manage.py telegram_setup --url https://TON_NOM.pythonanywhere.com`.
 
+## Avant la production (obligatoire)
+
+- [ ] **Token Telegram** : changer celui de @MielProdBOT (affiché pendant les tests) → @BotFather, `/revoke`, nouveau token dans `TELEGRAM_BOT_TOKEN`.
+- [ ] **`.env`** : `DEBUG=False`, `SECRET_KEY` longue et unique, `ALLOWED_HOSTS` et `CSRF_TRUSTED_ORIGINS` avec le vrai domaine.
+- [ ] **E-mails** : vrai envoi configuré (compte Gmail dédié + mot de passe d'application) et testé : inscription, mot de passe oublié, Alerter.
+- [ ] **Clé `CONFIG_KEY`** (page Configuration) : copie dans un gestionnaire de mots de passe.
+- [ ] **Admin** : mot de passe fort et unique pour le superutilisateur.
+- [ ] **Sauvegardes** : copie régulière de `db.sqlite3` et du dossier `media/` (pas de sauvegarde automatique en gratuit).
+- [ ] **Conditions d'utilisation** à jour avec les services tiers utilisés (IA, GIPHY, e-mails).
+- [ ] **Traductions** relues par des personnes qui parlent chaque langue.
+- [ ] **Hébergement** : compte payant si Telegram, l'IA ou plus d'espace disque sont nécessaires.
+- [ ] **PythonAnywhere gratuit** : prolonger le site chaque mois (onglet Web → « Run until 1 month from today »).
+
 ## Versions
 
 Le numéro est dans `VERSION`, le détail dans `CHANGELOG.md`, et chaque version est gardée dans une branche `version/vX.Y.Z`.

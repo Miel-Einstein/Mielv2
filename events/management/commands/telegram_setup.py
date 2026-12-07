@@ -24,7 +24,12 @@ class Command(BaseCommand):
         if not settings.TELEGRAM_BOT_TOKEN:
             raise CommandError("TELEGRAM_BOT_TOKEN manquant")
         if info:
-            self.stdout.write(str(telegram_link.api("getWebhookInfo")))
+            me = telegram_link.api("getMe")
+            if me is None:
+                raise CommandError("Impossible de joindre Telegram (voir le message ci-dessus). "
+                                   "Sur un compte gratuit PythonAnywhere, api.telegram.org est bloqué.")
+            self.stdout.write(f"Bot : @{me['result'].get('username')} ({me['result'].get('first_name')})")
+            self.stdout.write(f"Webhook : {telegram_link.api('getWebhookInfo')}")
             return
         if url:
             if len(settings.TELEGRAM_WEBHOOK_SECRET) < 16:

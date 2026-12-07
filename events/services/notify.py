@@ -2,6 +2,8 @@
 import logging
 
 import requests
+
+from events.redact import redact
 from django.conf import settings
 from django.core.mail import send_mail
 
@@ -30,7 +32,7 @@ def send_telegram(chat_id, text):
         )
         return r.ok
     except requests.RequestException as exc:  # pragma: no cover
-        log.warning("Telegram non envoyé : %s", exc)
+        log.warning("Telegram non envoyé : %s", redact(exc))
         return False
 
 
@@ -49,7 +51,7 @@ def send_telegram_media(chat_id, file_obj, caption="", is_video=False, name="pho
         )
         return r.ok
     except requests.RequestException as exc:  # pragma: no cover
-        log.warning("Média Telegram non envoyé : %s", exc)
+        log.warning("Média Telegram non envoyé : %s", redact(exc))
         return False
 
 
