@@ -5,7 +5,7 @@
  * Les zones marquées translate="no" (noms, textes saisis par l'organisateur) ne sont pas touchées. */
 (function () {
   const root = document.documentElement, lang = root.dataset.ui || 'fr', D = window.MIEL_UI;
-  window.MielUI = { lang, locale: ({ fr: 'fr-FR', en: 'en-GB', it: 'it-IT', ln: 'fr-FR' })[lang] || 'fr-FR', t: s => s };
+  window.MielUI = { lang, locale: ({ fr: 'fr-FR', en: 'en-GB', it: 'it-IT', ln: 'fr-FR' })[lang] || 'fr-FR', t: s => s, translate: () => {} };
   if (lang === 'fr' || !D) { root.classList.remove('ui-pending'); return; }
   const SEP = /(\s*[·:]\s+|^[.,;]\s+|\s*[?!]+\s*|\s*[«»]\s*|\s+[+—–→]\s+|\d+(?:[.,:/h]\d+)*(?:\s?%)?)/;
   const SEP2 = /(\s+\(|\)(?=\s|$|[.,]))/; // parenthèses, seulement si la phrase n'est pas connue en entier
@@ -54,6 +54,8 @@
     const it = document.createTreeWalker(node, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
     let n; while ((n = it.nextNode())) n.nodeType === 3 ? textNode(n) : attrs(n);
   }
+  // Traduit tout de suite un morceau de page (la voix s'en sert avant de lire, sans attendre l'observateur)
+  window.MielUI.translate = node => { try { walk(node); } catch (e) {} };
   function start() {
     walk(document.body);
     document.title = t(document.title);

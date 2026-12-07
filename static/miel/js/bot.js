@@ -331,11 +331,19 @@
       const good = /natural|neural|premium|enhanced|google|siri|amélie|amelie|thomas|alice|federica|samantha|daniel/i;
       return vs.find(v => good.test(v.name) && v.localService === false) || vs.find(v => good.test(v.name)) || vs[0] || null;
     };
-    const clean = el => (typeof el === 'string' ? (() => { const d = document.createElement('div'); d.innerHTML = el; return d; })() : el).innerText
-      .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}✦❤♥]/gu, '').replace(/\s+/g, ' ').trim();
+    // On ne lit que ce qui est dans la fenêtre du bot, et seulement une fois traduit dans la langue de l'interface
+    const inBot = el => typeof el === 'string' || (el && el.closest && el.closest('#botPop'));
+    const clean = src => {
+      let el = src;
+      if (typeof src === 'string') { el = document.createElement('div'); el.innerHTML = src; }
+      if (window.MielUI && window.MielUI.translate) window.MielUI.translate(el);
+      return (typeof src === 'string' ? el.textContent : el.innerText)
+      .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}✦❤♥]/gu, '').replace(/([^.!?:;…])\s*\n+\s*/g, '$1. ').replace(/\s+/g, ' ').replace(/([“«(])\s+/g, '$1').trim();
+    };
     function speak(src) {
       if (!on || !supported || !src) return;
       if (!CODES[lang]) return;  // pas de voix en lingala pour l'instant
+      const pop = $('#botPop'); if (!pop || pop.hidden || !inBot(src)) return;  // jamais la page derrière
       const text = clean(src); if (!text) return;
       lastText = text; synth.cancel();
       const u = new SpeechSynthesisUtterance(text); const v = pickVoice();
@@ -349,6 +357,8 @@
       $('#botReplay').hidden = !on; $('#botRate').hidden = !on; $('#botRate').textContent = (rate === 1 ? '1' : String(rate).replace('.', ',')) + '×';
     }
     if (supported && synth.onvoiceschanged !== undefined) synth.onvoiceschanged = () => {};
+    // Changement de page ou onglet caché : on se tait (sinon la voix continue sur la page suivante)
+    if (supported) { addEventListener('pagehide', () => synth.cancel()); document.addEventListener('visibilitychange', () => { if (document.hidden) synth.cancel(); }); synth.cancel(); }
     return {
       paint, speak, stop: () => supported && synth.cancel(),
       auto(key, el) { if (key !== last) { last = key; speak(el); } },
@@ -356,9 +366,9 @@
         on = !on; try { localStorage.setItem('miel_voice', on ? '1' : '0'); } catch (e) {}
         paint();
         if (on && !CODES[lang]) toast('La voix n\'existe pas encore en lingala : les messages restent écrits.');
-        if (on) speak($('#botBody .bot-ask') || $('#botBody')); else synth.cancel();
+        if (on) speak($('#botBody .bot-ask') || $$('#botBody .msg.bot').pop()); else synth.cancel();
       },
-      replay() { if (lastText) { const t = lastText; lastText = ''; speak(t); } else speak($('#botBody .bot-ask') || $('#botBody')); },
+      replay() { if (lastText) { const t = lastText; lastText = ''; speak(t); } else speak($('#botBody .bot-ask') || $$('#botBody .msg.bot').pop()); },
       cycleRate() { rate = rate === 1 ? 1.25 : rate === 1.25 ? 0.85 : 1; try { localStorage.setItem('miel_voice_rate', rate); } catch (e) {} paint(); this.replay(); },
     };
   })();
@@ -437,7 +447,7 @@
     if ($('.help-offer', body)) return;
     const d = document.createElement('div'); d.className = 'help-offer';
     d.innerHTML = '💡 Tu as besoin d\'un coup de main pour cette étape ?<div class="row center"><button type="button" class="btn sm gold" data-o="yes">Oui, explique-moi</button><button type="button" class="btn sm" data-o="no">Non merci</button><button type="button" class="btn sm ghost" data-o="never">Ne plus me le proposer</button></div>';
-    body.prepend(d); voice.speak(d.firstChild.textContent);
+    body.prepend(d); voice.speak(d.firstElementChild || d);
     d.querySelector('[data-o=yes]').onclick = () => { offerFor = null; openEntry(null, 'Aide : ' + STEPS[idx(S.step)].label, 'bot:' + S.step); };
     d.querySelector('[data-o=no]').onclick = () => { offerFor = null; d.remove(); };
     d.querySelector('[data-o=never]').onclick = () => { offerFor = null; d.remove(); try { localStorage.setItem('miel_help_off', '1'); } catch (e) {} toast('D\'accord. Si tu as besoin de moi, touche 💡 Aide en haut de l\'assistant.'); };

@@ -9,6 +9,12 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.0.2 — 7 décembre 2026
+
+- Voix : elle ne lit plus que la fenêtre du bot, et seulement quand elle est ouverte (jamais la page derrière).
+- Voix : en anglais et en italien, le texte est traduit avant d'être lu (avant, elle lisait parfois le français).
+- Voix : elle se tait quand on change de page ou d'onglet, et marque une pause entre les lignes.
+
 ## v1.0.1 — 7 décembre 2026
 
 - Sécurité : le token du bot Telegram est masqué (`1234…:••••`) dans tous les messages d'erreur et les journaux.
