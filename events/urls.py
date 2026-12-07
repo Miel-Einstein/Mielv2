@@ -42,6 +42,8 @@ urlpatterns = [
     # API organisateur
     path("api/me/theme/", api.my_theme),
     path("api/me/ui-lang/", api.my_ui_lang),
+    path("api/me/notifications/", api.my_notifications),
+    path("api/me/telegram/", api.my_telegram),
     path("api/help/ask/", api.help_ask),
     path("api/help/here/", api.help_here),
     path("api/help/<int:pk>/", api.help_entry),

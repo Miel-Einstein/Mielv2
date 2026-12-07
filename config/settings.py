@@ -179,6 +179,11 @@ AI_ENABLED = env_bool("AI_ENABLED", False)
 AI_API_KEY = os.environ.get("AI_API_KEY", "")
 AI_MODEL = os.environ.get("AI_MODEL", "claude-haiku-5-5")
 AI_DAILY_LIMIT = int(os.environ.get("AI_DAILY_LIMIT", "30"))
+
+# Planificateur intégré (events/scheduler.py) : les visites du site déclenchent les tâches de fond dues.
+# Mettre SCHEDULER_ON_REQUEST=0 si une commande `run_scheduler` tourne en permanence à côté.
+import sys as _sys  # noqa: E402
+SCHEDULER_ON_REQUEST = os.environ.get("SCHEDULER_ON_REQUEST", "1") == "1" and "test" not in _sys.argv
 GIPHY_API_KEY = os.environ.get("GIPHY_API_KEY", "")
 
 if not DEBUG:

@@ -9,6 +9,13 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.9.0 — 2026-12-07
+- Planificateur intégré à Django (`events/scheduler.py`) : l'Alerter, les moments forts, la corbeille, l'IA et la relève Telegram se lancent tout seuls. Sans thread, donc compatible PythonAnywhere gratuit : les visites du site déclenchent les tâches dues juste après l'envoi de la page. Sur un hébergement avec processus permanent : `run_scheduler`.
+- Admin → « Tâches planifiées » : dernier passage, résultat, prochain passage, activer/désactiver, « ▶ Lancer maintenant ».
+- Notifications dans Miel : cloche 🔔 avec compteur dans l'en-tête, bulle « 🔔 N nouvelles alertes » au-dessus de l'assistant, liste des alertes.
+- Telegram pour l'organisateur : 🔔 → « Relier mon Telegram » (lien à usage unique), `/stop` pour arrêter. Les alertes y arrivent en plus de l'e-mail.
+- `run_tasks` passe par le planificateur (`--due` en plus). Migration 0018.
+
 ## v1.8.0 — 2026-12-07
 - Alerter : les échéances des tâches de départ ne sont plus figées (« J-365 » même si l'événement est dans 2 mois). Quand tu fixes ou changes la date de l'événement, elles s'adaptent au temps qui reste : les tâches proches gardent leur date, les plus lointaines sont resserrées dans le même ordre, et aucune ne tombe dans le passé.
 - Chaque tâche affiche un compte à rebours vivant : « dans 12 jours », « Demain », « Aujourd'hui » ou « ⚠️ en retard de 3 jours ».

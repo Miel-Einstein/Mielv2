@@ -60,6 +60,70 @@ def api(method, **data):
         return None
 
 
+# Discussion privée avec le bot : l'organisateur y reçoit ses propres alertes (lien t.me/<bot>?start=u_<jeton>)
+OWNER_LINKED = {
+    "fr": "✅ C'est fait ! Tu recevras ici les alertes de Miel (rappels, budget, réponses). Pour arrêter : /stop",
+    "en": "✅ Done! You'll get Miel's alerts here (reminders, budget, replies). To stop: /stop",
+    "it": "✅ Fatto! Riceverai qui gli avvisi di Miel (promemoria, budget, risposte). Per smettere: /stop",
+    "ln": "✅ Esili! Okozwa awa ba alerte ya Miel (bokundoli, budget, biyano). Mpo na kotika: /stop",
+    "zh": "✅ 完成！你将在这里收到 Miel 的提醒（待办、预算、回复）。如需停止：/stop",
+    "sw": "✅ Tayari! Utapokea tahadhari za Miel hapa (vikumbusho, bajeti, majibu). Kusimamisha: /stop",
+    "ja": "✅ 完了！Miel のお知らせ（リマインダー、予算、返信）がここに届きます。停止するには：/stop",
+}
+OWNER_STOPPED = {
+    "fr": "🔕 D'accord, je n'envoie plus d'alertes ici. Tu peux me relier à nouveau depuis Miel.",
+    "en": "🔕 OK, no more alerts here. You can link me again from Miel.",
+    "it": "🔕 Va bene, niente più avvisi qui. Puoi ricollegarmi da Miel.",
+    "ln": "🔕 Malamu, nakotinda lisusu alerte awa te. Okoki kokangisa ngai lisusu na Miel.",
+    "zh": "🔕 好的，这里不再发送提醒。你可以在 Miel 中重新关联。",
+    "sw": "🔕 Sawa, sitatuma tahadhari tena hapa. Unaweza kuniunganisha tena kutoka Miel.",
+    "ja": "🔕 了解です。ここにはお知らせを送りません。Miel からいつでも再連携できます。",
+}
+OWNER_UNKNOWN = "🍯 Miel : ce lien a expiré. Ouvre Miel → 🔔 → « Relier mon Telegram » pour en avoir un nouveau. / This link has expired: get a new one in Miel → 🔔."
+START_RE = re.compile(r"^/start(?:@\w+)?\s+u_([a-f0-9]{32})\s*$")
+
+
+def owner_link(user):
+    """Lien t.me pour relier le Telegram personnel de l'organisateur (jeton à usage unique)."""
+    from events.models import UserSettings
+    st, _ = UserSettings.objects.get_or_create(user=user)
+    if not st.telegram_link_token:
+        st.telegram_link_token = secrets.token_hex(16)
+        st.save(update_fields=["telegram_link_token"])
+    bot = (cfg("TELEGRAM_BOT_USERNAME") or "").lstrip("@")
+    return f"https://t.me/{bot}?start=u_{st.telegram_link_token}" if bot else ""
+
+
+def owner_unlink(user):
+    from events.models import UserSettings
+    st, _ = UserSettings.objects.get_or_create(user=user)
+    st.telegram_chat_id, st.telegram_link_token = "", secrets.token_hex(16)
+    st.save(update_fields=["telegram_chat_id", "telegram_link_token"])
+
+
+def _handle_private(msg):
+    from events.models import UserSettings
+    from events.ui_i18n import user_ui_lang
+    chat_id, text = str(msg["chat"]["id"]), (msg.get("text") or "").strip()
+    m = START_RE.match(text)
+    if m:
+        st = UserSettings.objects.filter(telegram_link_token=m.group(1)).first()
+        if not st:
+            api("sendMessage", chat_id=chat_id, text=OWNER_UNKNOWN)
+            return None
+        st.telegram_chat_id, st.telegram_link_token = chat_id, secrets.token_hex(16)  # le lien ne sert qu'une fois
+        st.save(update_fields=["telegram_chat_id", "telegram_link_token"])
+        lang = user_ui_lang(st.user)
+        api("sendMessage", chat_id=chat_id, text=OWNER_LINKED.get(lang, OWNER_LINKED["fr"]))
+        return None
+    if text.split("@")[0] == "/stop":
+        for st in UserSettings.objects.filter(telegram_chat_id=chat_id):
+            st.telegram_chat_id = ""
+            st.save(update_fields=["telegram_chat_id"])
+            api("sendMessage", chat_id=chat_id, text=OWNER_STOPPED.get(user_ui_lang(st.user), OWNER_STOPPED["fr"]))
+    return None
+
+
 def handle_update(update):
     """Traite une mise à jour Telegram ; renvoie le TelegramChannel relié, ou None."""
     from events.models import Event, TelegramChannel
@@ -85,6 +149,8 @@ def handle_update(update):
     if msg.get("migrate_to_chat_id"):
         TelegramChannel.objects.filter(chat_id=str(chat.get("id"))).update(chat_id=str(msg["migrate_to_chat_id"]))
         return None
+    if chat.get("type") == "private":
+        return _handle_private(msg)
     text = msg.get("text") or msg.get("caption") or ""
     m = TOKEN_RE.search(text)
     if not m or chat.get("type") == "private":

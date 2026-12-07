@@ -180,7 +180,6 @@ def owned(request, slug):
 @login_required
 def home(request):
     from events.services import trash as trash_svc
-    trash_svc.purge_expired_throttled()
     trashed = Event.all_objects.filter(owner=request.user, deleted_at__isnull=False).order_by("-deleted_at")
     for e in trashed:
         e.days_left = trash_svc.days_left(e)

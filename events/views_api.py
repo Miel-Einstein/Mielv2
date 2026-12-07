@@ -123,6 +123,44 @@ def my_ui_lang(request):
     return resp
 
 
+# ---------------------------------------------------------------- notifications et Telegram de l'organisateur
+@require_http_methods(["GET", "POST"])
+def my_notifications(request):
+    """GET : non lues + 20 dernières. POST {"read": "all"} ou {"read": [ids]} : marquer comme lues."""
+    from events.models import Notification
+    if not request.user.is_authenticated:
+        return err("Connexion requise", 401)
+    qs = Notification.objects.filter(user=request.user)
+    if request.method == "POST":
+        r = body(request).get("read")
+        target = qs.filter(read_at__isnull=True)
+        if isinstance(r, list):
+            target = target.filter(id__in=[int(x) for x in r if str(x).isdigit()])
+        elif r != "all":
+            return err("Format invalide")
+        target.update(read_at=timezone.now())
+    items = [{"id": n.id, "title": n.title, "text": n.text, "url": n.url, "at": n.created_at.isoformat(),
+              "read": n.read_at is not None, "event": n.event.title_in(n.event.languages[0]) if n.event_id else ""}
+             for n in qs.select_related("event")[:20]]
+    return ok({"unread": qs.filter(read_at__isnull=True).count(), "items": items})
+
+
+@require_http_methods(["GET", "POST"])
+def my_telegram(request):
+    """GET : état de la liaison et lien t.me. POST {"unlink": true} : délier."""
+    from events.models import UserSettings
+    from events.services import telegram_link
+    if not request.user.is_authenticated:
+        return err("Connexion requise", 401)
+    if request.method == "POST":
+        if not body(request).get("unlink"):
+            return err("Format invalide")
+        telegram_link.owner_unlink(request.user)
+    st, _ = UserSettings.objects.get_or_create(user=request.user)
+    return ok({"linked": bool(st.telegram_chat_id), "link": telegram_link.owner_link(request.user),
+               "bot": (cfg("TELEGRAM_BOT_USERNAME") or "").lstrip("@")})
+
+
 # ---------------------------------------------------------------- aide de l'assistant
 def _help_lang(request, d):
     from events.ui_i18n import UI_LANGS, ui_lang_for

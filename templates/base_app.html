@@ -31,7 +31,7 @@
     {% else %}
     <nav class="tabs"></nav>
     {% endif %}
-    {% if user.is_authenticated %}<button type="button" class="btn sm ghost" id="themeBtn" title="Préférences" aria-label="Préférences">🎨</button><form method="post" action="{% url 'logout' %}" style="margin:0">{% csrf_token %}<button class="btn sm ghost" type="submit">Déconnexion</button></form>{% endif %}
+    {% if user.is_authenticated %}<button type="button" class="btn sm ghost notif-btn" id="notifBtn" title="Notifications" aria-label="Notifications">🔔<span class="notif-badge" id="notifBadge" hidden></span></button><button type="button" class="btn sm ghost" id="themeBtn" title="Préférences" aria-label="Préférences">🎨</button><form method="post" action="{% url 'logout' %}" style="margin:0">{% csrf_token %}<button class="btn sm ghost" type="submit">Déconnexion</button></form>{% endif %}
   </header>
   {% if messages %}<div class="flash-msgs" role="status">{% for m in messages %}<div class="flash-msg {{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
   <main id="main">{% block main %}{% endblock %}</main>
@@ -39,6 +39,8 @@
 <div class="toast" id="toast"></div>
 <script>window.MIEL_I18N={undo:"Annuler",getReady:"Préparez-vous…"};</script>
 <script src="{% static 'miel/js/miel.js' %}"></script>
+{% if user.is_authenticated %}<button type="button" class="fab-bubble notif-bubble{% if event and event_json %} above-bot{% endif %}" id="notifBubble" hidden></button>
+<script src="{% static 'miel/js/notif.js' %}" defer></script>{% endif %}
 {% if user.is_authenticated %}<script>
 (function () {
   const THEMES = {{ app_themes|to_json }};

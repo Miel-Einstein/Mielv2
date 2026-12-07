@@ -67,7 +67,7 @@ Tests : `python manage.py test events`
 ## Déployer sur PythonAnywhere
 
 PythonAnywhere fait tourner Django en WSGI : pas de WebSocket ni de Celery. Miel s'adapte tout seul :
-le temps réel passe par un rafraîchissement toutes les 3 s, et les tâches de fond se lancent avec `run_tasks`.
+le temps réel passe par un rafraîchissement toutes les 3 s, et les tâches de fond passent par le planificateur intégré (voir « Tâches de fond »).
 
 1. Console **Bash** :
    ```
@@ -100,13 +100,41 @@ le temps réel passe par un rafraîchissement toutes les 3 s, et les tâches de 
      application = get_wsgi_application()
      ```
    - *Force HTTPS* : activé. Puis **Reload**.
-4. Onglet **Tasks** : une tâche planifiée
-   `cd /home/TON_NOM/Mielv2 && /home/TON_NOM/.virtualenvs/miel/bin/python manage.py run_tasks`
+4. Tâches de fond : rien à faire, le planificateur intégré s'en occupe (voir « Tâches de fond »).
 5. Mise à jour : `cd ~/Mielv2 && git pull && python manage.py migrate && python manage.py build_ui_i18n && python manage.py collectstatic --noinput`, puis **Reload**.
 
 Telegram : un compte gratuit ne peut joindre que les sites de la liste autorisée de PythonAnywhere.
 Si `api.telegram.org` n'y est pas, les envois Telegram échouent ; un compte payant n'a pas cette limite.
 Le webhook se branche avec `python manage.py telegram_setup --url https://TON_NOM.pythonanywhere.com`.
+
+## Tâches de fond (planificateur intégré)
+
+Les tâches de fond de Miel sont déclarées dans `events/scheduler.py` :
+
+| Tâche | Fréquence |
+|---|---|
+| ⏰ Alerter : rappels, budget, réponses | toutes les 3 heures |
+| ✨ Moments forts : photos manquantes | toutes les 5 minutes |
+| 🗑 Corbeille, comptes non activés, vieilles notifications | chaque jour à 03:10 |
+| 🤖 IA : propositions de réponses | chaque jour à 04:20 |
+| 📲 Telegram : liaisons (seulement sans webhook) | toutes les minutes |
+
+APScheduler et Celery beat ont besoin de threads, que PythonAnywhere désactive dans les sites web. Le planificateur
+de Miel n'en a pas besoin :
+
+- **Par défaut**, les visites du site déclenchent les tâches dues, juste après l'envoi de la page (le visiteur n'attend pas),
+  au plus une vérification par minute. Une tâche n'est jamais lancée deux fois en même temps (réservation dans la base).
+- **Hébergement avec processus permanent** (PythonAnywhere payant : *Always-on task*) : `python manage.py run_scheduler`,
+  et `SCHEDULER_ON_REQUEST=0` dans le `.env`.
+- **À la main** : `python manage.py run_tasks` (toutes), `--alerter`, `--moments`, ou `--due` (seulement celles qui sont dues).
+
+Admin → **Tâches planifiées** : dernier passage, résultat, prochain passage, activer/désactiver, « ▶ Lancer maintenant ».
+
+## Notifications de l'organisateur
+
+Chaque alerte arrive à l'organisateur par **e-mail**, dans **Miel** (cloche 🔔 dans l'en-tête, bulle au-dessus de l'assistant)
+et sur **Telegram** s'il l'a relié (🔔 → « Relier mon Telegram » : le bot reçoit `/start`, le lien ne sert qu'une fois ;
+`/stop` dans Telegram pour arrêter). Les délégués reçoivent toujours les leurs par e-mail, WhatsApp ou Telegram.
 
 ## Configuration de Miel (admin)
 

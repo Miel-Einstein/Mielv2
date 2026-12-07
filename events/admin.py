@@ -351,3 +351,69 @@ class HelpSuggestionAdmin(admin.ModelAdmin):
             return
         super().save_model(request, obj, form, change)
 
+
+
+# ---------------------------------------------------------------- planificateur intégré
+from django.utils import timezone as _tz  # noqa: E402
+
+
+@admin.register(m.ScheduledJob)
+class ScheduledJobAdmin(admin.ModelAdmin):
+    list_display = ("label", "schedule", "enabled", "status", "last_run", "next_run", "last_result", "runs")
+    list_editable = ("enabled",)
+    fields = ("label", "schedule", "enabled", "last_run", "last_ok", "last_result", "last_duration", "next_run", "runs")
+    readonly_fields = ("label", "schedule", "last_run", "last_ok", "last_result", "last_duration", "next_run", "runs")
+    actions = ["run_now"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+    @admin.display(description="Tâche")
+    def label(self, o):
+        from events.scheduler import JOBS
+        j = JOBS.get(o.name)
+        return j.label if j else f"{o.name} (n'existe plus)"
+
+    @admin.display(description="Fréquence")
+    def schedule(self, o):
+        from events.scheduler import JOBS
+        j = JOBS.get(o.name)
+        return j.schedule_text() if j else "—"
+
+    @admin.display(description="État")
+    def status(self, o):
+        if o.running_since:
+            return "⏳ en cours"
+        if o.last_ok is None:
+            return "—"
+        return "✅" if o.last_ok else "❌ erreur"
+
+    @admin.action(description="▶ Lancer maintenant")
+    def run_now(self, request, queryset):
+        from events import scheduler
+        for o in queryset:
+            if o.name not in scheduler.JOBS:
+                continue
+            ran, result = scheduler.run_job(o.name, force=True)
+            level = dj_messages.SUCCESS if ran else dj_messages.WARNING
+            dj_messages.add_message(request, level, f"{scheduler.JOBS[o.name].label} : {result if ran else 'déjà en cours'}")
+
+    def changelist_view(self, request, extra_context=None):
+        from events import scheduler
+        scheduler.sync()
+        mode = ("les visites du site les déclenchent (au plus une vérification par minute), "
+                "ou la commande « run_scheduler » si elle tourne" if _settings.SCHEDULER_ON_REQUEST
+                else "seule la commande « run_scheduler » (ou « run_tasks ») les déclenche : SCHEDULER_ON_REQUEST=0")
+        dj_messages.info(request, f"Les tâches se lancent toutes seules : {mode}. Heure du serveur : {_tz.localtime():%d/%m/%Y %H:%M}.")
+        return super().changelist_view(request, extra_context)
+
+
+@admin.register(m.Notification)
+class NotificationAdmin(admin.ModelAdmin):
+    list_display = ("created_at", "user", "event", "title", "read_at")
+    list_filter = ("read_at",)
+    search_fields = ("title", "text", "user__username")
+    raw_id_fields = ("user", "event")

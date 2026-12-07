@@ -84,5 +84,17 @@ def notify_contact(contact, subject, text):
     return sent
 
 
-def notify_owner(event, subject, text):
-    return send_email([event.owner.email], subject, text)
+def notify_owner(event, subject, text, url=""):
+    """L'organisateur reçoit l'alerte par e-mail, sur Telegram (s'il l'a relié) et dans Miel (cloche + bulle)."""
+    owner = event.owner
+    sent = send_email([owner.email], subject, text) if owner.email else False
+    chat = getattr(getattr(owner, "miel_settings", None), "telegram_chat_id", "")
+    if chat:
+        sent |= send_telegram(chat, f"🍯 {subject}\n\n{text}")
+    try:
+        from events.models import Notification
+        Notification.objects.create(user=owner, event=event, title=subject[:200], text=text,
+                                    url=url or f"/app/e/{event.slug}/?flash=alerter")
+    except Exception as exc:  # pragma: no cover
+        log.warning("Notification non enregistrée : %s", exc)
+    return sent

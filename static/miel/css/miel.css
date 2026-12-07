@@ -581,3 +581,14 @@ body.bot-open .fab-bubble{display:none}
 .al-date{font:inherit;font-size:12px;color:inherit;background:transparent;border:1px dashed var(--line);border-radius:8px;padding:2px 6px;cursor:pointer;color-scheme:dark light}
 .al-date:hover,.al-date:focus{border-color:var(--honey);outline:none}
 .al-row.done .al-date{opacity:.6}
+
+/* Notifications : cloche, bulle, liste, Telegram */
+.notif-btn{position:relative}
+.notif-badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#d9534f;color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center;box-shadow:0 0 0 2px var(--bg,#2b2019)}
+.notif-bubble{bottom:24px}
+.notif-bubble.above-bot{bottom:130px}
+.notif-list{display:grid;gap:8px;margin-top:10px;max-height:60vh;overflow:auto}
+.notif-it{display:grid;gap:3px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;color:inherit;text-decoration:none}
+.notif-it.new{border-color:var(--honey);background:rgba(233,168,59,.08)}
+.notif-it .tx{font-size:13px;opacity:.85;white-space:pre-line}
+.notif-tg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;font-size:13.5px}

@@ -505,6 +505,8 @@ class UserSettings(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="miel_settings")
     theme = models.CharField(max_length=20, default="cacao")
     ui_lang = models.CharField(max_length=5, blank=True, default="")
+    telegram_chat_id = models.CharField(max_length=64, blank=True, help_text="Discussion privée avec le bot : l'organisateur y reçoit ses alertes")
+    telegram_link_token = models.CharField(max_length=40, blank=True)
 
 
 class TermsAcceptance(models.Model):
@@ -683,3 +685,44 @@ class HelpSuggestion(models.Model):
         q = (self.payload or {}).get("question") or {}
         return (q.get("fr") or next(iter(q.values()), "") or "Proposition")[:80]
 
+
+
+class ScheduledJob(models.Model):
+    """État d'une tâche planifiée (déclarée dans events/scheduler.py)."""
+
+    name = models.CharField(max_length=60, primary_key=True)
+    enabled = models.BooleanField("Active", default=True)
+    next_run = models.DateTimeField("Prochain passage", null=True, blank=True)
+    last_run = models.DateTimeField("Dernier passage", null=True, blank=True)
+    last_ok = models.BooleanField("Réussie", null=True)
+    last_result = models.CharField("Résultat", max_length=500, blank=True)
+    last_duration = models.FloatField("Durée (s)", null=True, blank=True)
+    runs = models.PositiveIntegerField("Passages", default=0)
+    running_since = models.DateTimeField(null=True, blank=True)
+    state = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        verbose_name = "Tâche planifiée"
+        verbose_name_plural = "Tâches planifiées"
+        ordering = ["name"]
+
+    def __str__(self):
+        from events.scheduler import JOBS
+        j = JOBS.get(self.name)
+        return j.label if j else self.name
+
+
+class Notification(models.Model):
+    """Notification pour l'organisateur, affichée dans Miel (cloche et bulle de l'assistant)."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="miel_notifications")
+    event = models.ForeignKey(Event, null=True, blank=True, on_delete=models.CASCADE, related_name="notifications")
+    title = models.CharField(max_length=200)
+    text = models.TextField(blank=True)
+    url = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    read_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        indexes = [models.Index(fields=["user", "read_at"])]

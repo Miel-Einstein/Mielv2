@@ -855,3 +855,143 @@ class AlerterFitTests(TestCase):
         i.refresh_from_db()
         self.assertIsNone(i.base_offset)
         self.assertEqual(self.items()["Fixer le budget"].due_offset_days, -200)
+
+
+class SchedulerTests(TestCase):
+    """Planificateur intégré : tâches dues, réservation, déclenchement par les visites."""
+
+    def setUp(self):
+        from events import scheduler
+        self.s = scheduler
+        self.calls = []
+        self.s.JOBS["_test"] = self.s.Job(name="_test", label="test", func=lambda: self.calls.append(1) or "fait", every=timedelta(minutes=10))
+
+    def tearDown(self):
+        self.s.JOBS.pop("_test", None)
+
+    def test_due_runs_once_then_waits(self):
+        from events.models import ScheduledJob
+        self.assertTrue(self.s.run_job("_test")[0])
+        self.assertFalse(self.s.run_job("_test")[0])          # pas encore l'heure
+        j = ScheduledJob.objects.get(name="_test")
+        self.assertTrue(j.last_ok)
+        self.assertEqual(j.last_result, "fait")
+        self.assertEqual(j.runs, 1)
+        later = timezone.now() + timedelta(minutes=11)
+        self.assertTrue(self.s.run_job("_test", now=later)[0])
+        self.assertEqual(len(self.calls), 2)
+
+    def test_running_job_is_not_started_twice(self):
+        from events.models import ScheduledJob
+        self.s.sync()
+        ScheduledJob.objects.filter(name="_test").update(running_since=timezone.now())
+        self.assertFalse(self.s.run_job("_test", force=True)[0])
+        ScheduledJob.objects.filter(name="_test").update(running_since=timezone.now() - timedelta(hours=1))
+        self.assertTrue(self.s.run_job("_test", force=True)[0])   # verrou périmé : on reprend
+
+    def test_error_is_recorded_and_next_job_runs(self):
+        from events.models import ScheduledJob
+        def boom():
+            raise ValueError("oups")
+        self.s.JOBS["_test"].func = boom
+        self.assertTrue(self.s.run_job("_test")[0])
+        j = ScheduledJob.objects.get(name="_test")
+        self.assertFalse(j.last_ok)
+        self.assertIn("oups", j.last_result)
+        self.assertIsNone(j.running_since)
+
+    def test_disabled_job_does_not_run(self):
+        from events.models import ScheduledJob
+        self.s.sync()
+        ScheduledJob.objects.filter(name="_test").update(enabled=False)
+        self.assertFalse(self.s.run_job("_test")[0])
+
+    def test_daily_job_next_run(self):
+        from datetime import time as t
+        j = self.s.Job(name="x", label="x", func=lambda: None, at=t(3, 10))
+        nxt = timezone.localtime(j.next_after(timezone.now()))
+        self.assertEqual((nxt.hour, nxt.minute), (3, 10))
+        self.assertGreater(nxt, timezone.now())
+
+    def test_request_triggers_tick(self):
+        from django.core.cache import cache
+        cache.delete("miel-scheduler-tick")
+        with self.settings(SCHEDULER_ON_REQUEST=True):
+            for name in list(self.s.JOBS):
+                if name != "_test":
+                    self.s.sync()
+            from events.models import ScheduledJob
+            ScheduledJob.objects.exclude(name="_test").update(enabled=False)
+            self.client.get("/connexion/")
+            self.client.get("/connexion/")  # 2e visite dans la minute : pas de 2e vérification
+        self.assertEqual(len(self.calls), 1)
+
+    def test_run_tasks_command(self):
+        from io import StringIO
+        from django.core.management import call_command
+        from events.models import ScheduledJob
+        out = StringIO()
+        call_command("run_tasks", "--alerter", stdout=out)
+        self.assertIn("Alerter", out.getvalue())
+        self.assertEqual(ScheduledJob.objects.get(name="alerter").runs, 1)
+
+
+class OwnerNotificationTests(TestCase):
+    """L'organisateur reçoit ses alertes dans Miel (cloche) et sur son Telegram personnel."""
+
+    def setUp(self):
+        from unittest import mock
+        self.mock = mock
+        self.u = User.objects.create_user("org", email="org@example.com", password="x-pass-123")
+        self.ev = Event.objects.create(owner=self.u, type="anniversaire", title={"fr": "Fête"})
+        self.client.force_login(self.u)
+
+    def test_alert_creates_notification_and_api(self):
+        from events.services import notify
+        with self.mock.patch.object(notify, "send_telegram") as tg:
+            notify.notify_owner(self.ev, "Rappel", "Acheter le gâteau")
+            tg.assert_not_called()                      # Telegram pas relié
+        r = self.client.get("/api/me/notifications/").json()
+        self.assertEqual(r["unread"], 1)
+        self.assertEqual(r["items"][0]["title"], "Rappel")
+        self.assertIn(self.ev.slug, r["items"][0]["url"])
+        r = self.client.post("/api/me/notifications/", data={"read": "all"}, content_type="application/json").json()
+        self.assertEqual(r["unread"], 0)
+
+    def test_notifications_are_private(self):
+        from events.services import notify
+        notify.notify_owner(self.ev, "Rappel", "x")
+        other = User.objects.create_user("autre", password="x-pass-123")
+        self.client.force_login(other)
+        self.assertEqual(self.client.get("/api/me/notifications/").json()["unread"], 0)
+
+    def test_link_owner_telegram(self):
+        from events.models import UserSettings
+        from events.services import notify, telegram_link
+        with override_settings(TELEGRAM_BOT_USERNAME="MielProdBOT"), self.mock.patch("events.services.telegram_link.cfg", lambda k: "MielProdBOT" if k == "TELEGRAM_BOT_USERNAME" else ""):
+            link = self.client.get("/api/me/telegram/").json()["link"]
+        self.assertIn("t.me/MielProdBOT?start=u_", link)
+        token = link.split("start=u_")[1]
+        with self.mock.patch.object(telegram_link, "api") as api:
+            telegram_link.handle_update({"message": {"chat": {"id": 4242, "type": "private"}, "text": "/start u_" + token}})
+            api.assert_called()
+        st = UserSettings.objects.get(user=self.u)
+        self.assertEqual(st.telegram_chat_id, "4242")
+        self.assertNotEqual(st.telegram_link_token, token)     # lien à usage unique
+        self.u.refresh_from_db()
+        with self.mock.patch.object(notify, "send_telegram", return_value=True) as tg:
+            notify.notify_owner(self.ev, "Rappel", "Acheter le gâteau")
+            tg.assert_called_once()
+            self.assertEqual(tg.call_args[0][0], "4242")
+        with self.mock.patch.object(telegram_link, "api"):
+            telegram_link.handle_update({"message": {"chat": {"id": 4242, "type": "private"}, "text": "/stop"}})
+        st.refresh_from_db()
+        self.assertEqual(st.telegram_chat_id, "")
+
+    def test_old_link_is_refused(self):
+        from events.models import UserSettings
+        from events.services import telegram_link
+        with self.mock.patch.object(telegram_link, "api") as api:
+            telegram_link.handle_update({"message": {"chat": {"id": 1, "type": "private"}, "text": "/start u_" + "a" * 32}})
+            self.assertIn("expiré", api.call_args.kwargs["text"])
+        self.assertFalse(UserSettings.objects.filter(telegram_chat_id="1").exists())
