@@ -9,6 +9,10 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.7.2 — 2026-12-07
+- Voix de l'assistant : le français était parfois lu avec un accent anglais. Sur certains téléphones et navigateurs, la liste des voix arrive en retard ; Miel parlait alors avant de l'avoir reçue, et l'appareil prenait sa voix par défaut, souvent anglaise. Miel attend maintenant la liste, préfère une voix de la bonne région (fr-FR) et indique toujours la langue.
+- Nouveau bouton 🗣 « Changer de voix » à côté de la vitesse : il passe d'une voix installée à l'autre pour la langue choisie, et le choix est mémorisé sur l'appareil.
+
 ## v1.7.1 — 2026-12-07
 - Carte « Y aller » : les tuiles OpenStreetMap affichaient « Access blocked ». Le site n'envoyait pas d'en-tête Referer (politique `same-origin` de Django), exigé par OpenStreetMap. La carte envoie maintenant seulement l'adresse du site (`strict-origin-when-cross-origin`) et utilise l'adresse officielle `tile.openstreetmap.org`.
 

@@ -337,11 +337,29 @@
     let on = false, rate = 1, last = '', lastText = '';
     try { on = localStorage.getItem('miel_voice') === '1'; rate = +(localStorage.getItem('miel_voice_rate') || 1); } catch (e) {}
     const supported = !!(synth && window.SpeechSynthesisUtterance);
+    const LOC = { fr: 'fr-FR', en: 'en-GB', it: 'it-IT', zh: 'zh-CN', ja: 'ja-JP', sw: 'sw-KE' };
+    const norm = l => (l || '').replace('_', '-').toLowerCase();
+    // Les voix arrivent parfois en retard (Chrome, Android) : sans voix choisie, le téléphone prend sa voix
+    // par défaut, souvent anglaise, d'où l'accent anglais sur le texte français. On attend donc la liste.
+    let voices = [];
+    const loadVoices = () => { if (supported) voices = synth.getVoices() || []; return voices; };
+    const ready = () => new Promise(res => {
+      if (loadVoices().length) return res();
+      let done = false; const fin = () => { if (!done) { done = true; loadVoices(); res(); } };
+      synth.addEventListener && synth.addEventListener('voiceschanged', fin, { once: true });
+      setTimeout(fin, 1500);
+    });
+    const langVoices = () => {
+      const code = CODES[lang], loc = norm(LOC[lang]); if (!code) return [];
+      const vs = voices.filter(v => norm(v.lang).split('-')[0] === code);
+      const good = /natural|neural|premium|enhanced|google|siri|amélie|amelie|thomas|audrey|aurélie|hortense|denise|henri|federica|alice|elsa|samantha|daniel|serena|tingting|xiaoxiao|kyoko|otoya|nanami|zuri/i;
+      const score = v => (norm(v.lang) === loc ? 4 : 0) + (good.test(v.name) ? 2 : 0) + (v.localService === false ? 1 : 0);
+      return vs.slice().sort((a, b) => score(b) - score(a));
+    };
     const pickVoice = () => {
-      const code = CODES[lang]; if (!code) return null;
-      const vs = synth.getVoices().filter(v => v.lang && v.lang.toLowerCase().startsWith(code));
-      const good = /natural|neural|premium|enhanced|google|siri|amélie|amelie|thomas|alice|federica|samantha|daniel|tingting|kyoko|otoya|xiaoxiao|nanami/i;
-      return vs.find(v => good.test(v.name) && v.localService === false) || vs.find(v => good.test(v.name)) || vs[0] || null;
+      const vs = langVoices(); if (!vs.length) return null;
+      let saved = ''; try { saved = localStorage.getItem('miel_voice_' + lang) || ''; } catch (e) {}
+      return vs.find(v => v.voiceURI === saved) || vs[0];
     };
     // On ne lit que ce qui est dans la fenêtre du bot, et seulement une fois traduit dans la langue de l'interface
     const inBot = el => typeof el === 'string' || (el && el.closest && el.closest('#botPop'));
@@ -358,27 +376,40 @@
       const pop = $('#botPop'); if (!pop || pop.hidden || !inBot(src)) return;  // jamais la page derrière
       const text = clean(src); if (!text) return;
       lastText = text; synth.cancel();
-      const u = new SpeechSynthesisUtterance(text); const v = pickVoice();
-      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = ({ fr: 'fr-FR', en: 'en-GB', it: 'it-IT', zh: 'zh-CN', ja: 'ja-JP', sw: 'sw-TZ' })[lang];
-      u.rate = rate; synth.speak(u);
+      ready().then(() => {
+        if (lastText !== text) return;  // un message plus récent est arrivé entre-temps
+        const u = new SpeechSynthesisUtterance(text); const v = pickVoice();
+        u.lang = v ? v.lang.replace('_', '-') : LOC[lang];  // toujours la langue, même si le navigateur ignore la voix
+        if (v) u.voice = v;
+        u.rate = rate; synth.cancel(); synth.speak(u);
+      });
+    }
+    function nextVoice() {
+      ready().then(() => {
+        const vs = langVoices();
+        if (vs.length < 2) return toast(vs.length ? 'Une seule voix est installée pour cette langue sur cet appareil.' : 'Aucune voix installée pour cette langue sur cet appareil.');
+        const cur = pickVoice(), v = vs[(vs.indexOf(cur) + 1) % vs.length];
+        try { localStorage.setItem('miel_voice_' + lang, v.voiceURI); } catch (e) {}
+        toast('🗣 ' + v.name); lastText = ''; speak($('#botBody .bot-ask') || $$('#botBody .msg.bot').pop());
+      });
     }
     function paint() {
       const b = $('#botVoice'); if (!b) return;
       b.hidden = !supported; b.textContent = on ? '🔊' : '🔇'; b.setAttribute('aria-pressed', on);
       b.title = on ? 'Couper la voix' : 'Lire à voix haute';
-      $('#botReplay').hidden = !on; $('#botRate').hidden = !on; $('#botRate').textContent = (rate === 1 ? '1' : String(rate).replace('.', ',')) + '×';
+      $('#botReplay').hidden = !on; $('#botRate').hidden = !on; if ($('#botVoiceNext')) $('#botVoiceNext').hidden = !on; $('#botRate').textContent = (rate === 1 ? '1' : String(rate).replace('.', ',')) + '×';
     }
-    if (supported && synth.onvoiceschanged !== undefined) synth.onvoiceschanged = () => {};
+    if (supported) { loadVoices(); if (synth.addEventListener) synth.addEventListener('voiceschanged', loadVoices); }
     // Changement de page ou onglet caché : on se tait (sinon la voix continue sur la page suivante)
     if (supported) { addEventListener('pagehide', () => synth.cancel()); document.addEventListener('visibilitychange', () => { if (document.hidden) synth.cancel(); }); synth.cancel(); }
     return {
-      paint, speak, stop: () => supported && synth.cancel(),
+      paint, speak, nextVoice, stop: () => supported && synth.cancel(),
       auto(key, el) { if (key !== last) { last = key; speak(el); } },
       toggle() {
         on = !on; try { localStorage.setItem('miel_voice', on ? '1' : '0'); } catch (e) {}
         paint();
         if (on && !CODES[lang]) toast('La voix n\'existe pas encore en lingala : les messages restent écrits.');
-        if (on && CODES[lang] && !synth.getVoices().some(v => (v.lang || '').toLowerCase().startsWith(CODES[lang]))) toast('Aucune voix installée pour cette langue sur cet appareil : les messages restent écrits.');
+        if (on && CODES[lang]) ready().then(() => { if (!langVoices().length) toast('Aucune voix installée pour cette langue sur cet appareil : le téléphone risque de lire avec un accent étranger.'); });
         if (on) speak($('#botBody .bot-ask') || $$('#botBody .msg.bot').pop()); else synth.cancel();
       },
       replay() { if (lastText) { const t = lastText; lastText = ''; speak(t); } else speak($('#botBody .bot-ask') || $$('#botBody .msg.bot').pop()); },
@@ -488,6 +519,7 @@
     $('#botVoice').onclick = () => voice.toggle();
     $('#botReplay').onclick = () => voice.replay();
     $('#botRate').onclick = () => voice.cycleRate();
+    if ($('#botVoiceNext')) $('#botVoiceNext').onclick = () => voice.nextVoice();
     voice.paint();
     const f = new URLSearchParams(location.search).get('flash'); if (f) setTimeout(() => flash(f), 900);
   }
