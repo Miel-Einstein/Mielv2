@@ -521,3 +521,49 @@ class RedactTests(TestCase):
         RedactSecretsFilter().filter(rec)
         self.assertNotIn("AAFake", rec.getMessage())
         self.assertIn("1234…:••••", rec.getMessage())
+
+
+class TrashTests(TestCase):
+    def setUp(self):
+        from django.core.files.base import ContentFile
+        from events.models import Event
+        self.u = User.objects.create_user("own", "o@x.co", "pw-12345678")
+        self.client.force_login(self.u)
+        self.e = Event.objects.create(owner=self.u, slug="fete-test", title={"fr": "Awa & Daniel", "en": "Awa and Daniel"})
+        self.e.cover_image.save("c.jpg", ContentFile(b"jpg"), save=True)
+        self.path = self.e.cover_image.path
+
+    def test_wrong_name_keeps_event(self):
+        self.client.post("/app/e/fete-test/supprimer/", {"confirm": "autre"})
+        self.assertEqual(self.u.events.count(), 1)
+
+    def test_trash_restore_purge(self):
+        import os
+        from events.models import Event
+        self.client.post("/app/e/fete-test/supprimer/", {"confirm": "  awa &  daniel "})
+        self.assertEqual(self.u.events.count(), 0)
+        self.assertEqual(self.client.get("/e/fete-test/").status_code, 404)
+        self.assertContains(self.client.get("/"), "Corbeille")
+        z = self.client.get("/app/e/fete-test/copie.zip")
+        self.assertEqual(z["Content-Type"], "application/zip")
+        self.client.post("/app/e/fete-test/restaurer/")
+        self.assertEqual(self.u.events.count(), 1)
+        self.client.post("/app/e/fete-test/supprimer/", {"confirm": "Awa and Daniel"})
+        self.client.post("/app/e/fete-test/supprimer-definitivement/")
+        self.assertFalse(Event.all_objects.filter(slug="fete-test").exists())
+        self.assertFalse(os.path.exists(self.path))
+
+    def test_purge_after_30_days(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from events.models import Event
+        from events.services.trash import purge_expired
+        Event.all_objects.filter(pk=self.e.pk).update(deleted_at=timezone.now() - timedelta(days=31))
+        self.assertEqual(purge_expired(), 1)
+        self.assertFalse(Event.all_objects.filter(pk=self.e.pk).exists())
+
+    def test_other_user_cannot_delete(self):
+        other = User.objects.create_user("x", "x@x.co", "pw-12345678")
+        self.client.force_login(other)
+        r = self.client.post("/app/e/fete-test/supprimer/", {"confirm": "Awa & Daniel"})
+        self.assertEqual(r.status_code, 404)

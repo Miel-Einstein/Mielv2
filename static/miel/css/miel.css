@@ -495,3 +495,21 @@ body.bot-open .fab-bubble{display:none}
 .fw-bgheart{position:absolute;bottom:0;opacity:0;animation:fwHeart 8s ease-in-out forwards}
 @keyframes fwHeart{0%{transform:translateY(10vh) rotate(0);opacity:0}10%{opacity:.35}90%{opacity:.35}100%{transform:translateY(-110vh) rotate(360deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.fw-card,.fw-bgheart{animation-duration:0s!important;display:none}}
+
+/* Messages de confirmation (suppression, restauration…) */
+.flash-msgs{max-width:960px;margin:12px auto 0;padding:0 16px;display:grid;gap:8px}
+.flash-msg{padding:10px 14px;border-radius:12px;border:1px solid var(--honey);background:rgba(233,168,59,.12);color:var(--text, inherit);font-size:14px}
+.flash-msg.error{border-color:#d9534f;background:rgba(217,83,79,.12)}
+/* Suppression d'événement */
+.btn.ghost-danger{background:transparent;border-color:rgba(217,83,79,.45);color:#e8746f}
+.btn.danger{background:#c9453f;border-color:#c9453f;color:#fff}
+.btn.danger:disabled{opacity:.45;cursor:not-allowed}
+.sheet-back{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:150}
+.del-sheet{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 28px));z-index:151;background:var(--surface, #1d1714);border:1px solid var(--line, rgba(255,255,255,.12));border-radius:18px;padding:20px;display:grid;gap:10px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.del-sheet h3{margin:0;font-size:18px}
+.del-sheet p{margin:0;font-size:14px;line-height:1.5}
+.trash{margin-top:22px}
+.trash summary{cursor:pointer;font-weight:700}
+.trash-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line, rgba(255,255,255,.1))}
+.trash-row form{display:inline}
+.del-sheet[hidden],.sheet-back[hidden]{display:none}

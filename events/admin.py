@@ -23,8 +23,11 @@ class CategoryInline(admin.TabularInline):
 
 @admin.register(m.Event)
 class EventAdmin(admin.ModelAdmin):
-    list_display = ("__str__", "type", "date", "owner", "slug")
-    list_filter = ("type",)
+    list_display = ("__str__", "type", "date", "owner", "slug", "deleted_at")
+    list_filter = ("type", ("deleted_at", admin.EmptyFieldListFilter))
+
+    def get_queryset(self, request):  # corbeille comprise (colonne « deleted_at »)
+        return m.Event.all_objects.all()
     search_fields = ("slug", "owner__username")
     inlines = [VenueInline, CategoryInline]
 

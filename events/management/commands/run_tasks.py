@@ -24,3 +24,6 @@ class Command(BaseCommand):
         if both or opts["moments"]:
             check_moment_media()
             self.stdout.write("Moments forts : fait")
+        if both:
+            from events.services.trash import purge_expired
+            self.stdout.write(f"Corbeille : {purge_expired()} événement(s) supprimé(s) définitivement")

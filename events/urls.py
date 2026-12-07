@@ -15,6 +15,10 @@ urlpatterns = [
     # organisateur
     path("", views.home, name="home"),
     path("app/nouveau/", views.event_create, name="event_create"),
+    path("app/e/<slug:slug>/supprimer/", views.event_delete, name="event_delete"),
+    path("app/e/<slug:slug>/restaurer/", views.event_restore, name="event_restore"),
+    path("app/e/<slug:slug>/supprimer-definitivement/", views.event_purge, name="event_purge"),
+    path("app/e/<slug:slug>/copie.zip", views.event_export, name="event_export"),
     path("app/e/<slug:slug>/", views.panel, name="panel"),
     path("app/e/<slug:slug>/bot/", views.bot, name="bot"),
     path("app/e/<slug:slug>/tables/", views.tables_page, name="tables"),

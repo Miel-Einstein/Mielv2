@@ -9,6 +9,17 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.1.0 — 7 décembre 2026
+
+- Supprimer un événement : bouton 🗑 sur chaque carte de « Mes événements », confirmation en tapant le nom.
+- Corbeille de 30 jours : restaurer, télécharger une copie, ou supprimer définitivement.
+- Copie à garder (zip) : invités et vœux en CSV lisibles dans Excel, et toutes les photos.
+- Suppression définitive : photos et fichiers effacés du disque (place libérée). Purge automatique après 30 jours
+  (à l'ouverture de l'accueil, au plus une fois par heure, et dans `run_tasks`).
+- Les liens des invités d'un événement supprimé mènent à une page « Page introuvable » aux couleurs de Miel.
+- Admin : les événements de la corbeille restent visibles, avec un filtre.
+- Après mise à jour : `python manage.py migrate`.
+
 ## v1.0.2 — 7 décembre 2026
 
 - Voix : elle ne lit plus que la fenêtre du bot, et seulement quand elle est ouverte (jamais la page derrière).

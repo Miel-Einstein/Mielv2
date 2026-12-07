@@ -33,6 +33,7 @@
     {% endif %}
     {% if user.is_authenticated %}<button type="button" class="btn sm ghost" id="themeBtn" title="Préférences" aria-label="Préférences">🎨</button><form method="post" action="{% url 'logout' %}" style="margin:0">{% csrf_token %}<button class="btn sm ghost" type="submit">Déconnexion</button></form>{% endif %}
   </header>
+  {% if messages %}<div class="flash-msgs" role="status">{% for m in messages %}<div class="flash-msg {{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
   <main id="main">{% block main %}{% endblock %}</main>
 </div>
 <div class="toast" id="toast"></div>

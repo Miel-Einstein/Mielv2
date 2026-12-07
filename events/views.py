@@ -15,7 +15,9 @@ from django.utils import timezone, translation
 from django.views.decorators.http import require_POST
 
 from events import serializers as S
-from events.models import EventType, Event, Reaction, TermsAcceptance, UserSettings
+from django.contrib import messages
+
+from events.models import TRASH_DAYS, EventType, Event, Reaction, TermsAcceptance, UserSettings
 from events.ui_i18n import COOKIE as UI_COOKIE, UI_LANGS, ui_lang_for
 from events.services import pdf, seating
 from events.services import plan_svg as plan_render
@@ -80,7 +82,68 @@ def owned(request, slug):
 
 @login_required
 def home(request):
-    return render(request, "events/home.html", {"events": request.user.events.all(), "types": EventType.choices})
+    from events.services import trash as trash_svc
+    trash_svc.purge_expired_throttled()
+    trashed = Event.all_objects.filter(owner=request.user, deleted_at__isnull=False).order_by("-deleted_at")
+    for e in trashed:
+        e.days_left = trash_svc.days_left(e)
+    return render(request, "events/home.html", {"events": request.user.events.all(), "types": EventType.choices,
+                                                "trashed": trashed, "trash_days": TRASH_DAYS})
+
+
+def _owned_any(request, slug):
+    """Comme owned(), mais trouve aussi les événements dans la corbeille."""
+    event = get_object_or_404(Event.all_objects, slug=slug)
+    if event.owner_id != request.user.id and not request.user.is_superuser:
+        raise Http404
+    return event
+
+
+@login_required
+@require_POST
+def event_delete(request, slug):
+    from events.services import trash as trash_svc
+    event = owned(request, slug)
+    typed = " ".join(request.POST.get("confirm", "").split()).casefold()
+    names = {" ".join(str(v).split()).casefold() for v in (event.title or {}).values() if v}
+    if typed not in names:
+        messages.error(request, "Le nom tapé ne correspond pas : l'événement n'a pas été supprimé.")
+        return redirect("home")
+    trash_svc.trash(event)
+    messages.success(request, f"« {event} » est dans la corbeille. Tu peux le restaurer pendant {TRASH_DAYS} jours.")
+    return redirect("home")
+
+
+@login_required
+@require_POST
+def event_restore(request, slug):
+    from events.services import trash as trash_svc
+    event = _owned_any(request, slug)
+    trash_svc.restore(event)
+    messages.success(request, f"« {event} » est restauré.")
+    return redirect("home")
+
+
+@login_required
+@require_POST
+def event_purge(request, slug):
+    from events.services import trash as trash_svc
+    event = _owned_any(request, slug)
+    if not event.deleted_at:  # on ne supprime définitivement que depuis la corbeille
+        raise Http404
+    name = str(event)
+    trash_svc.purge(event)
+    messages.success(request, f"« {name} » est supprimé définitivement.")
+    return redirect("home")
+
+
+@login_required
+def event_export(request, slug):
+    from events.services import trash as trash_svc
+    event = _owned_any(request, slug)
+    resp = HttpResponse(trash_svc.export_zip(event), content_type="application/zip")
+    resp["Content-Disposition"] = f'attachment; filename="miel-{event.slug}.zip"'
+    return resp
 
 
 @login_required

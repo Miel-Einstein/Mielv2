@@ -71,8 +71,19 @@ class Song(models.Model):
         return self.title
 
 
+class ActiveEventManager(models.Manager):
+    """Événements visibles : ceux qui ne sont pas dans la corbeille."""
+
+    def get_queryset(self):
+        return super().get_queryset().filter(deleted_at__isnull=True)
+
+
+TRASH_DAYS = 30  # jours passés dans la corbeille avant suppression définitive
+
+
 class Event(models.Model):
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="events")
+    deleted_at = models.DateTimeField(null=True, blank=True, db_index=True, help_text="Dans la corbeille depuis cette date")
     slug = models.SlugField(max_length=80, unique=True)
     type = models.CharField(max_length=20, choices=EventType.choices, default=EventType.MARIAGE)
     title = models.JSONField(default=dict, blank=True)
@@ -122,6 +133,9 @@ class Event(models.Model):
     telegram_token = models.CharField(max_length=64, blank=True, db_index=True)
     social_links = models.JSONField(default=dict, blank=True)
     share_token = models.CharField(max_length=40, default=new_token, unique=True)
+
+    objects = ActiveEventManager()      # partout dans le site : la corbeille est invisible
+    all_objects = models.Manager()      # admin, corbeille, purge
     table_config = models.JSONField(default=dict, blank=True, help_text="Dernière configuration du plan : nombre de tables, places, tables particulières")
     created_at = models.DateTimeField(auto_now_add=True)
 
