@@ -1,12 +1,12 @@
 # Journal des versions de Miel
 
-Chaque version a un tag Git (`v1.0.0`, `v1.1.0`…). Les anciennes versions restent dans GitHub.
+Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`, `version/v1.1.0`…), qui ne bouge plus jamais.
 
 - **Majeur** (2.0.0) : gros changement qui demande une action particulière.
 - **Mineur** (1.1.0) : nouvelle fonctionnalité.
 - **Correctif** (1.0.1) : correction de bug.
 
-Revenir à une version sur le serveur : `git checkout v1.0.0`, puis `collectstatic` et **Reload**.
+Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
 ## v1.0.0 — 7 décembre 2026

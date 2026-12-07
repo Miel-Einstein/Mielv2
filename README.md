@@ -110,11 +110,11 @@ Le webhook se branche avec `python manage.py telegram_setup --url https://TON_NO
 
 ## Versions
 
-Le numéro est dans `VERSION`, le détail dans `CHANGELOG.md`, et chaque version a un tag Git.
+Le numéro est dans `VERSION`, le détail dans `CHANGELOG.md`, et chaque version est gardée dans une branche `version/vX.Y.Z`.
 Il s'affiche en haut de l'admin.
 
-- Voir les versions : `git tag`
-- Revenir à une version sur le serveur : `git checkout v1.0.0`, puis `python manage.py collectstatic --noinput` et **Reload**
+- Voir les versions : `git fetch && git branch -r | grep version/`
+- Revenir à une version sur le serveur : `git fetch && git checkout version/v1.0.0`, puis `python manage.py collectstatic --noinput` et **Reload**
 - Revenir à la dernière : `git checkout main && git pull`
 
 ## Organisation du code
