@@ -5,9 +5,12 @@ from events import views, views_api as api
 
 urlpatterns = [
     # comptes
-    path("connexion/", auth_views.LoginView.as_view(), name="login"),
+    path("connexion/", views.MielLoginView.as_view(), name="login"),
     path("deconnexion/", auth_views.LogoutView.as_view(), name="logout"),
     path("inscription/", views.signup, name="signup"),
+    path("inscription/verifie-ta-boite/", views.verify_sent, name="verify_sent"),
+    path("inscription/renvoyer/", views.verify_resend, name="verify_resend"),
+    path("activer/<str:token>/", views.activate, name="activate"),
     path("mot-de-passe-oublie/", views.PasswordReset.as_view(), name="password_reset"),
     path("mot-de-passe-oublie/envoye/", auth_views.PasswordResetDoneView.as_view(), name="password_reset_done"),
     path("mot-de-passe/<uidb64>/<token>/", auth_views.PasswordResetConfirmView.as_view(), name="password_reset_confirm"),

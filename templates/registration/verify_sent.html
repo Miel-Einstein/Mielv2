@@ -1,0 +1,22 @@
+{% extends "registration/auth_base.html" %}
+{% block title %}Vérifie ta boîte mail · Miel{% endblock %}
+{% block body %}
+<div class="login-box">
+  <h2>📩 Vérifie ta boîte mail</h2>
+  {% if messages %}{% for m in messages %}<div class="{% if m.tags == 'error' %}error-message{% else %}ok-message{% endif %}">{{ m }}</div>{% endfor %}{% endif %}
+  {% if pending %}
+  <p class="intro">Je t'ai envoyé un e-mail à <b translate="no">{{ masked }}</b>. Clique sur le bouton « Activer mon compte » qu'il contient pour finir ton inscription.</p>
+  <p class="intro">Le lien fonctionne une seule fois et expire dans 24 heures. Pense à regarder dans les courriers indésirables.</p>
+  <form method="post" action="{% url 'verify_resend' %}">{% csrf_token %}
+    <button type="submit" class="anim-btn"><span></span><span></span><span></span><span></span>Renvoyer l'e-mail</button>
+  </form>
+  {% else %}
+  <p class="intro">Ton lien a expiré ou tu n'as pas reçu l'e-mail ? Entre ton adresse : je t'envoie un nouveau lien.</p>
+  <form method="post" action="{% url 'verify_resend' %}">{% csrf_token %}
+    <div class="user-box"><input type="email" name="email" placeholder="adresse e-mail" required aria-label="Adresse e-mail" autocomplete="email"></div>
+    <button type="submit" class="anim-btn"><span></span><span></span><span></span><span></span>Recevoir un nouveau lien</button>
+  </form>
+  {% endif %}
+  <div class="alt"><a href="{% url 'login' %}">← Retour à la connexion</a></div>
+</div>
+{% endblock %}

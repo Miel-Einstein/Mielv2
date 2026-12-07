@@ -9,6 +9,17 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.3.0 — 7 décembre 2026
+
+- Inscription : le compte reste inactif jusqu'au clic sur le lien reçu par e-mail.
+- E-mail d'activation aux couleurs de Miel, dans la langue choisie à l'inscription (fr, en, it, ln).
+- Lien à usage unique, valable 24 h ; un nouvel e-mail annule le précédent ; renvoi limité (1/minute, 5/jour).
+- Le lien ouvre une page avec un bouton « Activer mon compte » : les antivirus de messagerie qui ouvrent les liens ne l'activent pas par erreur.
+- Connexion d'un compte non activé : message clair et bouton pour recevoir un nouvel e-mail.
+- Comptes jamais activés supprimés après 7 jours. Les comptes existants ne sont pas concernés.
+- Sans serveur d'e-mail réglé (page Configuration ou .env), l'inscription reste directe : sinon personne ne pourrait s'inscrire.
+- Après mise à jour : `migrate`.
+
 ## v1.2.0 — 7 décembre 2026
 
 - Admin : page **⚙️ Configuration de Miel** (superutilisateur seulement) : site, Telegram, e-mails, WhatsApp, assistant IA, GIF.

@@ -1,6 +1,7 @@
 """Pages HTML (organisateur et invités)."""
 from django.contrib.auth import login
 from django.contrib.auth import views as auth_views
+from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
@@ -28,6 +29,30 @@ LANG_COOKIE = "miel_lang"
 
 
 # ---------------------------------------------------------------- comptes
+class MielLoginForm(AuthenticationForm):
+    """Comme la connexion standard, mais explique quand le compte attend encore l'activation par e-mail."""
+
+    def clean(self):
+        try:
+            return super().clean()
+        except ValidationError:
+            u = User.objects.filter(username=self.cleaned_data.get("username"), is_active=False).first()
+            if u and u.check_password(self.cleaned_data.get("password") or ""):
+                self.inactive_user = u
+                raise ValidationError("inactive", code="inactive")
+            raise
+
+
+class MielLoginView(auth_views.LoginView):
+    form_class = MielLoginForm
+
+    def form_invalid(self, form):
+        u = getattr(form, "inactive_user", None)
+        if u:
+            self.request.session["pending_uid"] = u.pk
+        return super().form_invalid(form)
+
+
 class PasswordReset(auth_views.PasswordResetView):
     """Mot de passe oublié : l'e-mail part dans la langue d'interface choisie sur la page."""
     email_template_name = "registration/password_reset_email.txt"
@@ -64,12 +89,82 @@ def signup(request):
             except ValidationError as e:
                 errors += list(e.messages)
         if not errors:
-            user = User.objects.create_user(data["username"], data["email"], password)
+            from events.services import verify
+            need = verify.required()
+            user = User.objects.create_user(data["username"], data["email"], password, is_active=not need)
             TermsAcceptance.objects.create(user=user)
-            UserSettings.objects.update_or_create(user=user, defaults={"ui_lang": ui_lang_for(request)})
+            lang = ui_lang_for(request)
+            UserSettings.objects.update_or_create(user=user, defaults={"ui_lang": lang})
+            if need:  # compte inactif tant que l'adresse n'est pas confirmée
+                try:
+                    verify.send(user, lang, request)
+                except Exception as exc:  # e-mail impossible : on n'empêche pas l'inscription
+                    import logging
+                    logging.getLogger(__name__).warning("E-mail d'activation non envoyé : %s", exc)
+                    user.is_active = True
+                    user.save(update_fields=["is_active"])
+                    login(request, user)
+                    return redirect("home")
+                request.session["pending_uid"] = user.pk
+                return redirect("verify_sent")
             login(request, user)
             return redirect("home")
     return render(request, "registration/signup.html", {"errors": errors, "data": data})
+
+
+# ---------------------------------------------------------------- validation de l'e-mail
+def _mask_email(email):
+    name, _, domain = (email or "").partition("@")
+    return (name[:2] + "•" * max(1, len(name) - 2) + "@" + domain) if domain else ""
+
+
+def verify_sent(request):
+    user = User.objects.filter(pk=request.session.get("pending_uid"), is_active=False).first()
+    return render(request, "registration/verify_sent.html", {"pending": user, "masked": _mask_email(user.email) if user else ""})
+
+
+@require_POST
+def verify_resend(request):
+    from events.services import verify
+    user = User.objects.filter(pk=request.session.get("pending_uid"), is_active=False).first()
+    typed = request.POST.get("email", "").strip()
+    if not user and typed:
+        user = User.objects.filter(email__iexact=typed, is_active=False).first()
+        if user:
+            request.session["pending_uid"] = user.pk
+    if user:
+        ok, why = verify.can_send(user)
+        if ok:
+            lang = getattr(getattr(user, "miel_settings", None), "ui_lang", None) or ui_lang_for(request)
+            try:
+                verify.send(user, lang, request)
+                messages.success(request, "Nouvel e-mail envoyé. L'ancien lien ne fonctionne plus.")
+            except Exception:
+                messages.error(request, "L'e-mail n'a pas pu partir. Réessaie dans quelques minutes.")
+        elif why == "minute":
+            messages.error(request, "Attends une minute avant de demander un nouvel e-mail.")
+        else:
+            messages.error(request, "Trop d'e-mails envoyés aujourd'hui. Réessaie demain.")
+    elif typed:  # même réponse qu'il existe un compte ou non
+        messages.success(request, "Si un compte en attente existe pour cette adresse, un nouvel e-mail est parti.")
+    return redirect("verify_sent")
+
+
+def activate(request, token):
+    """GET : page avec un bouton (les antivirus de messagerie qui ouvrent les liens ne l'activent pas). POST : activation."""
+    from events.services import verify
+    if request.method == "POST":
+        state, user = verify.activate(token)
+        if state == "ok":
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+            request.session.pop("pending_uid", None)
+            messages.success(request, "Ton compte est activé. Bienvenue sur Miel ! 🐝")
+            return redirect("home")
+    else:
+        state, user = verify.check(token)
+    if user and state in ("expired", "replaced"):
+        request.session["pending_uid"] = user.pk
+    return render(request, "registration/activate.html", {"state": state, "token": token})
 
 
 # ---------------------------------------------------------------- organisateur

@@ -82,6 +82,8 @@ def purge_expired_throttled():
     from django.core.cache import cache
     if cache.add("miel:purge-trash", 1, 3600):
         try:
+            from events.services.verify import purge_unverified
+            purge_unverified()
             return purge_expired()
         except Exception as exc:  # pragma: no cover
             log.warning("Purge de la corbeille : %s", exc)

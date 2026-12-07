@@ -617,3 +617,17 @@ class SiteConfig(models.Model):
         from events.crypto import decrypt
         return [n for n in self.SECRETS if getattr(self, n) and not decrypt(getattr(self, n))[1]]
 
+
+class EmailVerification(models.Model):
+    """Lien d'activation envoyé à l'inscription : à usage unique, valable 24 h. On ne garde que son empreinte."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="email_verifications")
+    token_hash = models.CharField(max_length=64, unique=True)
+    lang = models.CharField(max_length=5, default="fr")
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True, blank=True)
+    replaced = models.BooleanField(default=False, help_text="Annulé par un e-mail plus récent")
+
+    class Meta:
+        ordering = ["-created_at"]
+

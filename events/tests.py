@@ -614,3 +614,63 @@ class SiteConfigTests(TestCase):
         staff = User.objects.create_user("staff", "s@x.co", "pw-12345678", is_staff=True)
         self.client.force_login(staff)
         self.assertIn(self.client.get("/admin/events/siteconfig/1/change/").status_code, (302, 403))
+
+
+class EmailVerificationTests(TestCase):
+    def setUp(self):
+        from events import config
+        config.clear()
+
+    def _signup(self, lang="it"):
+        self.client.cookies["miel_ui"] = lang
+        return self.client.post("/inscription/", {"username": "nouveau", "email": "nouveau@x.co", "password": "Tr3s-Long-Mdp!",
+                                                 "confirmation": "Tr3s-Long-Mdp!", "terms_accepted": "1"})
+
+    def test_full_flow(self):
+        import re
+        from django.core import mail
+        from django.test import override_settings
+        with override_settings(EMAIL_HOST="smtp.gmail.com", EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"):
+            r = self._signup("it")
+            self.assertRedirects(r, "/inscription/verifie-ta-boite/")
+            u = User.objects.get(username="nouveau")
+            self.assertFalse(u.is_active)
+            self.assertEqual(len(mail.outbox), 1)
+            self.assertIn("Attiva il tuo account", mail.outbox[0].subject)
+            link = re.search(r"http://testserver(/activer/[^/\s]+/)", mail.outbox[0].body).group(1)
+            # connexion refusée avec un message clair
+            r = self.client.post("/connexion/", {"username": "nouveau", "password": "Tr3s-Long-Mdp!"})
+            self.assertContains(r, "pas encore activé")
+            # GET n'active pas (antivirus de messagerie)
+            self.client.get(link)
+            u.refresh_from_db(); self.assertFalse(u.is_active)
+            r = self.client.post(link)
+            self.assertRedirects(r, "/")
+            u.refresh_from_db(); self.assertTrue(u.is_active)
+            # lien à usage unique
+            self.assertContains(self.client.get(link), "déjà activé")
+
+    def test_expired_and_replaced_and_rate_limit(self):
+        import re
+        from datetime import timedelta
+        from django.core import mail
+        from django.test import override_settings
+        from django.utils import timezone
+        from events.models import EmailVerification
+        with override_settings(EMAIL_HOST="smtp.gmail.com", EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"):
+            self._signup("fr")
+            first = re.search(r"(/activer/[^/\s]+/)", mail.outbox[0].body).group(1)
+            self.client.post("/inscription/renvoyer/")  # moins d'une minute : refusé
+            self.assertEqual(len(mail.outbox), 1)
+            EmailVerification.objects.update(created_at=timezone.now() - timedelta(minutes=2))
+            self.client.post("/inscription/renvoyer/")
+            self.assertEqual(len(mail.outbox), 2)
+            self.assertContains(self.client.get(first), "remplacé")
+            second = re.search(r"(/activer/[^/\s]+/)", mail.outbox[1].body).group(1)
+            EmailVerification.objects.update(expires_at=timezone.now() - timedelta(minutes=1))
+            self.assertContains(self.client.get(second), "expiré")
+
+    def test_no_mail_server_means_no_verification(self):
+        r = self._signup("fr")
+        self.assertRedirects(r, "/")
+        self.assertTrue(User.objects.get(username="nouveau").is_active)

@@ -1,0 +1,30 @@
+{% extends "registration/auth_base.html" %}
+{% block title %}Activation du compte · Miel{% endblock %}
+{% block body %}
+<div class="login-box">
+  {% if state == "ok" %}
+  <h2>🐝 Dernière étape</h2>
+  <p class="intro">Touche le bouton pour activer ton compte Miel.</p>
+  <form method="post">{% csrf_token %}
+    <button type="submit" class="anim-btn"><span></span><span></span><span></span><span></span>Activer mon compte</button>
+  </form>
+  {% elif state == "used" %}
+  <h2>✅ Compte déjà activé</h2>
+  <p class="intro">Ce lien a déjà servi : ton compte est actif. Tu peux te connecter.</p>
+  <div class="alt"><a href="{% url 'login' %}">Se connecter</a></div>
+  {% elif state == "expired" %}
+  <h2>⏳ Ce lien a expiré</h2>
+  <p class="intro">Les liens d'activation durent 24 heures. Demande un nouvel e-mail :</p>
+  <form method="post" action="{% url 'verify_resend' %}">{% csrf_token %}<button type="submit" class="anim-btn"><span></span><span></span><span></span><span></span>Recevoir un nouveau lien</button></form>
+  {% elif state == "replaced" %}
+  <h2>🔁 Ce lien a été remplacé</h2>
+  <p class="intro">Un e-mail plus récent a été envoyé : utilise le dernier reçu, ou demande-en un nouveau.</p>
+  <form method="post" action="{% url 'verify_resend' %}">{% csrf_token %}<button type="submit" class="anim-btn"><span></span><span></span><span></span><span></span>Recevoir un nouveau lien</button></form>
+  {% else %}
+  <h2>🤔 Lien invalide</h2>
+  <p class="intro">Ce lien d'activation n'existe pas. Vérifie que tu as copié l'adresse en entier, ou demande un nouveau lien.</p>
+  <div class="alt"><a href="{% url 'verify_sent' %}">Recevoir un nouveau lien</a></div>
+  {% endif %}
+  <div class="alt"><a href="{% url 'login' %}">← Retour à la connexion</a></div>
+</div>
+{% endblock %}
