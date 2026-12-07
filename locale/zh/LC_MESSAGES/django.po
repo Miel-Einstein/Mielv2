@@ -383,6 +383,9 @@ msgstr "精彩时刻"
 msgid "Groupes connectés"
 msgstr "已关联的群组"
 
+msgid "Rechercher un GIF…"
+msgstr "搜索 GIF…"
+
 msgid "Laissez un vœu"
 msgstr "留下祝福"
 
@@ -416,3 +419,36 @@ msgstr "已发送至"
 
 msgid "groupe(s) Telegram"
 msgstr "个 Telegram 群组"
+
+msgid "Tendances"
+msgstr "热门"
+
+msgid "Aucun GIF trouvé"
+msgstr "没有找到 GIF"
+
+msgid "Retirer le GIF"
+msgstr "移除 GIF"
+
+msgid "Envoyer"
+msgstr "发送"
+
+msgid "Les GIF ne sont pas disponibles pour le moment"
+msgstr "GIF 暂时无法使用"
+
+msgid "amour"
+msgstr "爱"
+
+msgid "mariage"
+msgstr "婚礼"
+
+msgid "félicitations"
+msgstr "恭喜"
+
+msgid "fête"
+msgstr "派对"
+
+msgid "danse"
+msgstr "跳舞"
+
+msgid "bisous"
+msgstr "亲亲"

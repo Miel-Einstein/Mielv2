@@ -9,6 +9,16 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.5.0 — 7 décembre 2026
+
+- Mur des vœux : barre d'écriture façon chat (texte, émojis rapides ❤️🥂🎉, bouton GIF, envoi ➤), collée en bas de l'écran sur téléphone, vœux en bulles.
+- GIF avec GIPHY : panneau qui monte du bas, tendances, recherche et suggestions (amour, mariage, félicitations…), dans la langue de l'invité.
+  Seuls les GIF tout public (« G ») sont proposés, et le serveur n'accepte que des liens GIPHY. Mention « Powered by GIPHY ».
+- Un vœu peut être un GIF seul, un texte seul, ou les deux.
+- GIF affichés aussi sur l'écran géant, dans les vœux flottants et dans les vœux récents du tableau de bord.
+- Activation : créer une clé gratuite sur developers.giphy.com, la coller dans ⚙️ Configuration → GIF. Sans clé, le bouton GIF n'apparaît pas.
+- Après mise à jour : `migrate`, `build_translations`, `collectstatic`.
+
 ## v1.4.0 — 7 décembre 2026
 
 - Trois nouvelles langues : **chinois simplifié** 🇨🇳, **swahili** 🇹🇿 et **japonais** 🇯🇵.

@@ -334,7 +334,8 @@ class Wish(models.Model):
     event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="wishes")
     author_name = models.CharField(max_length=120)
     author_token = models.CharField(max_length=40, db_index=True)
-    text = models.TextField(max_length=600)
+    text = models.TextField(max_length=600, blank=True)
+    gif = models.JSONField(default=dict, blank=True, help_text="GIF GIPHY choisi par l'invité : id, url, largeur, hauteur")
     hidden = models.BooleanField(default=False, help_text="Masqué par l'organisateur")
     created_at = models.DateTimeField(auto_now_add=True)
 

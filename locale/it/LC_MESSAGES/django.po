@@ -386,6 +386,9 @@ msgstr "Momenti speciali"
 msgid "Groupes connectés"
 msgstr "Gruppi collegati"
 
+msgid "Rechercher un GIF…"
+msgstr "Cerca una GIF…"
+
 msgid "Laissez un vœu"
 msgstr "Lascia un desiderio"
 
@@ -419,3 +422,36 @@ msgstr "Inviato a"
 
 msgid "groupe(s) Telegram"
 msgstr "gruppo/i Telegram"
+
+msgid "Tendances"
+msgstr "Di tendenza"
+
+msgid "Aucun GIF trouvé"
+msgstr "Nessuna GIF trovata"
+
+msgid "Retirer le GIF"
+msgstr "Rimuovi la GIF"
+
+msgid "Envoyer"
+msgstr "Invia"
+
+msgid "Les GIF ne sont pas disponibles pour le moment"
+msgstr "Le GIF non sono disponibili al momento"
+
+msgid "amour"
+msgstr "amore"
+
+msgid "mariage"
+msgstr "matrimonio"
+
+msgid "félicitations"
+msgstr "congratulazioni"
+
+msgid "fête"
+msgstr "festa"
+
+msgid "danse"
+msgstr "ballo"
+
+msgid "bisous"
+msgstr "baci"

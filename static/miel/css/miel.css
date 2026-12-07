@@ -513,3 +513,42 @@ body.bot-open .fab-bubble{display:none}
 .trash-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line, rgba(255,255,255,.1))}
 .trash-row form{display:inline}
 .del-sheet[hidden],.sheet-back[hidden]{display:none}
+
+/* Mur des vœux : barre d'écriture façon chat + GIF */
+.composer{background:#fff;border:1px solid rgba(200,147,74,.25);border-radius:18px;padding:10px 12px;margin:16px 0;display:grid;gap:8px;box-shadow:0 10px 30px -18px rgba(0,0,0,.35)}
+.composer-title{color:#b45f2b;font-size:14px}
+.composer-row{display:flex;align-items:flex-end;gap:8px}
+.composer-row textarea{flex:1;resize:none;min-height:42px;max-height:140px;border-radius:21px;padding:10px 14px;line-height:1.35}
+.send-btn{width:42px;height:42px;border-radius:50%;border:none;background:linear-gradient(135deg,#e9a83b,#d4782c);color:#fff;font-size:18px;flex:none;cursor:pointer}
+.gif-btn{height:42px;min-width:46px;border-radius:12px;border:1.5px solid #d4782c;background:#fff7ec;color:#b45f2b;font-weight:900;font-size:13px;letter-spacing:.04em;flex:none;cursor:pointer}
+.quick-emo{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.quick-emo button{border:none;background:none;font-size:22px;padding:2px 5px;cursor:pointer;border-radius:8px}
+.quick-emo button:active{background:#fff1df}
+.photo-btn{justify-self:start}
+.gif-pick{position:relative;justify-self:start;max-width:160px;border-radius:12px;overflow:hidden}
+.gif-pick[hidden]{display:none}
+.gif-pick img{display:block;width:100%;height:auto}
+.gif-x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:none;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
+.wish-gif{display:block;width:100%;max-width:280px;height:auto;border-radius:12px}
+.gif-back{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:160}
+.gif-sheet{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(560px,100%);max-height:72vh;z-index:161;background:#fffaf2;border-radius:22px 22px 0 0;padding:12px 12px 6px;display:flex;flex-direction:column;gap:8px;box-shadow:0 -20px 50px -20px rgba(0,0,0,.5);animation:up .25s ease}
+.gif-sheet[hidden],.gif-back[hidden]{display:none}
+.gif-head{display:flex;gap:8px}
+.gif-head .inp{flex:1;border-radius:999px}
+.gif-chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none}
+.gif-chips .chip{white-space:nowrap;background:#fff;color:#5c3a1e;border-color:#e8d5b5;min-height:34px;padding:6px 12px;font-size:13px}
+.gif-grid{columns:2 140px;column-gap:6px;overflow-y:auto;flex:1;min-height:160px}
+.gif-grid button{display:block;width:100%;padding:0;margin:0 0 6px;border:none;background:#eee;border-radius:10px;overflow:hidden;cursor:pointer;break-inside:avoid}
+.gif-grid img{display:block;width:100%;height:auto}
+.gif-foot{text-align:center;font-size:10px;font-weight:800;letter-spacing:.08em;color:#8b7355;padding:4px}
+@media (max-width:760px){
+  .wall{overflow:clip}
+  .wall .wishes{grid-template-columns:1fr;gap:10px;padding-bottom:8px}
+  .wall .wish{border-radius:4px 18px 18px 18px;max-width:92%}
+  .wall .wish::before{display:none}
+  .wall #writeBox{position:sticky;bottom:0;z-index:20;margin:0 -12px;padding:0 6px calc(6px + env(safe-area-inset-bottom))}
+  .wall .composer{margin:8px 0 0;border-radius:18px 18px 12px 12px}
+  .wall .composer-title{display:none}
+}
+.big-gif{display:block;max-height:34vh;max-width:min(520px,80vw);border-radius:16px;margin:0 0 14px}
+.fw-gif{display:block;width:100%;max-width:220px;border-radius:10px;margin:2px 0 6px}

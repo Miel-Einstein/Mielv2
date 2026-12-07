@@ -4,6 +4,7 @@
 - /api/p/<slug>/...  : publique (invités) ; l'identité passe par le jeton personnel
 """
 import json
+import re
 from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from functools import wraps
@@ -733,7 +734,7 @@ def dashboard(request, event):
         "warnings": alerter.warnings(event),
         "arrivals": arrivals_payload(event),
         "alerts_sent": [{"message": a.message, "at": a.created_at.isoformat()} for a in event.alert_logs.all()[:10]],
-        "wishes": [{"id": w.id, "author": w.author_name, "text": w.text, "hidden": w.hidden} for w in event.wishes.all()[:30]],
+        "wishes": [{"id": w.id, "author": w.author_name, "text": w.text, "gif": w.gif or None, "hidden": w.hidden} for w in event.wishes.all()[:30]],
         "guest_list": [S.guest_data(g) for g in event.guests.prefetch_related("companions", "children").order_by("-created_at")[:300]],
     })
 
@@ -881,6 +882,24 @@ def visitor(request, event):
     return ok({"token": v.token, "name": v.name})
 
 
+GIF_URL = re.compile(r"^https://media[0-9]?\.giphy\.com/media/(?:v1\.[A-Za-z0-9_.=-]+/)?[A-Za-z0-9]+/[A-Za-z0-9_.-]+\.(?:gif|webp)(?:\?[A-Za-z0-9_=&.-]*)?$")
+
+
+def clean_gif(g):
+    """Seuls les GIF hébergés par GIPHY sont acceptés (lien vérifié), avec leurs dimensions."""
+    if not isinstance(g, dict):
+        return None
+    url = str(g.get("url") or "")[:500]
+    if not GIF_URL.match(url):
+        return None
+    try:
+        w, h = max(1, min(2000, int(g.get("w") or 200))), max(1, min(2000, int(g.get("h") or 200)))
+    except (TypeError, ValueError):
+        w, h = 200, 200
+    return {"id": re.sub(r"[^A-Za-z0-9]", "", str(g.get("id") or ""))[:64], "url": url, "w": w, "h": h,
+            "title": str(g.get("title") or "")[:120]}
+
+
 @require_http_methods(["GET", "POST"])
 @public_api
 def wishes(request, event):
@@ -890,9 +909,10 @@ def wishes(request, event):
         if not who:
             return err("Dites-nous d'abord qui vous êtes", 403)
         text = (body(request).get("text") or "").strip()
-        if not text:
+        gif = clean_gif(body(request).get("gif"))
+        if not text and not gif:
             return err("Le message est vide")
-        w = Wish.objects.create(event=event, author_name=who["name"], author_token=who["token"], text=text[:600])
+        w = Wish.objects.create(event=event, author_name=who["name"], author_token=who["token"], text=text[:600], gif=gif or {})
         broadcast(event, "wish", S.wish_data(w))
         return ok(S.wish_data(w, token), 201)
     qs = event.wishes.filter(hidden=False).prefetch_related("reactions")[:200]

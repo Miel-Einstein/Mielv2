@@ -22,6 +22,9 @@ msgstr "Ezali kobongisama…"
 msgid "Votre prénom et nom"
 msgstr "Nkombo na yo"
 
+msgid "Fermer"
+msgstr "Kanga"
+
 msgid "Nom"
 msgstr "Nkombo"
 
@@ -30,6 +33,9 @@ msgstr "Mabondeli oyo ezali kopumbwa"
 
 msgid "Groupes connectés"
 msgstr "Masanga ekangami"
+
+msgid "Rechercher un GIF…"
+msgstr "Luka GIF…"
 
 msgid "Laissez un vœu"
 msgstr "Tika lobondeli"
@@ -45,3 +51,36 @@ msgstr "Etindami na"
 
 msgid "groupe(s) Telegram"
 msgstr "lisanga/masanga ya Telegram"
+
+msgid "Tendances"
+msgstr "Oyo ezali na mode"
+
+msgid "Aucun GIF trouvé"
+msgstr "GIF ezwami te"
+
+msgid "Retirer le GIF"
+msgstr "Longola GIF"
+
+msgid "Envoyer"
+msgstr "Tinda"
+
+msgid "Les GIF ne sont pas disponibles pour le moment"
+msgstr "Ba GIF ezali te sikoyo"
+
+msgid "amour"
+msgstr "bolingo"
+
+msgid "mariage"
+msgstr "libala"
+
+msgid "félicitations"
+msgstr "felisitasio"
+
+msgid "fête"
+msgstr "fɛti"
+
+msgid "danse"
+msgstr "bina"
+
+msgid "bisous"
+msgstr "beze"

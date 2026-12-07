@@ -386,6 +386,9 @@ msgstr "Highlights"
 msgid "Groupes connectés"
 msgstr "Connected groups"
 
+msgid "Rechercher un GIF…"
+msgstr "Search for a GIF…"
+
 msgid "Laissez un vœu"
 msgstr "Leave a wish"
 
@@ -419,3 +422,36 @@ msgstr "Sent to"
 
 msgid "groupe(s) Telegram"
 msgstr "Telegram group(s)"
+
+msgid "Tendances"
+msgstr "Trending"
+
+msgid "Aucun GIF trouvé"
+msgstr "No GIF found"
+
+msgid "Retirer le GIF"
+msgstr "Remove the GIF"
+
+msgid "Envoyer"
+msgstr "Send"
+
+msgid "Les GIF ne sont pas disponibles pour le moment"
+msgstr "GIFs are not available right now"
+
+msgid "amour"
+msgstr "love"
+
+msgid "mariage"
+msgstr "wedding"
+
+msgid "félicitations"
+msgstr "congratulations"
+
+msgid "fête"
+msgstr "party"
+
+msgid "danse"
+msgstr "dance"
+
+msgid "bisous"
+msgstr "kisses"

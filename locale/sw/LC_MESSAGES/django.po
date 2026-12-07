@@ -385,6 +385,9 @@ msgstr "Matukio makuu"
 msgid "Groupes connectés"
 msgstr "Vikundi vilivyounganishwa"
 
+msgid "Rechercher un GIF…"
+msgstr "Tafuta GIF…"
+
 msgid "Laissez un vœu"
 msgstr "Acha salamu"
 
@@ -418,3 +421,36 @@ msgstr "Imetumwa kwa"
 
 msgid "groupe(s) Telegram"
 msgstr "kikundi/vikundi vya Telegram"
+
+msgid "Tendances"
+msgstr "Zinazovuma"
+
+msgid "Aucun GIF trouvé"
+msgstr "Hakuna GIF iliyopatikana"
+
+msgid "Retirer le GIF"
+msgstr "Ondoa GIF"
+
+msgid "Envoyer"
+msgstr "Tuma"
+
+msgid "Les GIF ne sont pas disponibles pour le moment"
+msgstr "GIF hazipatikani kwa sasa"
+
+msgid "amour"
+msgstr "upendo"
+
+msgid "mariage"
+msgstr "harusi"
+
+msgid "félicitations"
+msgstr "hongera"
+
+msgid "fête"
+msgstr "sherehe"
+
+msgid "danse"
+msgstr "ngoma"
+
+msgid "bisous"
+msgstr "mabusu"

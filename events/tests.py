@@ -674,3 +674,26 @@ class EmailVerificationTests(TestCase):
         r = self._signup("fr")
         self.assertRedirects(r, "/")
         self.assertTrue(User.objects.get(username="nouveau").is_active)
+
+
+class WishGifTests(TestCase):
+    def test_only_giphy_urls(self):
+        from events.views_api import clean_gif
+        ok = clean_gif({"id": "abc", "url": "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjEx/abc123/200w.gif?cid=790b7611&rid=200w.gif&ct=g", "w": 200, "h": 150})
+        self.assertEqual(ok["w"], 200)
+        for bad in ["https://evil.com/a.gif", "javascript:alert(1)", "https://media.giphy.com.evil.com/media/x/y.gif",
+                    "https://media.giphy.com/media/abc/../../x.gif\"><script>", None, "x"]:
+            self.assertIsNone(clean_gif({"url": bad}))
+        self.assertIsNone(clean_gif("nope"))
+
+    def test_wish_with_gif_only(self):
+        from events.models import Event, Guest
+        u = User.objects.create_user("g", "g@x.co", "pw-12345678")
+        e = Event.objects.create(owner=u, slug="gif-test", title={"fr": "T"}, services=["mur"])
+        g = Guest.objects.create(event=e, first_name="Ana")
+        url = "https://media.giphy.com/media/abc123/giphy.gif"
+        r = self.client.post("/api/p/gif-test/wishes/", {"token": g.token, "text": "", "gif": {"id": "abc123", "url": url}}, content_type="application/json")
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(r.json()["gif"]["url"], url)
+        r = self.client.post("/api/p/gif-test/wishes/", {"token": g.token, "text": "", "gif": {"url": "https://evil.com/x.gif"}}, content_type="application/json")
+        self.assertEqual(r.status_code, 400)

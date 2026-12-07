@@ -7,6 +7,19 @@ Pour compléter le lingala : ajouter les paires dans CATALOG["ln"], puis
 """
 
 EN = {
+    'Rechercher un GIF…': 'Search for a GIF…',
+    'Tendances': 'Trending',
+    'Aucun GIF trouvé': 'No GIF found',
+    'Retirer le GIF': 'Remove the GIF',
+    'Envoyer': 'Send',
+    'Les GIF ne sont pas disponibles pour le moment': 'GIFs are not available right now',
+    'amour': 'love',
+    'mariage': 'wedding',
+    'félicitations': 'congratulations',
+    'fête': 'party',
+    'danse': 'dance',
+    'bisous': 'kisses',
+    'Fermer': 'Close',
     "Groupes connectés": "Connected groups", "Envoyé à": "Sent to", "groupe(s) Telegram": "Telegram group(s)",
 
     "✧ AVEC TOUT NOTRE AMOUR ✧": "✧ WITH ALL OUR LOVE ✧", "Avec joie, nous célébrons votre présence à nos côtés ! 🥂": "We are overjoyed to celebrate with you by our side! 🥂",
@@ -59,6 +72,19 @@ EN = {
 }
 
 IT = {
+    'Rechercher un GIF…': 'Cerca una GIF…',
+    'Tendances': 'Di tendenza',
+    'Aucun GIF trouvé': 'Nessuna GIF trovata',
+    'Retirer le GIF': 'Rimuovi la GIF',
+    'Envoyer': 'Invia',
+    'Les GIF ne sont pas disponibles pour le moment': 'Le GIF non sono disponibili al momento',
+    'amour': 'amore',
+    'mariage': 'matrimonio',
+    'félicitations': 'congratulazioni',
+    'fête': 'festa',
+    'danse': 'ballo',
+    'bisous': 'baci',
+    'Fermer': 'Chiudi',
     "Groupes connectés": "Gruppi collegati", "Envoyé à": "Inviato a", "groupe(s) Telegram": "gruppo/i Telegram",
 
     "✧ AVEC TOUT NOTRE AMOUR ✧": "✧ CON TUTTO IL NOSTRO AMORE ✧", "Avec joie, nous célébrons votre présence à nos côtés ! 🥂": "Con gioia festeggiamo la vostra presenza al nostro fianco! 🥂",
@@ -113,6 +139,19 @@ IT = {
 # Lingala : seulement des traductions déjà fournies dans les modèles existants de Miel.
 # À compléter par une personne qui parle lingala.
 LN = {
+    'Rechercher un GIF…': 'Luka GIF…',
+    'Tendances': 'Oyo ezali na mode',
+    'Aucun GIF trouvé': 'GIF ezwami te',
+    'Retirer le GIF': 'Longola GIF',
+    'Envoyer': 'Tinda',
+    'Les GIF ne sont pas disponibles pour le moment': 'Ba GIF ezali te sikoyo',
+    'amour': 'bolingo',
+    'mariage': 'libala',
+    'félicitations': 'felisitasio',
+    'fête': 'fɛti',
+    'danse': 'bina',
+    'bisous': 'beze',
+    'Fermer': 'Kanga',
     "Groupes connectés": "Masanga ekangami", "Envoyé à": "Etindami na", "groupe(s) Telegram": "lisanga/masanga ya Telegram",
 
     "Télécharger ma carte": "Kitisa karte na ngai", "En image": "Lokola elili", "Vœux flottants": "Mabondeli oyo ezali kopumbwa", "Préparation…": "Ezali kobongisama…",
@@ -122,6 +161,19 @@ LN = {
 
 # chinois simplifié
 ZH = {
+    'Rechercher un GIF…': '搜索 GIF…',
+    'Tendances': '热门',
+    'Aucun GIF trouvé': '没有找到 GIF',
+    'Retirer le GIF': '移除 GIF',
+    'Envoyer': '发送',
+    'Les GIF ne sont pas disponibles pour le moment': 'GIF 暂时无法使用',
+    'amour': '爱',
+    'mariage': '婚礼',
+    'félicitations': '恭喜',
+    'fête': '派对',
+    'danse': '跳舞',
+    'bisous': '亲亲',
+    'Fermer': '关闭',
     'Groupes connectés': '已关联的群组',
     'Envoyé à': '已发送至',
     'groupe(s) Telegram': '个 Telegram 群组',
@@ -264,6 +316,19 @@ ZH = {
 
 # swahili
 SW = {
+    'Rechercher un GIF…': 'Tafuta GIF…',
+    'Tendances': 'Zinazovuma',
+    'Aucun GIF trouvé': 'Hakuna GIF iliyopatikana',
+    'Retirer le GIF': 'Ondoa GIF',
+    'Envoyer': 'Tuma',
+    'Les GIF ne sont pas disponibles pour le moment': 'GIF hazipatikani kwa sasa',
+    'amour': 'upendo',
+    'mariage': 'harusi',
+    'félicitations': 'hongera',
+    'fête': 'sherehe',
+    'danse': 'ngoma',
+    'bisous': 'mabusu',
+    'Fermer': 'Funga',
     'Groupes connectés': 'Vikundi vilivyounganishwa',
     'Envoyé à': 'Imetumwa kwa',
     'groupe(s) Telegram': 'kikundi/vikundi vya Telegram',
@@ -406,6 +471,19 @@ SW = {
 
 # japonais
 JA = {
+    'Rechercher un GIF…': 'GIF を検索…',
+    'Tendances': 'トレンド',
+    'Aucun GIF trouvé': 'GIF が見つかりません',
+    'Retirer le GIF': 'GIF を外す',
+    'Envoyer': '送信',
+    'Les GIF ne sont pas disponibles pour le moment': '現在 GIF は利用できません',
+    'amour': '愛',
+    'mariage': '結婚式',
+    'félicitations': 'おめでとう',
+    'fête': 'パーティー',
+    'danse': 'ダンス',
+    'bisous': 'キス',
+    'Fermer': '閉じる',
     'Groupes connectés': '連携済みのグループ',
     'Envoyé à': '送信先',
     'groupe(s) Telegram': '件の Telegram グループ',

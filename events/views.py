@@ -426,7 +426,9 @@ def wall(request, slug):
         raise Http404
     done = [m for m in event.moments.filter(status="launched")]
     channels = list(event.telegram_channels.filter(active=True))
-    return guest_render(request, "events/wall.html", event, {"emojis": Reaction.EMOJIS, "done_moments": done, "tg_channels": channels})
+    from events.config import cfg
+    return guest_render(request, "events/wall.html", event, {"emojis": Reaction.EMOJIS, "done_moments": done, "tg_channels": channels,
+                                                             "giphy_key": cfg("GIPHY_API_KEY") or ""})
 
 
 def screen(request, slug):

@@ -383,6 +383,9 @@ msgstr "ハイライト"
 msgid "Groupes connectés"
 msgstr "連携済みのグループ"
 
+msgid "Rechercher un GIF…"
+msgstr "GIF を検索…"
+
 msgid "Laissez un vœu"
 msgstr "メッセージを書く"
 
@@ -416,3 +419,36 @@ msgstr "送信先"
 
 msgid "groupe(s) Telegram"
 msgstr "件の Telegram グループ"
+
+msgid "Tendances"
+msgstr "トレンド"
+
+msgid "Aucun GIF trouvé"
+msgstr "GIF が見つかりません"
+
+msgid "Retirer le GIF"
+msgstr "GIF を外す"
+
+msgid "Envoyer"
+msgstr "送信"
+
+msgid "Les GIF ne sont pas disponibles pour le moment"
+msgstr "現在 GIF は利用できません"
+
+msgid "amour"
+msgstr "愛"
+
+msgid "mariage"
+msgstr "結婚式"
+
+msgid "félicitations"
+msgstr "おめでとう"
+
+msgid "fête"
+msgstr "パーティー"
+
+msgid "danse"
+msgstr "ダンス"
+
+msgid "bisous"
+msgstr "キス"

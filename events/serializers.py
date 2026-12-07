@@ -107,7 +107,7 @@ def wish_data(w, token=None):
         counts[r.emoji] = counts.get(r.emoji, 0) + 1
         if token and r.token == token:
             mine.append(r.emoji)
-    return {"id": w.id, "author": w.author_name, "text": w.text, "created": w.created_at.isoformat(),
+    return {"id": w.id, "author": w.author_name, "text": w.text, "gif": w.gif or None, "created": w.created_at.isoformat(),
             "reactions": counts, "mine": mine, "own": bool(token and w.author_token == token)}
 
 

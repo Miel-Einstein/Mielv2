@@ -10,9 +10,16 @@
   {% if done_moments %}<h3 style="color:#b45f2b;font-style:italic;font-size:24px;margin:16px 0 8px">{% translate "Moments forts" %}</h3>
   <div class="frise">{% for m in done_moments %}<div class="mo">{% if m.photo and not m.launched_as_message %}<div class="im" style="background-image:url('{{ m.photo.url }}')"></div>{% else %}<div class="im" style="background:linear-gradient(135deg,#3a2617,#6b3f1f)"></div>{% endif %}<b>{{ m.title|tr:lang }}</b></div>{% endfor %}</div>{% endif %}
   {% if tg_channels %}<div class="tg-groups"><b>✈️ {% translate "Groupes connectés" %} ({{ tg_channels|length }})</b><div>{% for c in tg_channels %}<span class="tg-badge" translate="no">{% if c.kind == "channel" %}📢{% else %}👥{% endif %} {{ c.title }}</span>{% endfor %}</div></div>{% endif %}
-  <div id="writeBox"></div>
   <div class="wishes" id="wishes" aria-live="polite"></div>
+  <div id="writeBox"></div>
 </div></div>
+<div class="gif-back" id="gifBack" hidden></div>
+<div class="gif-sheet" id="gifSheet" hidden role="dialog" aria-label="GIF">
+  <div class="gif-head"><input class="inp" id="gifQ" type="search" autocomplete="off" placeholder="{% translate 'Rechercher un GIF…' %}"><button type="button" class="btn sm" id="gifClose" aria-label="{% translate 'Fermer' %}">✕</button></div>
+  <div class="gif-chips" id="gifChips"></div>
+  <div class="gif-grid" id="gifGrid"></div>
+  <div class="gif-foot" translate="no">Powered by GIPHY</div>
+</div>
 {% endblock %}
 {% block scripts %}
 <script>
@@ -22,7 +29,11 @@
   const T={leave:"{% translate 'Laissez un vœu' %}",yourName:"{% translate 'Votre prénom et nom' %}",yourMsg:"{% translate 'Votre message…' %}",sendWish:"{% translate 'Envoyer mon vœu' %}",
     noCard:"{% translate 'Vous n’avez pas votre carte ? Dites-nous qui vous êtes, une seule fois.' %}",known:"{% translate 'Reconnu·e grâce au QR code de votre carte.' %}",
     del:"{% translate 'Supprimer mon vœu' %}",photo:"{% translate 'Envoyer une photo ou une vidéo' %}",photoOk:"{% translate 'Photo envoyée aux mariés 📸' %}",caption:"{% translate 'Légende (facultatif)' %}",
-    hello:"{% translate 'Bonjour' %}",sent:"{% translate 'Envoyé à' %}",groups:"{% translate 'groupe(s) Telegram' %}"};
+    hello:"{% translate 'Bonjour' %}",sent:"{% translate 'Envoyé à' %}",groups:"{% translate 'groupe(s) Telegram' %}",
+    trending:"{% translate 'Tendances' %}",noGif:"{% translate 'Aucun GIF trouvé' %}",rmGif:"{% translate 'Retirer le GIF' %}",send:"{% translate 'Envoyer' %}",
+    gifErr:"{% translate 'Les GIF ne sont pas disponibles pour le moment' %}",
+    tags:["{% translate 'amour' %}","{% translate 'mariage' %}","{% translate 'félicitations' %}","{% translate 'fête' %}","{% translate 'danse' %}","{% translate 'bisous' %}"]};
+  const GIPHY="{{ giphy_key|escapejs }}",LANG="{{ lang }}";
   const TG={{ tg_channels|length }};
   const qs=new URLSearchParams(location.search);
   let token=qs.get('g');try{if(token)localStorage.setItem('miel_g_'+SLUG,token);else token=localStorage.getItem('miel_g_'+SLUG)}catch(e){}
@@ -30,14 +41,41 @@
   async function who(){
     if(token){const r=await api('/api/p/'+SLUG+'/me/?g='+encodeURIComponent(token));if(r.known)me={token,...r}}
     if(me){$('#whoBox').innerHTML=`<div style="font-size:15px">👋 ${esc(T.hello)} <b>${esc(me.first)}</b> !</div><div class="muted" style="font-size:12.5px">${esc(T.known)}</div>`;
-      $('#writeBox').innerHTML=`<form class="card grid" id="wishForm" style="margin:16px 0"><b style="color:#b45f2b">✍️ ${esc(T.leave)}</b><textarea class="inp" id="wishTx" rows="2" maxlength="600" placeholder="${esc(T.yourMsg)}" required></textarea><div class="row"><button class="btn gold" type="submit">${esc(T.sendWish)}</button>${TG?`<label class="btn">📸 ${esc(T.photo)}<input type="file" accept="image/*,video/*" hidden id="media"></label>`:''}</div></form>`;
-      $('#wishForm').onsubmit=async e=>{e.preventDefault();const tx=$('#wishTx').value.trim();if(!tx)return;try{await api('/api/p/'+SLUG+'/wishes/',{method:'POST',json:{token,text:tx}});$('#wishTx').value='';Miel.floatEmoji('💛');load()}catch(err){toast(err.message)}};
+      // Barre d'écriture façon chat : texte, émojis rapides, GIF, photo
+      $('#writeBox').innerHTML=`<form class="composer" id="wishForm"><b class="composer-title">✍️ ${esc(T.leave)}</b>
+        <div class="gif-pick" id="gifPick" hidden><img alt=""><button type="button" class="gif-x" id="gifX" aria-label="${esc(T.rmGif)}">✕</button></div>
+        <div class="quick-emo">${['❤️','🥂','🎉','😍','🙏','💐','🥰','✨'].map(e=>`<button type="button" data-qe="${e}" aria-label="${e}">${e}</button>`).join('')}</div>
+        <div class="composer-row">${GIPHY?`<button type="button" class="gif-btn" id="gifBtn" aria-label="GIF">GIF</button>`:''}<textarea class="inp" id="wishTx" rows="1" maxlength="600" placeholder="${esc(T.yourMsg)}"></textarea><button class="send-btn" type="submit" aria-label="${esc(T.sendWish)}">➤</button></div>
+        ${TG?`<label class="btn sm photo-btn">📸 ${esc(T.photo)}<input type="file" accept="image/*,video/*" hidden id="media"></label>`:''}</form>`;
+      const tx=$('#wishTx');tx.oninput=()=>{tx.style.height='auto';tx.style.height=Math.min(140,tx.scrollHeight)+'px'};
+      $$('[data-qe]').forEach(b=>b.onclick=()=>{const p=tx.selectionStart??tx.value.length;tx.value=tx.value.slice(0,p)+b.dataset.qe+tx.value.slice(p);tx.focus();tx.oninput()});
+      if(GIPHY)$('#gifBtn').onclick=openGifs;
+      $('#gifX').onclick=()=>setGif(null);
+      $('#wishForm').onsubmit=async e=>{e.preventDefault();const text=tx.value.trim();if(!text&&!chosen)return;
+        try{await api('/api/p/'+SLUG+'/wishes/',{method:'POST',json:{token,text,gif:chosen}});tx.value='';tx.oninput();setGif(null);Miel.floatEmoji('💛');load()}catch(err){toast(err.message)}};
       const md=$('#media');if(md)md.onchange=async e=>{const f=e.target.files[0];if(!f)return;const fd=new FormData();fd.append('token',token);fd.append('file',f);fd.append('caption',$('#wishTx').value);try{const r=await api('/api/p/'+SLUG+'/media/',{method:'POST',form:fd});toast(T.photoOk+' · '+T.sent+' '+r.sent+' '+T.groups);Miel.floatEmoji('📸')}catch(err){toast(err.message)}e.target.value=''};}
     else{$('#whoBox').innerHTML=`<div class="muted" style="font-size:13px;margin-bottom:6px">${esc(T.noCard)}</div><div class="row"><input class="inp" style="flex:1" id="visName" placeholder="${esc(T.yourName)}"><button class="btn gold sm" id="visOk">OK</button></div>`;
       $('#visOk').onclick=async()=>{try{const r=await api('/api/p/'+SLUG+'/visitor/',{method:'POST',json:{name:$('#visName').value}});token=r.token;try{localStorage.setItem('miel_g_'+SLUG,token)}catch(e){}who().then(load)}catch(err){toast(err.message)}}}
   }
+  // ---- GIF (GIPHY) : la recherche se fait depuis le téléphone de l'invité ; seuls les GIF tout public
+  let chosen=null,gifTimer=null;
+  function setGif(g){chosen=g;const p=$('#gifPick');if(!p)return;p.hidden=!g;if(g){p.querySelector('img').src=g.url;p.querySelector('img').width=g.w;p.querySelector('img').height=g.h}}
+  async function fetchGifs(q){
+    const base='https://api.giphy.com/v1/gifs/'+(q?'search':'trending')+'?api_key='+encodeURIComponent(GIPHY)+'&limit=24&rating=g&bundle=messaging_non_clips'+(q?'&q='+encodeURIComponent(q)+'&lang='+encodeURIComponent(LANG):'');
+    const r=await fetch(base);if(!r.ok)throw new Error(T.gifErr);const j=await r.json();
+    return (j.data||[]).map(d=>{const im=d.images&&(d.images.fixed_width||d.images.downsized);return im&&{id:d.id,url:im.url,w:+im.width,h:+im.height,title:d.title||''}}).filter(Boolean)}
+  async function showGifs(q){const g=$('#gifGrid');g.innerHTML='<div class="muted">…</div>';
+    try{const list=await fetchGifs(q);g.innerHTML=list.length?list.map((x,i)=>`<button type="button" data-gi="${i}" aria-label="${esc(x.title||'GIF')}"><img src="${esc(x.url)}" width="${x.w}" height="${x.h}" loading="lazy" alt=""></button>`).join(''):`<div class="muted">${esc(T.noGif)}</div>`;
+      $$('[data-gi]',g).forEach(b=>b.onclick=()=>{setGif(list[+b.dataset.gi]);closeGifs();$('#wishTx').focus()})}
+    catch(e){g.innerHTML=`<div class="muted">${esc(T.gifErr)}</div>`}}
+  function openGifs(){$('#gifSheet').hidden=$('#gifBack').hidden=false;$('#gifQ').value='';
+    $('#gifChips').innerHTML=[T.trending,...T.tags].map((t,i)=>`<button type="button" class="chip" data-gt="${i?esc(t):''}">${i?'':'🔥 '}${esc(t)}</button>`).join('');
+    $$('[data-gt]').forEach(b=>b.onclick=()=>{$('#gifQ').value=b.dataset.gt;showGifs(b.dataset.gt)});showGifs('')}
+  function closeGifs(){$('#gifSheet').hidden=$('#gifBack').hidden=true}
+  $('#gifClose').onclick=closeGifs;$('#gifBack').onclick=closeGifs;
+  $('#gifQ').oninput=e=>{clearTimeout(gifTimer);gifTimer=setTimeout(()=>showGifs(e.target.value.trim()),350)};
   async function load(){wishes=await api('/api/p/'+SLUG+'/wishes/'+(token?'?g='+encodeURIComponent(token):''));draw()}
-  function draw(){$('#wishes').innerHTML=wishes.map(w=>`<div class="wish"><div class="who">${esc(w.author)}</div><div class="tx">“${esc(w.text)}”</div><div class="reacts">${EMO.map(e=>`<button type="button" data-w="${w.id}" data-e="${e}" class="${w.mine.includes(e)?'on':''}" aria-label="${e}">${e} ${w.reactions[e]||''}</button>`).join('')}</div>${w.own?`<button class="btn sm" type="button" data-del="${w.id}" style="align-self:flex-start">${esc(T.del)}</button>`:''}</div>`).join('');
+  function draw(){$('#wishes').innerHTML=wishes.map(w=>`<div class="wish"><div class="who">${esc(w.author)}</div>${w.text?`<div class="tx">“${esc(w.text)}”</div>`:''}${w.gif?`<img class="wish-gif" src="${esc(w.gif.url)}" width="${w.gif.w}" height="${w.gif.h}" loading="lazy" alt="${esc(w.gif.title||'GIF')}">`:''}<div class="reacts">${EMO.map(e=>`<button type="button" data-w="${w.id}" data-e="${e}" class="${w.mine.includes(e)?'on':''}" aria-label="${e}">${e} ${w.reactions[e]||''}</button>`).join('')}</div>${w.own?`<button class="btn sm" type="button" data-del="${w.id}" style="align-self:flex-start">${esc(T.del)}</button>`:''}</div>`).join('');
     $$('[data-e]').forEach(b=>b.onclick=async()=>{if(!me)return toast(Miel.t('whoFirst'));try{const w=await api('/api/p/'+SLUG+'/wishes/'+b.dataset.w+'/react/',{method:'POST',json:{token,emoji:b.dataset.e}});const i=wishes.findIndex(x=>x.id===w.id);wishes[i]=w;if(w.mine.includes(b.dataset.e))Miel.floatEmoji(b.dataset.e);draw()}catch(err){toast(err.message)}});
     $$('[data-del]').forEach(b=>b.onclick=async()=>{await api('/api/p/'+SLUG+'/wishes/'+b.dataset.del+'/?g='+encodeURIComponent(token),{method:'DELETE'});toast(Miel.t('wishDeleted'));load()})}
   Miel.on('wish',load);Miel.on('wish_deleted',load);Miel.on('wishes_changed',load);
