@@ -7,7 +7,9 @@
     <div><div class="muted" style="letter-spacing:.3em;text-transform:uppercase;font-size:12px">{% translate "Mur des vœux" %}</div><h1>{{ event.title|tr:lang }}</h1></div>
     <div class="row" style="gap:8px;justify-content:flex-end">{% if song.audio or song.youtube %}<button class="btn sm" id="songBtn" type="button" aria-pressed="false" title="{{ song.title }}">🎶 {% translate "Lancer la musique" %}</button>{% endif %}{% if live_screen %}<button class="btn sm" id="liveBtn" type="button" aria-pressed="false">📡 {% translate "Direct" %}</button>{% endif %}<button class="btn sm" id="capBtn" type="button" aria-pressed="false">💬 {% translate "Sous-titres" %}</button><button class="btn sm" id="vizBtn" type="button" aria-pressed="false">🎵 {% translate "Musique en visuel" %}</button><button class="btn sm" id="floatBtn" type="button" aria-pressed="false">💫 {% translate "Vœux flottants" %}</button><button class="btn sm" id="fsBtn" type="button">⛶ {% translate "Plein écran" %}</button></div>
   </div>
-  {% if live_screen %}<div class="tv-live" id="tvLive" hidden><iframe id="liveFrame" data-src="{{ live_screen }}" title="{% translate "En direct" %}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe></div>{% endif %}
+  {% if live_screen %}<div class="tv-live" id="tvLive" hidden><iframe id="liveFrame" data-src="{{ live_screen }}" title="{% translate "En direct" %}" allow="autoplay; picture-in-picture; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe><button type="button" class="btn sm live-max-btn" id="liveMax">⛶ {% translate "Vidéo en plein écran" %}</button><button type="button" class="btn sm live-exit" id="liveExit" aria-label="{% translate "Quitter le plein écran" %}">✕</button></div>
+  <button type="button" class="btn sm qr-tog" id="qrTog" aria-pressed="false">▦ {% translate "QR code" %}</button>
+  <div class="qr-float" id="qrFloat" hidden><div class="qr" data-qr="{{ request.scheme }}://{{ request.get_host }}{% url 'wall' event.slug %}"></div><b>{% translate "Scannez pour laisser votre vœu 💛" %}</b></div>{% endif %}
   {% if song.audio %}<audio id="songAudio" src="{{ song.audio }}" loop preload="none"></audio>{% elif song.youtube %}<div id="songYt" class="tv-song" hidden></div>{% endif %}
   <div class="big-wish" id="bigWish" aria-live="polite"></div>
   <canvas class="viz" id="viz" hidden aria-hidden="true"></canvas>
@@ -39,6 +41,16 @@
   Miel.renderQRs();
   // ---- Direct vidéo : le grand écran affiche le direct (son coupé), les vœux restent à côté
   const lb=$('#liveBtn');if(lb){const box=$('#tvLive'),fr=$('#liveFrame');lb.onclick=()=>{const on=box.hidden;box.hidden=!on;document.getElementById('tv').classList.toggle('with-live',on);lb.classList.toggle('gold',on);lb.setAttribute('aria-pressed',on);if(on&&!fr.src)fr.src=fr.dataset.src;if(!on)fr.removeAttribute('src')}}
+  // ---- Vidéo en plein écran : les vœux flottants restent par-dessus, QR code à la demande en bas à gauche
+  const lm=$('#liveMax');if(lm){const root=document.documentElement,qt=$('#qrTog'),qf=$('#qrFloat'),QK='miel_qr_'+SLUG;
+    const setQr=on=>{qf.hidden=!on;qt.classList.toggle('gold',on);qt.setAttribute('aria-pressed',on);try{localStorage.setItem(QK,on?'1':'0')}catch(e){}};
+    const maxOn=on=>{document.body.classList.toggle('live-max',on);if(on){try{setQr(localStorage.getItem(QK)==='1')}catch(e){setQr(false)}}};
+    lm.onclick=()=>{if($('#tvLive').hidden)$('#liveBtn').click();maxOn(true);const p=root.requestFullscreen&&root.requestFullscreen();p&&p.catch&&p.catch(()=>{})};
+    $('#liveExit').onclick=()=>{maxOn(false);if(document.fullscreenElement){const p=document.exitFullscreen();p&&p.catch&&p.catch(()=>{})}};
+    document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)maxOn(false)});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('live-max'))maxOn(false)});
+    qt.onclick=()=>setQr(qf.hidden);
+    $('#liveBtn').addEventListener('click',()=>{if($('#tvLive').hidden)maxOn(false)})}
   // ---- Musique choisie : le navigateur demande un geste pour lancer le son, d'où le bouton
   const sb=$('#songBtn');if(sb){const au=$('#songAudio'),yt=$('#songYt');let playing=false;
     const ytId=u=>{const m=(u||'').match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/)([A-Za-z0-9_-]{11})/);return m?m[1]:''};

@@ -79,6 +79,15 @@ msgstr "Miziki ya komona"
 msgid "Vœux flottants"
 msgstr "Mabondeli oyo ezali kopumbwa"
 
+msgid "Vidéo en plein écran"
+msgstr "Vidéo na écran mobimba"
+
+msgid "Quitter le plein écran"
+msgstr "Bima na écran mobimba"
+
+msgid "QR code"
+msgstr "QR code"
+
 msgid "Les sous-titres demandent Chrome, Edge ou Safari."
 msgstr "Ba sous-titre esengeli Chrome, Edge to Safari."
 

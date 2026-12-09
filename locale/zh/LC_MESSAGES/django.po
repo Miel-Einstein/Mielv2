@@ -383,6 +383,18 @@ msgstr "飘浮的祝福"
 msgid "Plein écran"
 msgstr "全屏"
 
+msgid "Vidéo en plein écran"
+msgstr "全屏视频"
+
+msgid "Quitter le plein écran"
+msgstr "退出全屏"
+
+msgid "QR code"
+msgstr "二维码"
+
+msgid "Scannez pour laisser votre vœu 💛"
+msgstr "扫码留下你的祝福 💛"
+
 msgid "vœux"
 msgstr "条祝福"
 
@@ -391,9 +403,6 @@ msgstr "个回应"
 
 msgid "Bientôt"
 msgstr "即将开始"
-
-msgid "Scannez pour laisser votre vœu 💛"
-msgstr "扫码留下你的祝福 💛"
 
 msgid "Les sous-titres demandent Chrome, Edge ou Safari."
 msgstr "字幕需要使用 Chrome、Edge 或 Safari。"

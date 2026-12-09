@@ -1364,3 +1364,48 @@ class ProAndAcademyTests(TestCase):
         self.client.post("/app/pro/formule/", {"plan": "pro5", "billing": "month"})
         self.assertEqual(self.u.miel_pro.price_cents, 1900)
         self.assertTrue(self.u.miel_pro.certified_price)
+
+
+class ScreenQrAndAlerterTests(TestCase):
+    """Vidéo plein écran avec QR à la demande, QR codes à imprimer, tâches Alerter retirées puis remises."""
+
+    def setUp(self):
+        self.u = User.objects.create_user("qr", password="x-pass-123")
+        self.ev = Event.objects.create(owner=self.u, type="mariage", offer="mariage_complet", title={"fr": "Awa & Daniel"},
+                                       services=["mur", "alerter"], live_url="https://youtu.be/dQw4w9WgXcQ")
+        self.client.force_login(self.u)
+
+    def test_screen_fullscreen_controls(self):
+        r = self.client.get(f"/e/{self.ev.slug}/ecran/")
+        self.assertContains(r, 'id="liveMax"')
+        self.assertContains(r, 'id="qrTog"')
+        self.assertContains(r, "fs=0")
+        self.assertNotContains(r, "allowfullscreen")
+
+    def test_qr_png_and_pdf(self):
+        r = self.client.get(f"/app/e/{self.ev.slug}/qr-mur.png")
+        self.assertEqual(r["Content-Type"], "image/png")
+        self.assertIn("attachment", r["Content-Disposition"])
+        r = self.client.get(f"/app/e/{self.ev.slug}/qr-invitation.pdf")
+        self.assertEqual(r["Content-Type"], "application/pdf")
+        self.assertTrue(b"".join(r.streaming_content).startswith(b"%PDF"))
+        # pendant l'essai : PNG libre, PDF à imprimer verrouillé
+        Event.objects.filter(pk=self.ev.pk).update(offer="essai")
+        self.assertEqual(self.client.get(f"/app/e/{self.ev.slug}/qr-mur.png").status_code, 200)
+        self.assertEqual(self.client.get(f"/app/e/{self.ev.slug}/qr-mur.pdf").status_code, 402)
+        self.assertEqual(self.client.get(f"/app/e/{self.ev.slug}/qr-autre.png").status_code, 404)
+        self.client.logout()
+        self.assertEqual(self.client.get(f"/app/e/{self.ev.slug}/qr-mur.png").status_code, 302)
+
+    def test_alerter_remove_and_restore(self):
+        from events.models import AlerterItem
+        from events.services.alerter import run_for_event
+        it = AlerterItem.objects.create(event=self.ev, title="Confirmer le traiteur", kind="task",
+                                        due_at=timezone.now() + timedelta(minutes=30), reminders=[60, 0])
+        self.client.patch(f"/api/e/{self.ev.slug}/alerter/{it.id}/", data={"active": False}, content_type="application/json")
+        it.refresh_from_db()
+        self.assertFalse(it.active)
+        self.assertEqual(run_for_event(self.ev), 0)
+        self.client.patch(f"/api/e/{self.ev.slug}/alerter/{it.id}/", data={"active": True}, content_type="application/json")
+        it.refresh_from_db()
+        self.assertTrue(it.active)

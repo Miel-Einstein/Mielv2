@@ -9,6 +9,12 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.15.0 — 2026-12-09
+- Écran géant : bouton « ⛶ Vidéo en plein écran » sur le direct. Les vœux flottants restent visibles par-dessus la vidéo, et un bouton « ▦ QR code » en bas à gauche affiche ou cache le QR du mur. ✕ ou Échap pour quitter.
+- Le lecteur vidéo n'a plus son propre plein écran sur l'écran géant (il cachait les vœux) : on utilise celui de Miel.
+- QR codes à imprimer (panneau → Liens à partager) : image PNG du QR du mur ou de l'invitation, et PDF avec une affiche A4 + 4 cartes de table à découper. Le PDF fait partie des « fichiers prêts à imprimer » (forfait ou petit plus) ; le PNG est toujours libre.
+- Alerter plus clair : la case s'appelle « Fait » (les rappels s'arrêtent), et un bouton « 🚫 Je n'en veux pas » retire une tâche ; les tâches retirées se remettent en bas de la liste (« ↺ Remettre »). Dates, heures et rappels inchangés.
+
 ## v1.14.0 — 2026-12-09
 - Miel Pro : espace `/app/pro/` avec formules Pro 5 et Pro 12 (19 € / 39 € par mois pour les partenaires certifiés, 39 € / 69 € sinon, annuel = 2 mois offerts), quota d'événements actifs en même temps, tableau de tous les événements, « Rattacher à Pro ».
 - Marque du pro (nom et logo) en bas des invitations, du site et du mur de ses événements Pro.

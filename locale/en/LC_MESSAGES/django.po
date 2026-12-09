@@ -386,6 +386,18 @@ msgstr "Floating wishes"
 msgid "Plein écran"
 msgstr "Full screen"
 
+msgid "Vidéo en plein écran"
+msgstr "Full-screen video"
+
+msgid "Quitter le plein écran"
+msgstr "Exit full screen"
+
+msgid "QR code"
+msgstr "QR code"
+
+msgid "Scannez pour laisser votre vœu 💛"
+msgstr "Scan to leave your wish 💛"
+
 msgid "vœux"
 msgstr "wishes"
 
@@ -394,9 +406,6 @@ msgstr "reactions"
 
 msgid "Bientôt"
 msgstr "Coming up"
-
-msgid "Scannez pour laisser votre vœu 💛"
-msgstr "Scan to leave your wish 💛"
 
 msgid "Les sous-titres demandent Chrome, Edge ou Safari."
 msgstr "Captions need Chrome, Edge or Safari."

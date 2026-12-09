@@ -173,6 +173,13 @@ def activate(request, token):
 from events.services import offers  # noqa: E402
 
 
+def _screen_live(event):
+    """Direct de l'écran géant : son coupé, lecture auto, sans le plein écran du lecteur (le nôtre garde les vœux par-dessus)."""
+    from events.services.live import live_embed
+    u = live_embed(event.live_url, autoplay=True, muted=True)
+    return u + "&fs=0" if u and "youtube-nocookie.com" in u else u
+
+
 def offer_locked(request, event, feature, is_owner=True):
     """Fonction premium pas encore incluse dans l'offre : page claire, avec le chemin pour la débloquer."""
     return render(request, "events/locked.html", {"event": event, "feature": offers.FEATURES[feature], "is_owner": is_owner,
@@ -458,7 +465,7 @@ def screen(request, slug):
     if not offers.allows(event, "ecran"):
         return offer_locked(request, event, "ecran", is_owner)
     return guest_render(request, "events/screen.html", event, {"next_moment": event.moments.filter(status="ready").first(), "is_owner": is_owner,
-                                                               "live_screen": live_embed(event.live_url, autoplay=True, muted=True)})
+                                                               "live_screen": _screen_live(event)})
 
 
 def map_page(request, slug):
@@ -471,3 +478,20 @@ def gift_list(request, slug):
     if not event.has("cadeaux"):
         raise Http404
     return guest_render(request, "events/gift_list.html", event)
+
+
+@login_required
+def qr_download(request, slug, target, fmt):
+    """QR code du mur ou de l'invitation : image PNG (toujours), ou PDF affiche + cartes de table (fichiers à imprimer)."""
+    from django.urls import reverse
+    from events.services import qr_print
+    event = owned(request, slug)
+    if target not in qr_print.TARGETS:
+        raise Http404
+    url = request.build_absolute_uri(reverse(qr_print.TARGETS[target]["route"], args=[event.slug]))
+    name = f"qr-{qr_print.TARGETS[target]['file']}-{event.slug}"
+    if fmt == "png":
+        return FileResponse(qr_print.qr_png(url), as_attachment=True, filename=name + ".png", content_type="image/png")
+    if not offers.allows(event, "print"):
+        return offer_locked(request, event, "print")
+    return FileResponse(qr_print.qr_pdf(event, target, url), as_attachment=False, filename=name + ".pdf", content_type="application/pdf")

@@ -385,6 +385,18 @@ msgstr "Salamu zinazoelea"
 msgid "Plein écran"
 msgstr "Skrini nzima"
 
+msgid "Vidéo en plein écran"
+msgstr "Video skrini nzima"
+
+msgid "Quitter le plein écran"
+msgstr "Toka skrini nzima"
+
+msgid "QR code"
+msgstr "Msimbo wa QR"
+
+msgid "Scannez pour laisser votre vœu 💛"
+msgstr "Changanua uache salamu yako 💛"
+
 msgid "vœux"
 msgstr "salamu"
 
@@ -393,9 +405,6 @@ msgstr "maoni"
 
 msgid "Bientôt"
 msgstr "Inakuja"
-
-msgid "Scannez pour laisser votre vœu 💛"
-msgstr "Changanua uache salamu yako 💛"
 
 msgid "Les sous-titres demandent Chrome, Edge ou Safari."
 msgstr "Manukuu yanahitaji Chrome, Edge au Safari."

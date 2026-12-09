@@ -383,6 +383,18 @@ msgstr "ふわふわメッセージ"
 msgid "Plein écran"
 msgstr "全画面"
 
+msgid "Vidéo en plein écran"
+msgstr "動画を全画面表示"
+
+msgid "Quitter le plein écran"
+msgstr "全画面を終了"
+
+msgid "QR code"
+msgstr "QR コード"
+
+msgid "Scannez pour laisser votre vœu 💛"
+msgstr "読み取ってメッセージを残してね 💛"
+
 msgid "vœux"
 msgstr "件のメッセージ"
 
@@ -391,9 +403,6 @@ msgstr "件のリアクション"
 
 msgid "Bientôt"
 msgstr "まもなく"
-
-msgid "Scannez pour laisser votre vœu 💛"
-msgstr "読み取ってメッセージを残してね 💛"
 
 msgid "Les sous-titres demandent Chrome, Edge ou Safari."
 msgstr "字幕には Chrome、Edge、Safari が必要です。"

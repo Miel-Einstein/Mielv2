@@ -33,6 +33,7 @@ urlpatterns = [
     path("app/e/<slug:slug>/tables/", views.tables_page, name="tables"),
     path("app/e/<slug:slug>/cadeaux/", views.gifts_manager, name="gifts_manager"),
     path("app/e/<slug:slug>/plan.pdf", views.plan_pdf, name="plan_pdf"),
+    re_path(r"^app/e/(?P<slug>[-\w]+)/qr-(?P<target>mur|invitation)\.(?P<fmt>png|pdf)$", views.qr_download, name="qr_download"),
     path("app/e/<slug:slug>/plan.svg", views.plan_svg, name="plan_svg"),
     path("app/e/<slug:slug>/carte-apercu/", views.card_preview, name="card_preview"),
     # invités

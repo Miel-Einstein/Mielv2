@@ -387,6 +387,18 @@ msgstr "Auguri fluttuanti"
 msgid "Plein écran"
 msgstr "Schermo intero"
 
+msgid "Vidéo en plein écran"
+msgstr "Video a schermo intero"
+
+msgid "Quitter le plein écran"
+msgstr "Esci dallo schermo intero"
+
+msgid "QR code"
+msgstr "QR code"
+
+msgid "Scannez pour laisser votre vœu 💛"
+msgstr "Scansiona per lasciare il tuo desiderio 💛"
+
 msgid "vœux"
 msgstr "desideri"
 
@@ -395,9 +407,6 @@ msgstr "reazioni"
 
 msgid "Bientôt"
 msgstr "A breve"
-
-msgid "Scannez pour laisser votre vœu 💛"
-msgstr "Scansiona per lasciare il tuo desiderio 💛"
 
 msgid "Les sous-titres demandent Chrome, Edge ou Safari."
 msgstr "I sottotitoli richiedono Chrome, Edge o Safari."

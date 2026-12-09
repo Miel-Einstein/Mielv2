@@ -738,3 +738,11 @@ LN.update({'Organisé par': 'Ebongisami na'})
 ZH.update({'Organisé par': '策划：'})
 SW.update({'Organisé par': 'Imeandaliwa na'})
 JA.update({'Organisé par': '企画：'})
+
+# v1.15.0 : vidéo en plein écran et QR code sur l'écran géant
+EN.update({'Vidéo en plein écran': 'Full-screen video', 'Quitter le plein écran': 'Exit full screen', 'QR code': 'QR code'})
+IT.update({'Vidéo en plein écran': 'Video a schermo intero', 'Quitter le plein écran': 'Esci dallo schermo intero', 'QR code': 'QR code'})
+LN.update({'Vidéo en plein écran': 'Vidéo na écran mobimba', 'Quitter le plein écran': 'Bima na écran mobimba', 'QR code': 'QR code'})
+ZH.update({'Vidéo en plein écran': '全屏视频', 'Quitter le plein écran': '退出全屏', 'QR code': '二维码'})
+SW.update({'Vidéo en plein écran': 'Video skrini nzima', 'Quitter le plein écran': 'Toka skrini nzima', 'QR code': 'Msimbo wa QR'})
+JA.update({'Vidéo en plein écran': '動画を全画面表示', 'Quitter le plein écran': '全画面を終了', 'QR code': 'QR コード'})
