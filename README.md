@@ -126,7 +126,7 @@ Les tâches de fond de Miel sont déclarées dans `events/scheduler.py` :
 
 | Tâche | Fréquence |
 |---|---|
-| ⏰ Alerter : rappels, budget, réponses | toutes les 3 heures |
+| ⏰ Alerter : rappels, budget, réponses | toutes les 15 minutes |
 | ✨ Moments forts : photos manquantes | toutes les 5 minutes |
 | 🗑 Corbeille, comptes non activés, vieilles notifications | chaque jour à 03:10 |
 | 🤖 IA : propositions de réponses | chaque jour à 04:20 |

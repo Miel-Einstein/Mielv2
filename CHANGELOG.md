@@ -9,6 +9,12 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.11.0 — 2026-12-09
+- Alerter : chaque tâche, par défaut ou ajoutée, a une **date et une heure** modifiables, même si l'événement n'a pas encore de date. Une date choisie à la main ne bouge plus ; bouton « ↺ Calcul automatique » pour revenir au calcul selon la date de l'événement (9 h par défaut).
+- **Moments des rappels** au choix pour chaque tâche : 1 semaine, 3 jours, 1 jour, 3 h, 1 h avant, ou à l'heure (par défaut : 1 semaine, 1 jour et à l'heure). Un rappel ne part qu'une fois, et repart si la date change.
+- Le planificateur vérifie l'Alerter toutes les 15 minutes ; un rappel manqué part encore dans les 36 h.
+- Migration 0019 : les dates déjà choisies à la main sont gardées et peuvent revenir au calcul automatique.
+
 ## v1.10.0 — 2026-12-09
 - Vie privée : toutes les pages des invités (invitation, site, mur, écran, plan) et l'espace organisateur sont cachés à Google (`X-Robots-Tag: noindex` + balise meta).
 - Vitrine publique en 7 langues : accueil et pages Mariage, Anniversaire, Baptême, Dîner, Entreprise, Tarifs et Pros, avec titres, descriptions, mots-clés dans le texte, `hreflang`, aperçu de partage, données structurées, `robots.txt` et `sitemap.xml`.

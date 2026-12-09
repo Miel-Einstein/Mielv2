@@ -853,7 +853,9 @@ class AlerterFitTests(TestCase):
         self.assertEqual(r.json()["data"]["due_date"] if "data" in r.json() else r.json()["due_date"], want.isoformat())
         self.client.patch(f"/api/e/{self.ev.slug}/", data={"date": (today + timedelta(days=200)).isoformat()}, content_type="application/json")
         i.refresh_from_db()
-        self.assertIsNone(i.base_offset)
+        self.assertIsNotNone(i.due_at)          # date choisie à la main : elle ne bouge plus
+        self.assertFalse(i.is_auto)
+        self.assertEqual(i.due_date, want)
         self.assertEqual(self.items()["Fixer le budget"].due_offset_days, -200)
 
 
@@ -1079,3 +1081,48 @@ class PublicSiteTests(TestCase):
         self.assertContains(r, "/sw/tarifs/")
         self.assertContains(r, 'hreflang="x-default"')
         self.assertNotContains(r, "/e/")
+
+
+class AlerterDateTimeTests(TestCase):
+    """Échéance avec heure, moments des rappels au choix, retour au calcul automatique."""
+
+    def setUp(self):
+        from events.services.defaults import seed_event_defaults
+        self.u = User.objects.create_user("dt", email="dt@example.com", password="x-pass-123")
+        self.ev = Event.objects.create(owner=self.u, type="mariage", title={"fr": "M"}, services=["carte", "alerter"])
+        seed_event_defaults(self.ev)
+        self.client.force_login(self.u)
+        self.item = self.ev.alerter_items.filter(kind="task").first()
+
+    def patch(self, data):
+        r = self.client.patch(f"/api/e/{self.ev.slug}/alerter/{self.item.id}/", data=data, content_type="application/json").json()
+        return r.get("data", r)
+
+    def test_datetime_without_event_date(self):
+        d = self.patch({"due_at": "2027-03-10T18:30"})
+        self.assertEqual(d["due_at"], "2027-03-10T18:30")
+        self.assertFalse(d["auto"])
+        self.assertTrue(d["can_auto"])
+
+    def test_reminders_fire_at_chosen_times_once(self):
+        from datetime import datetime, timedelta
+        from unittest import mock
+        from events.services import alerter
+        self.ev.alerter_items.exclude(id=self.item.id).update(active=False)
+        self.patch({"due_at": "2027-03-10T18:30", "reminders": [60, 0, 999]})
+        due = timezone.make_aware(datetime(2027, 3, 10, 18, 30))
+        with mock.patch.object(alerter, "_send") as send:
+            self.assertEqual(alerter.run_for_event(self.ev, now=due - timedelta(hours=2)), 0)
+            self.assertEqual(alerter.run_for_event(self.ev, now=due - timedelta(minutes=59)), 1)   # 1 h avant
+            self.assertEqual(alerter.run_for_event(self.ev, now=due - timedelta(minutes=30)), 0)   # déjà envoyé
+            self.assertEqual(alerter.run_for_event(self.ev, now=due + timedelta(minutes=1)), 1)    # à l'heure
+            self.assertEqual(send.call_count, 2)
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.reminders, [60, 0])                                           # 999 refusé
+
+    def test_back_to_automatic(self):
+        self.client.patch(f"/api/e/{self.ev.slug}/", data={"date": "2027-06-12"}, content_type="application/json")
+        self.patch({"due_at": "2027-01-02T10:00"})
+        d = self.patch({"auto": True})
+        self.assertTrue(d["auto"])
+        self.assertTrue(d["due_at"].endswith("T09:00"))

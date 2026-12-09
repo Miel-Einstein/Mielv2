@@ -98,7 +98,7 @@ def fit_alerter(event, today=None):
 
     if not event.date:
         return
-    items = list(event.alerter_items.filter(kind="task", base_offset__isnull=False, done=False))
+    items = list(event.alerter_items.filter(kind="task", base_offset__isnull=False, due_at__isnull=True, done=False))
     if not items:
         return
     lead = (event.date - (today or timezone.localdate())).days

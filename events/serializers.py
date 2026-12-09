@@ -56,10 +56,15 @@ def role_data(r):
 
 
 def alerter_data(i, event):
-    due = event.due_date(i.due_offset_days)
-    return {"id": i.id, "title": i.title, "due": i.due_offset_days, "due_date": due.isoformat() if due else None,
+    from django.utils import timezone as tz
+    i.event = event
+    dt = i.due_datetime()
+    local = tz.localtime(dt) if dt else None
+    return {"id": i.id, "title": i.title, "due": i.due_offset_days, "due_date": local.date().isoformat() if local else None,
+            "due_at": local.strftime("%Y-%m-%dT%H:%M") if local else None,
             "price": float(i.price) if i.price is not None else None, "done": i.done, "active": i.active,
-            "role": i.role_id, "kind": i.kind, "auto": i.base_offset is not None}
+            "role": i.role_id, "kind": i.kind, "auto": i.is_auto, "can_auto": i.base_offset is not None,
+            "reminders": i.reminder_list()}
 
 
 def event_data(e):

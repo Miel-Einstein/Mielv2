@@ -151,11 +151,11 @@ def on_request_finished(sender, **kwargs):
 
 # --------------------------------------------------------------------------- les tâches de Miel
 
-@job("alerter", "⏰ Alerter : rappels, budget, réponses", every=timedelta(hours=3))
+@job("alerter", "⏰ Alerter : rappels, budget, réponses", every=timedelta(minutes=15))
 def _alerter():
     from events.models import Event
     from events.services import alerter
-    total = sum(alerter.run_for_event(e) for e in Event.objects.filter(date__isnull=False))
+    total = sum(alerter.run_for_event(e) for e in Event.objects.all())
     return f"{total} alerte(s) envoyée(s)"
 
 

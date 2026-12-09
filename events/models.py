@@ -418,9 +418,37 @@ class AlerterItem(models.Model):
     role = models.ForeignKey(Role, null=True, blank=True, on_delete=models.SET_NULL, related_name="tasks")
     kind = models.CharField(max_length=10, choices=KINDS, default="task")
     last_sent_on = models.DateField(null=True, blank=True)
+    due_at = models.DateTimeField(null=True, blank=True, help_text="Date et heure choisies à la main (ne bougent plus) ; vide = calcul automatique")
+    reminders = models.JSONField(default=list, blank=True, help_text="Moments des rappels, en minutes avant l'échéance (vide = 1 semaine, 1 jour et à l'heure)")
+
+    DEFAULT_REMINDERS = [10080, 1440, 0]
+    REMINDER_CHOICES = [10080, 4320, 1440, 180, 60, 0]
+    DEFAULT_HOUR = 9  # heure des échéances calculées automatiquement
 
     class Meta:
         ordering = ["due_offset_days", "id"]
+
+    @property
+    def is_auto(self):
+        return self.base_offset is not None and self.due_at is None
+
+    def reminder_list(self):
+        return [int(m) for m in (self.reminders or self.DEFAULT_REMINDERS)]
+
+    def due_datetime(self):
+        """Échéance complète (date + heure, fuseau du site), ou None si l'événement n'a pas encore de date."""
+        from datetime import datetime, time as dtime
+        if self.due_at:
+            return self.due_at
+        if not self.event.date:
+            return None
+        d = self.event.date + timedelta(days=self.due_offset_days)
+        return timezone.make_aware(datetime.combine(d, dtime(self.DEFAULT_HOUR, 0)))
+
+    @property
+    def due_date(self):
+        dt = self.due_datetime()
+        return timezone.localtime(dt).date() if dt else None
 
 
 class AlertLog(models.Model):

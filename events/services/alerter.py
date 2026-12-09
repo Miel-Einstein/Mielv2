@@ -1,5 +1,5 @@
 """Logique de l'Alerter : rappels de tâches, budget, invités, médias des moments."""
-from datetime import timedelta
+from datetime import datetime, time, timedelta
 from decimal import Decimal
 
 from django.db import IntegrityError
@@ -132,25 +132,43 @@ def _ev_title(event, lang):
 
 
 def task_message(event, item, lang="fr"):
-    due = event.due_date(item.due_offset_days)
+    item.event = event
+    dt = item.due_datetime()
+    due = f"{timezone.localtime(dt):%d/%m/%Y %H:%M}" if dt else ""
     role = msg("role", lang, name=item.role.name) if item.role else ""
-    return msg("task_body", lang, role=role, title=item.title, due=f"{due:%d/%m/%Y}", event=_ev_title(event, lang), email=event.owner.email)
+    return msg("task_body", lang, role=role, title=item.title, due=due, event=_ev_title(event, lang), email=event.owner.email)
 
 
-def run_for_event(event, today=None):
-    today = today or timezone.localdate()
-    if not event.date or not event.has("alerter"):
+REMINDER_GRACE = timedelta(hours=36)  # un rappel manqué (site sans visite) part encore dans les 36 h
+
+
+def run_for_event(event, today=None, now=None):
+    """Envoie les alertes dues. Les rappels de tâches partent aux moments choisis (par défaut 1 semaine, 1 jour et
+    à l'heure de l'échéance) ; chaque rappel ne part qu'une fois, et repart si la date de la tâche change."""
+    if now is None:
+        now = timezone.make_aware(datetime.combine(today, time(9, 30))) if today else timezone.now()
+    today = today or timezone.localdate(now)
+    if not event.has("alerter"):
         return 0
     sent = 0
-    # 1) Tâches
+    # 1) Tâches (avec ou sans date d'événement : une date choisie à la main suffit)
     for item in event.alerter_items.filter(active=True, done=False, kind="task").select_related("role"):
         if item.role and not item.role.active:
             continue
-        due = event.due_date(item.due_offset_days)
-        left = (due - today).days
-        if left in REMIND_DAYS and _log_once(event, f"task-{item.id}-{left}", item.title):
-            _send(event, lambda l, item=item: (msg("task_subject", l, title=item.title), task_message(event, item, l)), item)
-            sent += 1
+        item.event = event
+        due_dt = item.due_datetime()
+        if not due_dt:
+            continue
+        for minutes in item.reminder_list():
+            fire = due_dt - timedelta(minutes=minutes)
+            if not (fire <= now < fire + REMINDER_GRACE):
+                continue
+            if _log_once(event, f"task-{item.id}-{minutes}-{due_dt:%Y%m%d%H%M}", item.title):
+                left = (timezone.localtime(due_dt).date() - today).days
+                _send(event, lambda l, item=item, left=left: (msg("task_subject", l, title=item.title), task_message(event, item, l)), item)
+                sent += 1
+    if not event.date:
+        return sent
     # 2) Budget
     b = budget_status(event)
     for th in BUDGET_THRESHOLDS:

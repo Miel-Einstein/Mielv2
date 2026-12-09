@@ -5,7 +5,7 @@
 """
 import json
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, time as dtime, timedelta
 from decimal import Decimal, InvalidOperation
 from functools import wraps
 
@@ -533,6 +533,19 @@ def bot_state(request, event):
 
 
 # ---------------------------------------------------------------- alerter, rôles, contacts
+
+def parse_due(v):
+    """« 2027-05-01T18:30 » ou « 2027-05-01 » (heure locale ; 9 h par défaut) → date et heure avec fuseau."""
+    for fmt in ("%Y-%m-%dT%H:%M", "%Y-%m-%d"):
+        try:
+            dt = datetime.strptime(str(v)[:16], fmt)
+        except ValueError:
+            continue
+        if fmt == "%Y-%m-%d":
+            dt = dt.replace(hour=AlerterItem.DEFAULT_HOUR)
+        return timezone.make_aware(dt)
+    return None
+
 @require_http_methods(["GET", "POST"])
 @owner_api
 def alerter_list(request, event):
@@ -540,13 +553,14 @@ def alerter_list(request, event):
         d = body(request)
         if not d.get("title"):
             return err("Titre manquant")
-        due = int(d.get("due", -14))
-        if d.get("due_date") and event.date:
-            try:
-                due = (datetime.strptime(d["due_date"], "%Y-%m-%d").date() - event.date).days
-            except ValueError:
+        due, due_at = int(d.get("due", -14)), None
+        if d.get("due_at") or d.get("due_date"):
+            due_at = parse_due(d.get("due_at") or d.get("due_date"))
+            if not due_at:
                 return err("Date invalide")
-        AlerterItem.objects.create(event=event, title=d["title"][:200], due_offset_days=due,
+            if event.date:
+                due = (timezone.localtime(due_at).date() - event.date).days
+        AlerterItem.objects.create(event=event, title=d["title"][:200], due_offset_days=due, due_at=due_at,
                                    price=Decimal(str(d["price"])) if d.get("price") not in (None, "") else None,
                                    role_id=d.get("role") or None)
     return ok([S.alerter_data(i, event) for i in event.alerter_items.all()])
@@ -563,20 +577,28 @@ def alerter_item(request, event, pk):
     for f in ("title", "done", "active"):
         if f in d:
             setattr(i, f, d[f])
-    if "due" in d:
-        i.due_offset_days = int(d["due"])
-        i.base_offset = None  # choisie à la main : on ne la recalcule plus
-    if d.get("due_date") and event.date:
-        try:
-            i.due_offset_days = (datetime.strptime(d["due_date"], "%Y-%m-%d").date() - event.date).days
-        except ValueError:
+    if "due" in d and event.date:  # ancien format : jours avant l'événement
+        i.due_at = timezone.make_aware(datetime.combine(event.date + timedelta(days=int(d["due"])), dtime(AlerterItem.DEFAULT_HOUR, 0)))
+    if d.get("due_at") or d.get("due_date"):  # date et heure choisies à la main : elles ne bougent plus
+        dt = parse_due(d.get("due_at") or d.get("due_date"))
+        if not dt:
             return err("Date invalide")
-        i.base_offset = None
+        i.due_at = dt
+    if i.due_at and event.date:
+        i.due_offset_days = (timezone.localtime(i.due_at).date() - event.date).days
+    if d.get("auto") and i.base_offset is not None:  # ↺ revenir au calcul automatique
+        i.due_at = None
+    if "reminders" in d:
+        rem = sorted({int(m) for m in (d["reminders"] or []) if str(m).lstrip("-").isdigit() and int(m) in AlerterItem.REMINDER_CHOICES}, reverse=True)
+        i.reminders = rem or [0]
     if "price" in d:
         i.price = Decimal(str(d["price"])) if d["price"] not in (None, "") else None
     if "role" in d:
         i.role = event.roles.filter(id=d["role"]).first() if d["role"] else None
     i.save()
+    if d.get("auto"):
+        fit_alerter(event)
+        i.refresh_from_db()
     return ok(S.alerter_data(i, event))
 
 
