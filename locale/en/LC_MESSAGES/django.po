@@ -22,6 +22,9 @@ msgstr "Close"
 msgid "Si rien n'apparaît, le direct n'a peut-être pas encore commencé."
 msgstr "If nothing appears, the live stream may not have started yet."
 
+msgid "Organisé par"
+msgstr "Organised by"
+
 msgid "Annuler"
 msgstr "Undo"
 

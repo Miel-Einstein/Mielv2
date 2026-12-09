@@ -29,6 +29,7 @@
 {% block live %}{% if live_embed %}<button type="button" class="live-pill" id="livePill">📡 {% translate "Suivre en direct" %}</button>
 <dialog class="live-dlg" id="liveDlg" aria-label="{% translate "En direct" %}"><div class="live-head"><b>📡 {% translate "En direct" %}</b><button type="button" class="btn sm ghost" id="liveClose">{% translate "Fermer" %}</button></div><div class="live-frame"><iframe id="liveIframe" data-src="{{ live_embed }}" title="{% translate "En direct" %}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe></div><p class="muted live-note">{% translate "Si rien n'apparaît, le direct n'a peut-être pas encore commencé." %}</p></dialog>
 <script>(function(){var p=document.getElementById('livePill'),d=document.getElementById('liveDlg'),f=document.getElementById('liveIframe');p.onclick=function(){if(!f.src)f.src=f.dataset.src;d.showModal()};document.getElementById('liveClose').onclick=function(){d.close();f.removeAttribute('src')};d.addEventListener('close',function(){f.removeAttribute('src')})})();</script>{% endif %}{% endblock %}
+{% block brand %}{% if pro_brand %}<div class="pro-brand">{% if pro_brand.logo %}<img src="{{ pro_brand.logo }}" alt="">{% endif %}<span>{% translate "Organisé par" %} <b>{{ pro_brand.company }}</b></span></div>{% endif %}{% endblock %}
 <div class="toast" id="toast"></div>
 <script>
 window.MIEL_I18N={

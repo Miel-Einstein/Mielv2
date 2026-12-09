@@ -1265,3 +1265,102 @@ class OfferTests(TestCase):
         r = self.client.patch(f"/api/e/{self.ev.slug}/", data={"live_url": "https://youtu.be/dQw4w9WgXcQ"}, content_type="application/json")
         self.assertEqual(r.status_code, 402)
         self.assertEqual(self.client.patch(f"/api/e/{self.ev.slug}/", data={"card_template": "moderne"}, content_type="application/json").status_code, 200)
+
+
+class ProAndAcademyTests(TestCase):
+    """Miel Pro (19/39 certifiés, 39/69 sinon, quota d'événements actifs, logo, accès client) et Miel Academy."""
+
+    def setUp(self):
+        self.u = User.objects.create_user("wp", "wp@x.co", "pw-12345678", first_name="Aïcha", last_name="Koné")
+        self.client.force_login(self.u)
+
+    def pass_all(self):
+        from events.academy_content import MODULES
+        for mod in MODULES:
+            r = self.client.post(f"/academie/{mod['key']}/", {"action": "quiz", **{f"q{i}": q["ok"] for i, q in enumerate(mod["quiz"])}})
+            self.assertContains(r, "Réussi : 100 %")
+
+    @override_settings(MIEL_DEMO_PAYMENTS=False)
+    def test_pro_request_pending_then_admin_activates(self):
+        from events.models import ProAccount
+        from events.services import pro
+        self.client.post("/app/pro/formule/", {"plan": "pro5", "billing": "month", "company": "Kone Events"})
+        acc = ProAccount.objects.get(user=self.u)
+        self.assertEqual((acc.status, acc.price_cents, acc.certified_price), ("pending", 3900, False))
+        self.assertFalse(pro.is_pro(self.u))
+        pro.activate(acc)
+        self.assertTrue(pro.is_pro(self.u))
+        # annuel = 10 mois
+        self.client.post("/app/pro/formule/", {"plan": "pro12", "billing": "year"})
+        acc.refresh_from_db()
+        self.assertEqual(acc.price_cents, 69000)
+
+    @override_settings(MIEL_DEMO_PAYMENTS=True)
+    def test_quota_counts_active_events_and_new_events_are_pro(self):
+        from events.services import pro
+        self.client.post("/app/pro/formule/", {"plan": "pro5", "billing": "month"})
+        for i in range(6):
+            self.client.post("/app/nouveau/", {"type": "anniversaire", "title": f"Fête {i}"})
+            Event.objects.filter(owner=self.u).update(created_at=timezone.now() - timedelta(minutes=5))
+        offers_ = list(Event.objects.filter(owner=self.u).order_by("id").values_list("offer", flat=True))
+        self.assertEqual(offers_, ["pro"] * 5 + ["essai"])
+        # un événement passé libère sa place
+        first = Event.objects.filter(owner=self.u, offer="pro").first()
+        Event.objects.filter(pk=first.pk).update(date=timezone.localdate() - timedelta(days=3))
+        self.assertEqual(pro.room_left(self.u), 1)
+        last = Event.objects.filter(owner=self.u, offer="essai").get()
+        self.client.post(f"/app/pro/rattacher/{last.slug}/")
+        last.refresh_from_db()
+        self.assertEqual(last.offer, "pro")
+        self.assertEqual(self.client.get(f"/e/{last.slug}/ecran/").status_code, 200)
+
+    @override_settings(MIEL_DEMO_PAYMENTS=True)
+    def test_brand_and_client_access(self):
+        self.client.post("/app/pro/formule/", {"plan": "pro5", "billing": "month"})
+        self.client.post("/app/pro/marque/", {"company": "Kone Events"})
+        self.client.post("/app/nouveau/", {"type": "mariage", "title": "Mariage client"})
+        ev = Event.objects.get(owner=self.u)
+        self.assertContains(self.client.get(f"/e/{ev.slug}/mur/") if "mur" in ev.services else self.client.get(f"/e/{ev.slug}/rsvp/"), "Kone Events")
+        self.client.post(f"/app/pro/client/{ev.slug}/")
+        ev.refresh_from_db()
+        self.client.logout()
+        r = self.client.get(f"/client/{ev.client_token}/")
+        self.assertContains(r, "Mariage client")
+        self.assertContains(r, "lecture seule")
+        self.assertEqual(self.client.get("/client/mauvais-jeton-123/").status_code, 404)
+
+    def test_pro_stopped_means_read_only(self):
+        from events.models import ProAccount
+        ProAccount.objects.create(user=self.u, status="active", active_until=timezone.localdate() - timedelta(days=1))
+        ev = Event.objects.create(owner=self.u, type="mariage", title={"fr": "X"}, offer="pro")
+        r = self.client.patch(f"/api/e/{ev.slug}/", data={"budget": 10}, content_type="application/json")
+        self.assertEqual(r.status_code, 402)
+
+    @override_settings(MIEL_DEMO_PAYMENTS=False)
+    def test_academy_price_access_and_certificate(self):
+        from events.models import AcademyEnrollment
+        from events.services import pro
+        from datetime import date
+        self.assertEqual(pro.academy_price(date(2027, 3, 25)), 3900)
+        self.assertEqual(pro.academy_price(date(2027, 3, 26)), 7900)
+        self.client.post("/academie/inscription/")
+        enr = AcademyEnrollment.objects.get(user=self.u)
+        self.assertEqual(enr.status, "pending")
+        self.assertRedirects(self.client.get("/academie/decouvrir/"), "/academie/")
+        pro.mark_enrollment_paid(enr)
+        # quiz raté (2/5 = 40 %), puis réussi
+        r = self.client.post("/academie/decouvrir/", {"action": "quiz", "q0": 1, "q1": 1, "q2": 0, "q3": 2, "q4": 0})
+        self.assertContains(r, "Score : 40 %")
+        self.assertIsNone(pro.certificate(self.u))
+        self.pass_all()
+        cert = pro.certificate(self.u)
+        self.assertEqual(cert.name, "Aïcha Koné")
+        self.assertEqual((cert.expires_at - cert.issued_at).days // 365, 2)
+        pdf = self.client.get("/academie/certificat.pdf")
+        self.assertEqual(pdf["Content-Type"], "application/pdf")
+        self.assertContains(self.client.get(f"/certificat/{cert.number}/"), "Partenaire Miel certifié")
+        self.assertContains(self.client.get(f"/certificat/{cert.number}/"), "pas un diplôme")
+        # prix partenaire certifié
+        self.client.post("/app/pro/formule/", {"plan": "pro5", "billing": "month"})
+        self.assertEqual(self.u.miel_pro.price_cents, 1900)
+        self.assertTrue(self.u.miel_pro.certified_price)

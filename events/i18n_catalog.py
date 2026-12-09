@@ -730,3 +730,11 @@ LN.update({'Lancer la musique': 'Bandá miziki', 'Direct': 'Live', 'En direct': 
 ZH.update({'Lancer la musique': '播放音乐', 'Direct': '直播', 'En direct': '直播中', 'Suivre en direct': '观看直播', 'Fermer': '关闭', "Si rien n'apparaît, le direct n'a peut-être pas encore commencé.": '如果没有画面，直播可能还没有开始。'})
 SW.update({'Lancer la musique': 'Anzisha muziki', 'Direct': 'Mubashara', 'En direct': 'Mubashara', 'Suivre en direct': 'Tazama mubashara', 'Fermer': 'Funga', "Si rien n'apparaît, le direct n'a peut-être pas encore commencé.": 'Kama hakuna kinachoonekana, huenda mubashara bado haujaanza.'})
 JA.update({'Lancer la musique': '音楽を再生', 'Direct': 'ライブ', 'En direct': 'ライブ配信', 'Suivre en direct': 'ライブで見る', 'Fermer': '閉じる', "Si rien n'apparaît, le direct n'a peut-être pas encore commencé.": '何も表示されない場合は、ライブ配信がまだ始まっていない可能性があります。'})
+
+# v1.14.0 : logo du pro sur les pages invités
+EN.update({'Organisé par': 'Organised by'})
+IT.update({'Organisé par': 'Organizzato da'})
+LN.update({'Organisé par': 'Ebongisami na'})
+ZH.update({'Organisé par': '策划：'})
+SW.update({'Organisé par': 'Imeandaliwa na'})
+JA.update({'Organisé par': '企画：'})

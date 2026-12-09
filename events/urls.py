@@ -1,7 +1,7 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path, re_path
 
-from events import views, views_api as api, views_public as pub
+from events import views, views_api as api, views_pro as pv, views_public as pub
 from events.languages import CODES
 from events.public_content import PAGES
 
@@ -67,6 +67,18 @@ urlpatterns = [
     path("telegram/webhook/<str:secret>/", api.telegram_webhook),
     path("api/e/<slug:slug>/gallery/<int:pk>/", api.gallery_item),
     path("api/e/<slug:slug>/bot/", api.bot_state),
+    path("app/pro/", pv.pro_home, name="pro_home"),
+    path("app/pro/formule/", pv.pro_request, name="pro_request"),
+    path("app/pro/marque/", pv.pro_brand, name="pro_brand"),
+    path("app/pro/rattacher/<slug:slug>/", pv.pro_attach, name="pro_attach"),
+    path("app/pro/client/<slug:slug>/", pv.pro_client, name="pro_client"),
+    path("client/<str:token>/", pv.client_view, name="client_view"),
+    path("academie/", pv.academy_home, name="academy_home"),
+    path("academie/inscription/", pv.academy_enroll, name="academy_enroll"),
+    path("academie/certificat.pdf", pv.certificate_pdf, name="certificate_pdf"),
+    path("academie/certificat/nom/", pv.certificate_name, name="certificate_name"),
+    path("academie/<slug:key>/", pv.academy_module, name="academy_module"),
+    path("certificat/<str:number>/", pv.certificate_verify, name="certificate_verify"),
     path("api/e/<slug:slug>/offre/", api.offer, name="api_offer"),
     path("api/e/<slug:slug>/offre/acheter/", api.offer_buy, name="api_offer_buy"),
     path("api/e/<slug:slug>/alerter/", api.alerter_list),

@@ -22,6 +22,9 @@ msgstr "Funga"
 msgid "Si rien n'apparaît, le direct n'a peut-être pas encore commencé."
 msgstr "Kama hakuna kinachoonekana, huenda mubashara bado haujaanza."
 
+msgid "Organisé par"
+msgstr "Imeandaliwa na"
+
 msgid "Annuler"
 msgstr "Tendua"
 

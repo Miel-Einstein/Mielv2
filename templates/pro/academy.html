@@ -1,0 +1,46 @@
+{% extends "base_app.html" %}
+{% block title %}Miel Academy · Miel{% endblock %}
+{% block main %}
+<div class="wrap">
+  <h1 style="font-size:38px;font-style:italic;color:var(--honey-soft)">🎓 Miel Academy</h1>
+  <p class="muted" style="margin:4px 0 18px">6 modules courts (vidéo, texte, exercice), un quiz par module réussi à {{ pass_score }} %, puis le certificat « Partenaire Miel certifié », valable 2 ans.</p>
+
+  {% if cert %}
+  <div class="card" style="border-color:var(--honey);margin-bottom:14px">
+    <h2 style="font-size:26px">🏅 Partenaire Miel certifié</h2>
+    <p style="margin:6px 0">Certificat <b>{{ cert.number }}</b> · valable jusqu'au {{ cert.expires_at|date:"d/m/Y" }}.</p>
+    <p class="muted" style="font-size:12.5px">C'est une certification de l'outil Miel, pas un diplôme officiel.</p>
+    <div class="row" style="gap:8px;margin-top:8px">
+      <a class="btn gold sm" href="{% url 'certificate_pdf' %}">📄 Télécharger le certificat (PDF)</a>
+      <a class="btn sm" href="{% url 'certificate_verify' cert.number %}" target="_blank" rel="noopener">Page de vérification ↗</a>
+      <a class="btn sm" href="{% url 'pro_home' %}">💼 Prix Pro partenaire</a>
+    </div>
+    <form method="post" action="{% url 'certificate_name' %}" class="row" style="gap:8px;margin-top:10px">{% csrf_token %}
+      <input class="inp" name="name" value="{{ cert.name }}" style="flex:1 1 220px" aria-label="Nom sur le certificat"><button class="btn sm">Changer le nom</button></form>
+  </div>
+  {% endif %}
+
+  {% if not access %}
+  <div class="card" style="margin-bottom:14px">
+    <h2 style="font-size:26px">S'inscrire</h2>
+    <p style="margin:6px 0"><b style="font-size:24px;color:var(--honey)">{{ price|floatformat:0 }} €</b>{% if is_early %} <s class="muted">{{ full_price|floatformat:0 }} €</s> <span class="pill warn">jusqu'au {{ early|date:"d/m/Y" }}</span>{% endif %} · une seule fois, accès aux 6 modules et au certificat.</p>
+    {% if enr and enr.status == 'pending' %}
+      <p class="pill warn" style="display:inline-block;white-space:normal">⏳ Inscription enregistrée ({{ enr.price_cents|floatformat:0|slice:":-2" }} €) : en attente du paiement. L'équipe Miel te contacte ; les modules s'ouvrent dès que le paiement est confirmé.</p>
+    {% else %}
+      <form method="post" action="{% url 'academy_enroll' %}">{% csrf_token %}<button class="btn gold">🎓 M'inscrire à Miel Academy</button></form>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="row" style="justify-content:space-between;margin:6px 0 10px"><h2 style="font-size:26px">Modules</h2><span class="pill{% if done == total %} ok{% endif %}">{{ done }} / {{ total }} réussis</span></div>
+  <div class="grid" style="gap:10px">
+    {% for p in progress %}
+    <div class="row" style="border:1px solid {% if p.passed %}rgba(124,197,154,.5){% else %}var(--line){% endif %};border-radius:14px;padding:12px 14px;gap:12px">
+      <span style="font-size:26px;width:36px;text-align:center">{% if p.passed %}✅{% elif not access %}🔒{% else %}{{ forloop.counter }}{% endif %}</span>
+      <span style="flex:1 1 220px"><b>{{ p.module.title }}</b><br><span class="muted" style="font-size:12.5px">{{ p.module.minutes }} min · {% if p.read %}texte lu ✓{% else %}texte{% endif %} · {% if p.exercise %}exercice fait ✓{% else %}exercice{% endif %} · quiz {% if p.attempts %}{{ p.score }} %{% else %}à faire{% endif %}</span></span>
+      {% if access %}<a class="btn sm {% if not p.passed %}gold{% endif %}" href="{% url 'academy_module' p.module.key %}">{% if p.passed %}Revoir{% elif p.read %}Continuer{% else %}Commencer{% endif %}</a>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

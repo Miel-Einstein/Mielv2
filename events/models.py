@@ -146,7 +146,9 @@ class Event(models.Model):
     offer = models.CharField("Offre", max_length=20, default="essai", choices=[
         ("essai", "Essai gratuit"), ("fete", "Fête"), ("grande_fete", "Grande fête"), ("mariage_essentiel", "Mariage Essentiel"),
         ("mariage_complet", "Mariage Complet"), ("mariage_prestige", "Mariage Prestige"), ("entreprise", "Entreprise"),
-        ("beta", "Bêta (créé avant les offres)")])
+        ("pro", "Miel Pro"), ("beta", "Bêta (créé avant les offres)")])
+    client_token = models.CharField("Accès client", max_length=40, blank=True, db_index=True,
+                                    help_text="Lien de suivi pour le client d'un pro (lecture seule)")
     trial_ends_at = models.DateTimeField("Fin de l'essai", null=True, blank=True)
     extra_guests = models.PositiveIntegerField("Invitations en plus", default=0)
     extras = models.JSONField("Petits plus achetés", default=list, blank=True, help_text="carte_premium, print")
@@ -790,3 +792,81 @@ class Purchase(models.Model):
 
     def __str__(self):
         return f"{self.label} · {self.amount_cents / 100:.2f} € · {self.get_status_display()}"
+
+
+class ProAccount(models.Model):
+    """Compte Miel Pro (wedding planners, organisateurs) : quota d'événements actifs en même temps, logo, accès clients.
+    Pas encore de paiement en ligne : la demande reste « en attente » jusqu'à l'activation par un admin."""
+
+    PLANS = [("pro5", "Pro 5"), ("pro12", "Pro 12")]
+    BILLING = [("month", "Mensuel"), ("year", "Annuel (2 mois offerts)")]
+    STATUS = [("pending", "En attente de paiement"), ("active", "Actif"), ("cancelled", "Arrêté")]
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="miel_pro")
+    company = models.CharField("Entreprise", max_length=120, blank=True)
+    logo = models.ImageField(upload_to="pro/logos/", blank=True)
+    plan = models.CharField(max_length=10, choices=PLANS, default="pro5")
+    billing = models.CharField(max_length=10, choices=BILLING, default="month")
+    status = models.CharField(max_length=10, choices=STATUS, default="pending")
+    price_cents = models.PositiveIntegerField(default=0, help_text="Prix de la période demandée")
+    certified_price = models.BooleanField(default=False, help_text="Prix partenaire certifié Miel Academy")
+    active_until = models.DateField(null=True, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        verbose_name = "Compte Pro"
+        verbose_name_plural = "Comptes Pro"
+
+    def __str__(self):
+        return f"{self.company or self.user.username} · {self.get_plan_display()} · {self.get_status_display()}"
+
+
+class AcademyEnrollment(models.Model):
+    """Inscription à Miel Academy (vendue à part : 79 €, ou 39 € pour les inscriptions avant la date limite)."""
+
+    STATUS = [("pending", "En attente de paiement"), ("paid", "Payé")]
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="miel_academy")
+    price_cents = models.PositiveIntegerField()
+    status = models.CharField(max_length=10, choices=STATUS, default="pending")
+    created_at = models.DateTimeField(default=timezone.now)
+    paid_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "Inscription Academy"
+
+    def __str__(self):
+        return f"{self.user.username} · {self.price_cents / 100:.0f} € · {self.get_status_display()}"
+
+
+class ModuleProgress(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="miel_modules")
+    module = models.CharField(max_length=30)
+    read_at = models.DateTimeField(null=True, blank=True)
+    exercise_at = models.DateTimeField(null=True, blank=True)
+    attempts = models.PositiveSmallIntegerField(default=0)
+    best_score = models.PositiveSmallIntegerField(default=0, help_text="Meilleur score au quiz, en %")
+    passed_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        unique_together = [("user", "module")]
+        verbose_name = "Progression Academy"
+
+
+class Certificate(models.Model):
+    """Certificat « Partenaire Miel certifié » : certification de l'outil Miel (pas un diplôme officiel), valable 2 ans."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="miel_certificates")
+    number = models.CharField(max_length=20, unique=True)
+    name = models.CharField("Nom sur le certificat", max_length=120)
+    issued_at = models.DateField(default=timezone.localdate)
+    expires_at = models.DateField()
+
+    class Meta:
+        ordering = ["-issued_at"]
+        verbose_name = "Certificat"
+
+    def __str__(self):
+        return f"{self.number} · {self.name}"
+
+    @property
+    def valid(self):
+        return self.expires_at >= timezone.localdate()

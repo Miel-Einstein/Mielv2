@@ -446,3 +446,81 @@ class PurchaseAdmin(admin.ModelAdmin):
     def annuler(self, request, queryset):
         n = queryset.filter(status="pending").update(status="cancelled")
         self.message_user(request, f"{n} achat(s) annulé(s).")
+
+
+@admin.register(m.ProAccount)
+class ProAccountAdmin(admin.ModelAdmin):
+    """Comptes Pro. Sans paiement en ligne : vérifie le paiement reçu, puis « Activer / prolonger »."""
+
+    list_display = ("user", "company", "plan", "billing", "prix", "certified_price", "status", "active_until", "evenements_actifs")
+    list_filter = ("status", "plan", "billing", "certified_price")
+    search_fields = ("user__username", "user__email", "company")
+    actions = ["activer", "arreter"]
+
+    @admin.display(description="Prix de la période")
+    def prix(self, obj):
+        return f"{obj.price_cents / 100:.2f} €"
+
+    @admin.display(description="Événements actifs")
+    def evenements_actifs(self, obj):
+        from events.services import pro
+        return f"{pro.active_events(obj.user).count()} / {pro.quota(obj)}"
+
+    @admin.action(description="✅ Activer / prolonger (paiement reçu)")
+    def activer(self, request, queryset):
+        from events.services import pro
+        for acc in queryset:
+            pro.activate(acc)
+        self.message_user(request, f"{queryset.count()} compte(s) Pro activé(s).")
+
+    @admin.action(description="Arrêter")
+    def arreter(self, request, queryset):
+        self.message_user(request, f"{queryset.update(status='cancelled')} compte(s) arrêté(s).")
+
+
+@admin.register(m.AcademyEnrollment)
+class AcademyEnrollmentAdmin(admin.ModelAdmin):
+    list_display = ("user", "prix", "status", "created_at", "paid_at", "modules_reussis", "certifie")
+    list_filter = ("status",)
+    search_fields = ("user__username", "user__email")
+    actions = ["marquer_paye"]
+
+    @admin.display(description="Prix")
+    def prix(self, obj):
+        return f"{obj.price_cents / 100:.0f} €"
+
+    @admin.display(description="Modules réussis")
+    def modules_reussis(self, obj):
+        from events.academy_content import MODULES
+        return f"{m.ModuleProgress.objects.filter(user=obj.user, passed_at__isnull=False).count()} / {len(MODULES)}"
+
+    @admin.display(description="Certifié", boolean=True)
+    def certifie(self, obj):
+        from events.services import pro
+        return pro.certificate(obj.user) is not None
+
+    @admin.action(description="✅ Marquer payé (ouvre les modules)")
+    def marquer_paye(self, request, queryset):
+        from events.services import pro
+        n = 0
+        for e in queryset.filter(status="pending"):
+            pro.mark_enrollment_paid(e)
+            n += 1
+        self.message_user(request, f"{n} inscription(s) activée(s).")
+
+
+@admin.register(m.ModuleProgress)
+class ModuleProgressAdmin(admin.ModelAdmin):
+    list_display = ("user", "module", "read_at", "exercise_at", "attempts", "best_score", "passed_at")
+    list_filter = ("module",)
+    search_fields = ("user__username",)
+
+
+@admin.register(m.Certificate)
+class CertificateAdmin(admin.ModelAdmin):
+    list_display = ("number", "name", "user", "issued_at", "expires_at", "valid")
+    search_fields = ("number", "name", "user__username")
+
+    @admin.display(description="Valable", boolean=True)
+    def valid(self, obj):
+        return obj.valid

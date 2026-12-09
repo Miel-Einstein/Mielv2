@@ -1,0 +1,69 @@
+{% extends "base_app.html" %}{% load miel %}
+{% block title %}Miel Pro · Miel{% endblock %}
+{% block main %}
+<div class="wrap">
+  <h1 style="font-size:38px;font-style:italic;color:var(--honey-soft)">💼 Miel Pro</h1>
+  <p class="muted" style="margin:4px 0 18px">Pour les wedding planners et organisateurs : tous vos événements au même endroit, à votre marque.</p>
+
+  <div class="tiles">
+    <div class="tile"><span>Compte</span><b style="font-size:22px">{% if active %}{{ acc.get_plan_display }}{% elif acc.status == 'pending' %}En attente{% else %}—{% endif %}</b></div>
+    <div class="tile"><span>Événements actifs</span><b>{% if quota %}{{ used }}<small style="font-size:18px;color:var(--muted)"> / {{ quota }}</small>{% else %}—{% endif %}</b></div>
+    <div class="tile"><span>Valable jusqu'au</span><b style="font-size:22px">{% if acc.active_until %}{{ acc.active_until|date:"d/m/Y" }}{% else %}—{% endif %}</b></div>
+    <div class="tile"><span>Miel Academy</span><b style="font-size:22px">{% if cert %}✅ Certifié{% else %}Non certifié{% endif %}</b></div>
+  </div>
+
+  <div class="panel-grid">
+    <div class="card">
+      <h2 style="font-size:26px">Formules</h2>
+      <p class="muted" style="font-size:13px;margin:6px 0 10px">Le quota compte les événements <b>actifs en même temps</b> : un événement passé libère sa place. {% if cert %}Ton certificat te donne le prix partenaire.{% else %}Prix partenaire avec le certificat <a href="{% url 'academy_home' %}">Miel Academy</a>.{% endif %}</p>
+      <form method="post" action="{% url 'pro_request' %}" class="grid" style="gap:10px">{% csrf_token %}
+        {% for p in plans %}
+        <label class="offer-plan{% if acc.plan == p.key and active %} sug{% endif %}" style="cursor:pointer">
+          <input type="radio" name="plan" value="{{ p.key }}" {% if forloop.first %}checked{% endif %} style="accent-color:#e9a83b;width:20px;height:20px">
+          <span style="flex:1;min-width:150px"><b>{{ p.name }}</b><br><span class="muted" style="font-size:12.5px">{{ p.quota }} événements actifs · tous les services du Mariage Complet</span></span>
+          <span style="text-align:right"><b style="font-size:18px;color:var(--honey)">{{ p.month|floatformat:0 }} € / mois</b><br><span class="muted" style="font-size:12px">{% if cert %}au lieu de {{ p.standard|floatformat:0 }} €{% else %}{{ p.certified|floatformat:0 }} € si certifié{% endif %}</span></span>
+        </label>
+        {% endfor %}
+        <div class="row" style="gap:8px">
+          <label class="check-row"><input type="radio" name="billing" value="month" checked> Mensuel</label>
+          <label class="check-row"><input type="radio" name="billing" value="year"> Annuel : 2 mois offerts</label>
+        </div>
+        {% if not acc.company %}<input class="inp" name="company" placeholder="Nom de ton entreprise (facultatif)">{% endif %}
+        <button class="btn gold" type="submit">{% if active %}Changer de formule{% else %}Demander Miel Pro{% endif %}</button>
+        {% if not demo %}<p class="muted" style="font-size:12.5px;margin:0">Le paiement en ligne arrive bientôt : ta demande est enregistrée et l'équipe Miel te contacte. Le compte s'active dès que le paiement est confirmé.</p>{% endif %}
+      </form>
+    </div>
+
+    <div class="card">
+      <h2 style="font-size:26px">🎨 Ta marque</h2>
+      <p class="muted" style="font-size:13px;margin:6px 0 10px">Ton logo et ton nom apparaissent en bas des invitations, du site et du mur de tes événements Pro.</p>
+      <form method="post" action="{% url 'pro_brand' %}" enctype="multipart/form-data" class="grid" style="gap:10px">{% csrf_token %}
+        <input class="inp" name="company" value="{{ acc.company|default:'' }}" placeholder="Nom de ton entreprise">
+        {% if acc.logo %}<div class="row"><img src="{{ acc.logo.url }}" alt="Logo" style="max-height:48px;max-width:160px;object-fit:contain;background:#fff;border-radius:8px;padding:4px"><label class="check-row"><input type="checkbox" name="remove_logo" value="1"> Retirer le logo</label></div>{% endif %}
+        <label class="btn sm">📷 {% if acc.logo %}Changer{% else %}Ajouter{% endif %} le logo<input type="file" name="logo" accept="image/*" hidden onchange="this.form.submit()"></label>
+        <button class="btn sm gold" type="submit">Enregistrer</button>
+      </form>
+    </div>
+
+    <div class="card" style="grid-column:1/-1">
+      <h2 style="font-size:26px">🗂 Tous mes événements</h2>
+      {% if not active %}<p class="muted" style="font-size:13px">Avec Miel Pro, tes événements passent sur ton compte : toutes les fonctions, sans limite d'invités.</p>{% endif %}
+      <div class="grid" style="gap:8px;margin-top:10px">
+        {% for r in events %}
+        <div class="row pro-ev" style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;gap:10px">
+          <span style="flex:1 1 200px"><b>{{ r.event.title|tr:'fr' }}</b> <span class="pill">{{ r.event.get_type_display }}</span><br>
+            <span class="muted" style="font-size:12.5px">{% if r.event.date %}{{ r.event.date|date:"d/m/Y" }}{% else %}Date à définir{% endif %} · {{ r.offer }}{% if r.days_left is not None %} ({{ r.days_left }} j){% endif %} · {{ r.used }}{% if r.limit is not None %} / {{ r.limit }}{% endif %} pers.{% if r.read_only %} · <span style="color:var(--bad)">lecture seule</span>{% endif %}</span></span>
+          <a class="btn sm" href="{% url 'panel' r.event.slug %}">Ouvrir</a>
+          {% if active and r.event.offer != 'pro' %}<form method="post" action="{% url 'pro_attach' r.event.slug %}">{% csrf_token %}<button class="btn sm gold" {% if not room %}disabled title="Quota atteint"{% endif %}>Rattacher à Pro</button></form>{% endif %}
+          {% if r.event.offer == 'pro' %}
+            {% if r.client %}<button class="btn sm" type="button" data-copy="{{ request.scheme }}://{{ request.get_host }}{% url 'client_view' r.client %}">🔗 Copier l'accès client</button>
+            {% else %}<form method="post" action="{% url 'pro_client' r.event.slug %}">{% csrf_token %}<button class="btn sm">🔗 Créer l'accès client</button></form>{% endif %}
+          {% endif %}
+        </div>
+        {% empty %}<p class="muted">Aucun événement pour l'instant.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+<script>document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.copy).then(()=>Miel.toast('Lien copié ✦'))})</script>
+{% endblock %}

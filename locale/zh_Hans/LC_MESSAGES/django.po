@@ -22,6 +22,9 @@ msgstr "关闭"
 msgid "Si rien n'apparaît, le direct n'a peut-être pas encore commencé."
 msgstr "如果没有画面，直播可能还没有开始。"
 
+msgid "Organisé par"
+msgstr "策划："
+
 msgid "Annuler"
 msgstr "撤销"
 

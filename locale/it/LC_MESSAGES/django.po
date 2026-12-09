@@ -22,6 +22,9 @@ msgstr "Chiudi"
 msgid "Si rien n'apparaît, le direct n'a peut-être pas encore commencé."
 msgstr "Se non appare nulla, la diretta potrebbe non essere ancora iniziata."
 
+msgid "Organisé par"
+msgstr "Organizzato da"
+
 msgid "Annuler"
 msgstr "Annulla"
 

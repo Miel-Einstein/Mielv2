@@ -261,7 +261,9 @@ def event_create(request):
     etype = request.POST.get("type") if request.POST.get("type") in EventType.values else EventType.MARIAGE
     title = (request.POST.get("title") or "").strip() or "Mon événement"
     services = ["carte", "cadeaux", "tables", "alerter", "mur", "moments"] + (["site"] if etype == "mariage" else [])
-    event = Event.objects.create(owner=request.user, type=etype, title={"fr": title}, subtitle={"fr": ""},
+    from events.services import pro as pro_svc
+    offer = "pro" if pro_svc.room_left(request.user) > 0 else "essai"
+    event = Event.objects.create(owner=request.user, type=etype, title={"fr": title}, subtitle={"fr": ""}, offer=offer,
                                  languages=["fr"], services=services, kids_table=etype in ("mariage", "bapteme"))
     seed_event_defaults(event)
     return redirect("bot", slug=event.slug)
@@ -372,6 +374,8 @@ def guest_render(request, template, event, ctx=None):
                "start_ms": S.event_data(event)["start_ms"], "title": event.title_in(lang)}}
     from events.services.live import live_embed
     context["live_embed"] = live_embed(event.live_url)
+    from events.services import pro as pro_svc
+    context["pro_brand"] = pro_svc.brand(event)
     context.update(ctx or {})
     context["site_bg_css"] = site_bg_css(event, template)
     context["page_theme"] = theme_of(event.owner)

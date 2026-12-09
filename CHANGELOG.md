@@ -9,6 +9,15 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.14.0 — 2026-12-09
+- Miel Pro : espace `/app/pro/` avec formules Pro 5 et Pro 12 (19 € / 39 € par mois pour les partenaires certifiés, 39 € / 69 € sinon, annuel = 2 mois offerts), quota d'événements actifs en même temps, tableau de tous les événements, « Rattacher à Pro ».
+- Marque du pro (nom et logo) en bas des invitations, du site et du mur de ses événements Pro.
+- Accès client : lien privé en lecture seule (réponses, personnes confirmées, préparatifs, liens), sans compte.
+- Miel Academy : 6 modules (vidéo à venir, texte, exercice, quiz de 5 questions réussi à 80 %), progression, certificat PDF « Partenaire Miel certifié » valable 2 ans avec QR code et page de vérification publique. Prix : 79 €, ou 39 € jusqu'au 25 mars 2027.
+- Le certificat est présenté clairement comme une certification de l'outil Miel, pas un diplôme officiel.
+- Admin : Comptes Pro (activer / prolonger), Inscriptions Academy (marquer payé), Progression, Certificats. Pas encore de paiement en ligne.
+- Menu : « Mes événements », « Miel Pro », « Academy ». Migration 0022.
+
 ## v1.13.0 — 2026-12-09
 - Offres : chaque nouvel événement commence par un essai gratuit de 5 jours pour 5 personnes, sans carte bancaire.
 - Barre d'essai dans le panneau : temps restant, places utilisées, bouton « 💎 Voir les offres ».

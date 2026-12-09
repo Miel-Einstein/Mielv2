@@ -30,7 +30,7 @@
     </nav>
     <a class="badge-arr" href="{% url 'panel' event.slug %}" id="arrBadge" title="Invités arrivés"><i></i><span>…</span></a>
     {% else %}
-    <nav class="tabs"></nav>
+    <nav class="tabs" aria-label="Navigation">{% if user.is_authenticated %}<a href="{% url 'home' %}" class="{% if page == 'home' or not page %}on{% endif %}">🗂 <span>Mes événements</span></a><a href="{% url 'pro_home' %}" class="{% if page == 'pro' %}on{% endif %}">💼 Miel Pro</a><a href="{% url 'academy_home' %}" class="{% if page == 'academy' %}on{% endif %}">🎓 Academy</a>{% endif %}</nav>
     {% endif %}
     {% if user.is_authenticated %}<button type="button" class="btn sm ghost notif-btn" id="notifBtn" title="Notifications" aria-label="Notifications">🔔<span class="notif-badge" id="notifBadge" hidden></span></button><button type="button" class="btn sm ghost" id="themeBtn" title="Préférences" aria-label="Préférences">🎨</button><form method="post" action="{% url 'logout' %}" style="margin:0">{% csrf_token %}<button class="btn sm ghost" type="submit">Déconnexion</button></form>{% endif %}
   </header>

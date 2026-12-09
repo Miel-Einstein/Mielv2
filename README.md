@@ -134,6 +134,19 @@ Tout est dans `events/services/offers.py` (prix, limites, fonctions premium).
   `MIEL_DEMO_PAYMENTS=1` dans `.env` active les achats tout de suite (démonstration ; activé par défaut si `DEBUG=1`).
 - Les événements créés avant la v1.13.0 passent en offre **Bêta** : tout reste ouvert, sans limite.
 
+## Miel Pro et Miel Academy
+
+- **Miel Pro** (`/app/pro/`) : Pro 5 et Pro 12, au mois ou à l'année (2 mois offerts). 19 € / 39 € par mois pour les partenaires
+  certifiés, 39 € / 69 € sinon. Le quota compte les événements **actifs en même temps** (un événement passé depuis plus d'un jour libère sa place).
+  Les nouveaux événements d'un pro passent sur son compte (offre `pro`) tant qu'il reste de la place ; « Rattacher à Pro » pour un événement existant.
+  Logo et nom sur les pages invités ; lien **accès client** (`/client/<jeton>/`) en lecture seule, sans compte.
+  Compte arrêté ou expiré : ses événements Pro passent en lecture seule (rien n'est supprimé).
+- **Miel Academy** (`/academie/`) : vendue à part, 79 €, ou 39 € jusqu'au 25 mars 2027 inclus. 6 modules (contenu dans
+  `events/academy_content.py` : ajouter les liens des vidéos dans le champ `video`), quiz réussi à 80 %, certificat PDF
+  « Partenaire Miel certifié » valable 2 ans, vérifiable sur `/certificat/<numéro>/`. Certification de l'outil, pas un diplôme officiel.
+- **Paiement** : comme les offres, pas encore de paiement en ligne. Dans l'admin : **Comptes Pro** → « Activer / prolonger »,
+  **Inscriptions Academy** → « Marquer payé ». Suivi : **Progression Academy**, **Certificats**.
+
 ## Tâches de fond (planificateur intégré)
 
 Les tâches de fond de Miel sont déclarées dans `events/scheduler.py` :

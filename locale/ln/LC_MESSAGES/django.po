@@ -19,6 +19,9 @@ msgstr "Kokanga"
 msgid "Si rien n'apparaît, le direct n'a peut-être pas encore commencé."
 msgstr "Soki eloko ebimi te, live ekoki kozala naino ebandi te."
 
+msgid "Organisé par"
+msgstr "Ebongisami na"
+
 msgid "Télécharger ma carte"
 msgstr "Kitisa karte na ngai"
 

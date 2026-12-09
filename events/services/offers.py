@@ -39,6 +39,7 @@ PLANS = {
     "mariage_prestige": {"name": "Mariage Prestige", "price": 21900, "people": None, "features": ALL},
     "entreprise": {"name": "Entreprise", "price": 4900, "people": 200, "features": ALL},
     "beta": {"name": "Bêta", "price": 0, "people": None, "features": ALL},
+    "pro": {"name": "Miel Pro", "price": 0, "people": None, "features": ALL},
 }
 BUYABLE = ["fete", "grande_fete", "mariage_essentiel", "mariage_complet", "mariage_prestige", "entreprise"]
 # Forfaits proposés en premier selon le type d'événement
@@ -66,7 +67,10 @@ def trial_active(event, now=None):
 
 
 def read_only(event, now=None):
-    """Essai terminé sans forfait : on peut tout regarder, plus rien modifier."""
+    """Essai terminé sans forfait (ou compte Pro arrêté) : on peut tout regarder, plus rien modifier."""
+    if event.offer == "pro":
+        from events.services import pro
+        return not pro.is_pro(event.owner)
     return is_trial(event) and not trial_active(event, now)
 
 
@@ -103,7 +107,7 @@ def can_buy(event, kind):
             return False
         if event.offer in BUYABLE and PLANS[plan]["price"] <= PLANS[event.offer]["price"]:
             return False  # on ne redescend pas
-        return event.offer != "beta"
+        return event.offer not in ("beta", "pro")
     if kind.startswith("extra:"):
         x = kind[6:]
         if x not in EXTRAS:
