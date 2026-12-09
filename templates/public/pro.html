@@ -1,0 +1,12 @@
+{% extends "public/base_public.html" %}
+{% block main %}
+<section class="pub-hero small"><div class="pub-wrap narrow"><h1>{{ T.h1 }}</h1><p class="pub-lead">{{ T.intro }}</p><div class="pub-ctas"><a class="pub-btn lg" href="{{ signup_url }}?pro=1">{{ C.cta }}</a></div></div></section>
+<section class="pub-sec alt">
+  <div class="pub-wrap">
+    <div class="pub-grid g2">{% for name, price, text in T.plans %}<div class="pub-price{% if forloop.first %} hl{% endif %}"><h3>{{ name }}</h3><p class="pub-amount">{{ price }}</p><p>{{ text }}</p></div>{% endfor %}</div>
+    <p class="pub-note">{{ T.annual }}</p>
+    <ul class="pub-checks">{% for f in T.features %}<li>{{ f }}</li>{% endfor %}</ul>
+  </div>
+</section>
+<section class="pub-sec band"><div class="pub-wrap pub-two"><div><h2 class="left">{{ T.academy_h }}</h2><p class="pub-p">{{ T.academy_p }}</p></div><div class="pub-price hl"><h3>{{ T.academy_h }}</h3><p class="pub-amount small">{{ academy_price }}</p><a class="pub-btn dark" href="{{ signup_url }}?pro=1">{{ T.academy_cta }}</a></div></div></section>
+{% endblock %}

@@ -1,7 +1,11 @@
 from django.contrib.auth import views as auth_views
-from django.urls import path
+from django.urls import path, re_path
 
-from events import views, views_api as api
+from events import views, views_api as api, views_public as pub
+from events.languages import CODES
+from events.public_content import PAGES
+
+LANG_RE = "|".join(CODES)
 
 urlpatterns = [
     # comptes
@@ -16,7 +20,9 @@ urlpatterns = [
     path("mot-de-passe/<uidb64>/<token>/", auth_views.PasswordResetConfirmView.as_view(), name="password_reset_confirm"),
     path("mot-de-passe/termine/", auth_views.PasswordResetCompleteView.as_view(), name="password_reset_complete"),
     # organisateur
-    path("", views.home, name="home"),
+    path("", pub.root, name="home"),
+    path("robots.txt", pub.robots_txt),
+    path("sitemap.xml", pub.sitemap_xml),
     path("app/nouveau/", views.event_create, name="event_create"),
     path("app/e/<slug:slug>/supprimer/", views.event_delete, name="event_delete"),
     path("app/e/<slug:slug>/restaurer/", views.event_restore, name="event_restore"),
@@ -96,4 +102,7 @@ urlpatterns = [
     path("api/p/<slug:slug>/media/", api.media_upload),
     path("api/p/<slug:slug>/gifts/", api.public_gifts),
     path("api/p/<slug:slug>/gifts/<int:pk>/reserve/", api.gift_reserve),
+    # vitrine publique (en dernier : /fr/, /fr/mariage/…)
+    re_path(r"^(?P<lang>%s)/$" % LANG_RE, pub.landing, name="public_home"),
+    re_path(r"^(?P<lang>%s)/(?P<slug>%s)/$" % (LANG_RE, "|".join(PAGES)), pub.page, name="public_page"),
 ]

@@ -107,6 +107,19 @@ Telegram : un compte gratuit ne peut joindre que les sites de la liste autorisé
 Si `api.telegram.org` n'y est pas, les envois Telegram échouent ; un compte payant n'a pas cette limite.
 Le webhook se branche avec `python manage.py telegram_setup --url https://TON_NOM.pythonanywhere.com`.
 
+## Vitrine publique et référencement (SEO)
+
+- Pages publiques, une adresse par langue : `/fr/`, `/en/`, `/it/`, `/ln/`, `/zh/`, `/sw/`, `/ja/`, et pour chacune
+  `mariage/`, `anniversaire/`, `bapteme/`, `diner/`, `entreprise/`, `tarifs/`, `pro/`. Textes dans `events/public_content.py`
+  (zh, sw, ja et ln à faire relire). « / » envoie un visiteur vers sa langue, et un organisateur connecté vers son espace.
+- Chaque page a son titre, sa description, ses liens `hreflang` vers les autres langues, l'aperçu pour WhatsApp et
+  Facebook (`static/miel/og-miel.png`) et des données structurées (application, FAQ).
+- `/robots.txt` et `/sitemap.xml` (toutes les pages publiques, dans toutes les langues).
+- **Vie privée** : toutes les autres pages (invitations, site, mur, écran, espace organisateur, connexion) envoient
+  `X-Robots-Tag: noindex, nofollow` (`events.views_public.NoIndexMiddleware`) : Google ne les montrera jamais.
+- Le visiteur choisit la couleur du site (mêmes thèmes que la plateforme), gardée dans son navigateur.
+- À la production : ton propre domaine, puis l'inscrire dans Google Search Console et y envoyer `/sitemap.xml`.
+
 ## Tâches de fond (planificateur intégré)
 
 Les tâches de fond de Miel sont déclarées dans `events/scheduler.py` :

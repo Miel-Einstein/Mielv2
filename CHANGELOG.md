@@ -9,6 +9,12 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.10.0 — 2026-12-09
+- Vie privée : toutes les pages des invités (invitation, site, mur, écran, plan) et l'espace organisateur sont cachés à Google (`X-Robots-Tag: noindex` + balise meta).
+- Vitrine publique en 7 langues : accueil et pages Mariage, Anniversaire, Baptême, Dîner, Entreprise, Tarifs et Pros, avec titres, descriptions, mots-clés dans le texte, `hreflang`, aperçu de partage, données structurées, `robots.txt` et `sitemap.xml`.
+- Reprend la maquette validée : choix des couleurs de la plateforme, phrase « site interactif qui vous guide à chaque étape », continents au lieu des villes.
+- « / » envoie les visiteurs vers la vitrine dans leur langue, et les organisateurs connectés vers leur espace.
+
 ## v1.9.1 — 2026-12-09
 - Étape « Photos sur Telegram » de l'assistant : elle semblait bloquante, car rien ne confirmait la liaison. Nouveau bouton « 🔄 J'ai collé le jeton : vérifier » : le serveur relève tout de suite les messages du bot et affiche le groupe relié, ou explique pourquoi il n'est pas encore arrivé.
 - Si le serveur ne peut pas joindre Telegram (hébergement gratuit de PythonAnywhere), l'étape le dit clairement et propose « Passer cette étape → » ; on peut la refaire plus tard depuis « ☰ Étapes ».

@@ -1037,3 +1037,45 @@ class TelegramCheckTests(TestCase):
         d = r.get("data", r)
         self.assertIs(d["reachable"], True)
         self.assertEqual([c["title"] for c in d["channels"]], ["Famille"])
+
+
+class PublicSiteTests(TestCase):
+    """Vitrine publique indexable ; tout le reste (invitations, mur, espace organisateur) caché à Google."""
+
+    def test_landing_and_pages_all_languages(self):
+        from events.languages import CODES
+        from events.public_content import PAGES
+        for lang in CODES:
+            r = self.client.get(f"/{lang}/")
+            self.assertEqual(r.status_code, 200, lang)
+            self.assertNotIn("X-Robots-Tag", r)
+            self.assertContains(r, f'hreflang="{lang}"')
+            self.assertContains(r, '<meta name="description"')
+            for p in PAGES:
+                r = self.client.get(f"/{lang}/{p}/")
+                self.assertEqual(r.status_code, 200, (lang, p))
+        self.assertContains(self.client.get("/fr/mariage/"), "Faire-part de mariage en ligne")
+        self.assertContains(self.client.get("/it/"), "Inviti digitali")
+
+    def test_root_redirects_visitors_by_language(self):
+        r = self.client.get("/", HTTP_ACCEPT_LANGUAGE="it-IT,it;q=0.9")
+        self.assertRedirects(r, "/it/", fetch_redirect_response=False)
+        u = User.objects.create_user("pub", password="x-pass-123")
+        self.client.force_login(u)
+        self.assertEqual(self.client.get("/").status_code, 200)   # l'espace organisateur
+
+    def test_guest_pages_are_noindex(self):
+        u = User.objects.create_user("org2", password="x-pass-123")
+        ev = Event.objects.create(owner=u, type="mariage", title={"fr": "Amani & Kenji"})
+        for url in (f"/e/{ev.slug}/", f"/e/{ev.slug}/mur/", f"/e/{ev.slug}/ecran/", "/connexion/"):
+            r = self.client.get(url)
+            self.assertEqual(r.get("X-Robots-Tag"), "noindex, nofollow", url)
+
+    def test_robots_and_sitemap(self):
+        r = self.client.get("/robots.txt")
+        self.assertContains(r, "Sitemap:")
+        self.assertNotContains(r, "Disallow: /e/")  # Google doit voir le noindex des invitations
+        r = self.client.get("/sitemap.xml")
+        self.assertContains(r, "/sw/tarifs/")
+        self.assertContains(r, 'hreflang="x-default"')
+        self.assertNotContains(r, "/e/")

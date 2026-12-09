@@ -1,0 +1,58 @@
+{% extends "public/base_public.html" %}
+{% block main %}
+<section class="pub-hero">
+  <div class="pub-wrap pub-hero-in">
+    <div class="pub-hero-txt">
+      <p class="pub-eyebrow">{{ C.eyebrow }}</p>
+      <h1>{{ C.h1 }}</h1>
+      <p class="pub-lead">{{ C.lead }}</p>
+      <p class="pub-guide"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>{{ C.guide }}</p>
+      <div class="pub-ctas"><a class="pub-btn lg" href="{{ signup_url }}">{{ C.cta_free }}</a><a class="pub-btn ghost lg" href="#services">{{ C.how }}</a></div>
+      <p class="pub-small">{{ C.trust_line }}</p>
+    </div>
+    <div class="pub-hero-card" aria-hidden="true">
+      <div class="pub-invite"><p class="pub-mono">A &amp; K</p><p class="pub-inv-sm">· · ·</p><p class="pub-names">Amani &amp; Kenji</p><p class="pub-date">12 · 06 · 2027</p>
+        <div class="pub-chips">{% for a in alternates|slice:":4" %}<span{% if forloop.first %} class="on"{% endif %}>{{ a.lang|upper }}</span>{% endfor %}</div><div class="pub-rsvp">RSVP</div></div>
+    </div>
+  </div>
+</section>
+<section id="types" class="pub-sec alt">
+  <div class="pub-wrap">
+    <h2>{{ C.types_h }}</h2><p class="pub-sub">{{ C.types_lead }}</p>
+    <div class="pub-grid g3">{% for slug, name, text in types %}<a class="pub-card" href="/{{ lang }}/{{ slug }}/"><h3>{{ name }}</h3><p>{{ text }}</p><span class="pub-more">→</span></a>{% endfor %}
+      <a class="pub-card dashed" href="{{ signup_url }}"><h3 class="honey">{{ C.cta }}</h3><p>{{ C.guide }}</p><span class="pub-more">→</span></a>
+    </div>
+  </div>
+</section>
+<section id="services" class="pub-sec">
+  <div class="pub-wrap">
+    <h2>{{ C.services_h }}</h2><p class="pub-sub">{{ C.services_lead }}</p>
+    <div class="pub-grid g4">{% for name, text in services %}<div class="pub-svc"><h3>{{ name }}</h3><p>{{ text }}</p></div>{% endfor %}</div>
+  </div>
+</section>
+<section class="pub-sec band">
+  <div class="pub-wrap pub-two">
+    <div><h2 class="left">{{ C.multi_h }}</h2><p class="pub-p">{{ C.multi_p }}</p></div>
+    <div class="pub-langchips">{% for a in alternates %}<a href="{{ a.href }}" lang="{{ a.lang }}"{% if a.lang == lang %} class="on"{% endif %}>{{ a.name }}</a>{% endfor %}</div>
+  </div>
+</section>
+<section class="pub-sec">
+  <div class="pub-wrap pub-two">
+    <div class="pub-capbox"><p class="pub-eyebrow">{{ C.access_label }}</p><p class="pub-quote">{{ C.access_quote }}</p><div class="pub-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div><h2 class="left">{{ C.access_h }}</h2><p class="pub-p">{{ C.access_p }}</p></div>
+  </div>
+</section>
+<section class="pub-sec alt">
+  <div class="pub-wrap">
+    <h2>{{ C.prices_h }}</h2><p class="pub-sub">{{ C.prices_lead }}</p>
+    <div class="pub-grid g3">{% for name, price, text in price_teaser %}<div class="pub-price{% if forloop.last %} hl{% endif %}"><h3>{{ name }}</h3><p class="pub-amount">{{ price }}</p><p>{{ text }}</p></div>{% endfor %}</div>
+    <p class="pub-center"><a href="/{{ lang }}/tarifs/" class="pub-strong">{{ C.prices_all }} →</a></p>
+  </div>
+</section>
+<section class="pub-sec">
+  <div class="pub-wrap narrow"><h2>{{ C.faq_h }}</h2>
+    {% for q, a in C.faq %}<details class="pub-faq"><summary>{{ q }}</summary><p>{{ a }}</p></details>{% endfor %}
+  </div>
+</section>
+<section class="pub-sec tight"><div class="pub-wrap"><div class="pub-final"><h2>{{ C.final_h }}</h2><p>{{ C.final_p }}</p><a class="pub-btn dark lg" href="{{ signup_url }}">{{ C.cta }}</a></div></div></section>
+{% endblock %}
