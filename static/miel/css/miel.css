@@ -592,3 +592,4 @@ body.bot-open .fab-bubble{display:none}
 .notif-it.new{border-color:var(--honey);background:rgba(233,168,59,.08)}
 .notif-it .tx{font-size:13px;opacity:.85;white-space:pre-line}
 .notif-tg{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;font-size:13.5px}
+.tg-warn{font-size:13.5px;line-height:1.45;color:#ffd27a;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,210,122,.45);background:rgba(255,210,122,.08)}

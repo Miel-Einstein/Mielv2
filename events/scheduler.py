@@ -193,6 +193,8 @@ def _telegram():
         return "Pas de bot configuré"
     if cfg("TELEGRAM_WEBHOOK_SECRET"):
         return "Webhook actif : rien à relever"
+    if not telegram_link.probe():
+        return "Telegram injoignable depuis ce serveur (hébergement gratuit ?)"
     row = _model().objects.get(name="telegram_poll")
     offset = (row.state or {}).get("offset")
     new = telegram_link.poll_once(offset)

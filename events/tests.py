@@ -995,3 +995,45 @@ class OwnerNotificationTests(TestCase):
             telegram_link.handle_update({"message": {"chat": {"id": 1, "type": "private"}, "text": "/start u_" + "a" * 32}})
             self.assertIn("expiré", api.call_args.kwargs["text"])
         self.assertFalse(UserSettings.objects.filter(telegram_chat_id="1").exists())
+
+
+class TelegramCheckTests(TestCase):
+    """Étape Telegram : « Vérifier » relève tout de suite, et dit quand Telegram est injoignable."""
+
+    def setUp(self):
+        from unittest import mock
+        self.mock = mock
+        self.u = User.objects.create_user("tgc", password="x-pass-123")
+        self.ev = Event.objects.create(owner=self.u, type="anniversaire", title={"fr": "Fête"})
+        self.client.force_login(self.u)
+        from django.core.cache import cache
+        cache.clear()
+
+    def post_check(self):
+        return self.client.post(f"/api/e/{self.ev.slug}/telegram/", data={"check": True}, content_type="application/json").json()
+
+    def test_unreachable_is_reported(self):
+        import requests
+        from events.services import telegram_link
+        with self.mock.patch.object(telegram_link, "cfg", lambda k: "123:abc" if k == "TELEGRAM_BOT_TOKEN" else ""), \
+             self.mock.patch("events.views_api.cfg", lambda k: "123:abc" if k == "TELEGRAM_BOT_TOKEN" else ""), \
+             self.mock.patch.object(telegram_link.requests, "get", side_effect=requests.ConnectionError("proxy 403")):
+            r = self.post_check()
+        d = r.get("data", r)
+        self.assertIs(d["reachable"], False)
+        self.assertEqual(d["channels"], [])
+
+    def test_check_links_group_immediately(self):
+        from events.services import telegram_link
+        token = self.client.get(f"/api/e/{self.ev.slug}/telegram/").json()
+        token = token.get("data", token)["token"]
+        upd = {"result": [{"update_id": 7, "message": {"message_id": 1, "chat": {"id": -100, "type": "group", "title": "Famille"}, "text": token}}]}
+        ok = self.mock.Mock(ok=True)
+        with self.mock.patch.object(telegram_link, "cfg", lambda k: "123:abc" if k == "TELEGRAM_BOT_TOKEN" else ""), \
+             self.mock.patch("events.views_api.cfg", lambda k: "123:abc" if k == "TELEGRAM_BOT_TOKEN" else ""), \
+             self.mock.patch.object(telegram_link.requests, "get", return_value=ok), \
+             self.mock.patch.object(telegram_link, "api", side_effect=lambda m, **k: upd if m == "getUpdates" else {}):
+            r = self.post_check()
+        d = r.get("data", r)
+        self.assertIs(d["reachable"], True)
+        self.assertEqual([c["title"] for c in d["channels"]], ["Famille"])

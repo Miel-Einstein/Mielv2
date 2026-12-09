@@ -450,7 +450,10 @@ def telegram_payload(event):
     from events.services.telegram_link import ensure_token
     token = ensure_token(event)
     bot = cfg("TELEGRAM_BOT_USERNAME")
+    from django.core.cache import cache
+    from events.services.telegram_link import REACH_KEY
     return {"token": token, "bot": bot, "configured": bool(cfg("TELEGRAM_BOT_TOKEN")),
+            "reachable": cache.get(REACH_KEY) if cfg("TELEGRAM_BOT_TOKEN") else None,
             "group_link": f"https://t.me/{bot}?startgroup={token}" if bot else "",
             "channel_link": f"https://t.me/{bot}?startchannel&admin=post_messages+delete_messages" if bot else "",
             "channels": [{"id": c.id, "title": c.title, "kind": c.kind, "active": c.active} for c in event.telegram_channels.all()]}
@@ -460,9 +463,13 @@ def telegram_payload(event):
 @owner_api
 def telegram(request, event):
     """GET : jeton et groupes reliés. POST {"regenerate": true} : nouveau jeton (l'ancien ne marche plus)."""
-    if request.method == "POST" and body(request).get("regenerate"):
+    d = body(request) if request.method == "POST" else {}
+    if d.get("regenerate"):
         from events.services.telegram_link import regenerate_token
         regenerate_token(event)
+    if d.get("check"):  # « J'ai collé le jeton » : on relève tout de suite
+        from events.services.telegram_link import check_now
+        check_now()
     return ok(telegram_payload(event))
 
 

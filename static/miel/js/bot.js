@@ -219,24 +219,38 @@
         b.querySelector('[data-a=add]').onclick = async () => { const ti = readLang('mt', b); if (!Object.keys(ti).length) return toast('Donne un titre au moment'); const fd = new FormData(); fd.append('title', JSON.stringify(ti)); fd.append('message', JSON.stringify(ti)); fd.append('kind', $('#mo-ty').value); fd.append('duration', $('#mo-du').value); fd.append('effect', $('#mo-ef').value); if ($('#mo-at').value) fd.append('scheduled_at', $('#mo-at').value); if ($('#mo-ph').files[0]) fd.append('photo', $('#mo-ph').files[0]); try { EV.moments = await api(BASE + 'moments/', { method: 'POST', form: fd }); render(); } catch (e) { toast(e.message); } };
         b.querySelector('[data-a=ok]').onclick = () => answer(EV.moments.length + ' moment(s) fort(s) prêts'); } },
     { id: 'telegram', label: 'Photos sur Telegram', show: () => has('mur'), ask: () => "Les photos et vidéos que tes invités envoient depuis le mur des vœux peuvent arriver <b>en direct dans ton groupe ou ton canal Telegram</b> ✈️ Relie-le en 3 gestes, c'est gratuit.",
-      ui: b => { let T = null;
-        const load = async () => { try { T = await api(BASE + 'telegram/'); } catch (e) { return toast(e.message); } draw(); };
+      ui: b => { let T = null, checking = false, tried = false;
+        const load = async () => { try { T = await api(BASE + 'telegram/'); } catch (e) { return toast(e.message); } draw(); if (T.configured && T.reachable == null) check(true); };
+        // « J'ai collé le jeton » : le serveur relève tout de suite les messages du bot et dit s'il peut joindre Telegram
+        const check = async quiet => { if (checking) return; checking = true; if (!quiet) draw();
+          const before = T ? T.channels.filter(c => c.active).length : 0;
+          try { T = await api(BASE + 'telegram/', { method: 'POST', json: { check: true } }); } catch (e) { if (!quiet) toast(e.message); }
+          checking = false; if (!quiet) tried = true; draw();
+          if (quiet) return;
+          const now = T.channels.filter(c => c.active).length;
+          if (now > before) toast('Groupe relié ✦');
+          else if (T.reachable === false) toast('Telegram est injoignable depuis le serveur pour l\'instant.');
+          else toast('Miel n\'a pas encore reçu le jeton. Vérifie que le bot est bien dans le groupe, puis réessaie.'); };
         const draw = () => { if (!b.isConnected) return;
-          const list = T.channels.filter(c => c.active);
+          const list = T.channels.filter(c => c.active), blocked = T.configured && T.reachable === false;
           b.innerHTML = '<div class="grid" style="text-align:left;gap:10px">' +
             (list.length ? '<div class="tg-groups"><b>✈️ Groupes connectés (' + list.length + ')</b><div>' + list.map(c => '<span class="tg-badge" translate="no">' + (c.kind === 'channel' ? '📢 ' : '👥 ') + esc(c.title) + ' <button type="button" class="tg-x" data-del="' + c.id + '" aria-label="Retirer">✕</button></span>').join('') + '</div></div>' : '<div class="hint">Aucun groupe relié pour le moment.</div>') +
-            (T.configured ? '' : '<div class="hint" style="color:#ffd27a">⚠️ Le bot Telegram de Miel n\'est pas encore configuré sur le serveur : la liaison marchera dès qu\'il le sera.</div>') +
+            (T.configured ? '' : '<div class="tg-warn">⚠️ Le bot Telegram de Miel n\'est pas encore configuré sur le serveur : tu peux passer cette étape, la liaison marchera dès qu\'il le sera.</div>') +
+            (blocked ? '<div class="tg-warn">⚠️ Pour l\'instant, le serveur de Miel ne peut pas joindre Telegram (l\'hébergement gratuit le bloque) : le bot ne verra pas ton jeton. Passe cette étape ; tu pourras la refaire plus tard depuis « ☰ Étapes ».</div>' : '') +
             '<ol class="tg-steps"><li>' + (T.bot ? 'Ajoute <b translate="no">@' + esc(T.bot) + '</b> à ton groupe Telegram, ou comme administrateur de ton canal.' : 'Ajoute le bot Miel à ton groupe Telegram, ou comme administrateur de ton canal.') + '</li><li>Colle ce jeton dans le groupe ou le canal :</li></ol>' +
             '<div class="tg-token" translate="no">' + esc(T.token) + '</div>' +
             '<div class="row center"><button type="button" class="btn sm gold" data-a="copy">📋 Copier le jeton</button>' + (T.group_link ? '<a class="btn sm" href="' + esc(T.group_link) + '" target="_blank" rel="noopener">➕ Ajouter Miel à un groupe</a>' : '') + '</div>' +
-            '<ol class="tg-steps" start="3"><li>Miel répond « ✅ Ce groupe est relié » et efface le jeton. Ton groupe apparaît ici tout de suite.</li></ol>' +
-            '<div class="row center"><button type="button" class="btn sm ghost" data-a="new">↻ Nouveau jeton</button><button type="button" class="btn gold" data-a="ok">' + (list.length ? 'Valider' : 'Plus tard') + '</button></div></div>';
+            '<ol class="tg-steps" start="3"><li>Reviens ici et touche « Vérifier » : ton groupe apparaît, et Miel répond « ✅ Ce groupe est relié » dans Telegram.</li></ol>' +
+            '<div class="row center"><button type="button" class="btn sm" data-a="check"' + (checking || !T.configured ? ' disabled' : '') + '>' + (checking ? '⏳ Vérification…' : '🔄 J\'ai collé le jeton : vérifier') + '</button></div>' +
+            (tried && !list.length && !blocked && !checking ? '<div class="hint">Pas encore reçu. Dans un groupe, le bot doit être membre ; dans un canal, administrateur. Le lien « Ajouter Miel à un groupe » marche toujours.</div>' : '') +
+            '<div class="row center"><button type="button" class="btn sm ghost" data-a="new">↻ Nouveau jeton</button><button type="button" class="btn gold" data-a="ok">' + (list.length ? 'Valider ✓' : 'Passer cette étape →') + '</button></div></div>';
           b.querySelector('[data-a=copy]').onclick = async () => { try { await navigator.clipboard.writeText(T.token); toast('Jeton copié ✦'); } catch (e) { toast('Sélectionne le jeton et copie-le'); } };
+          b.querySelector('[data-a=check]').onclick = () => check(false);
           b.querySelector('[data-a=new]').onclick = async () => { if (!confirmNew) { confirmNew = true; toast('L\'ancien jeton ne marchera plus. Touche encore pour confirmer.'); setTimeout(() => confirmNew = false, 4000); return; } confirmNew = false; T = await api(BASE + 'telegram/', { method: 'POST', json: { regenerate: true } }); draw(); };
           $$('[data-del]', b).forEach(x => x.onclick = async () => { T = await api(BASE + 'telegram/' + x.dataset.del + '/', { method: 'DELETE' }); draw(); });
           b.querySelector('[data-a=ok]').onclick = () => { clearInterval(timer); answer(list.length ? list.length + ' groupe(s) Telegram relié(s)' : 'Plus tard'); }; };
         let confirmNew = false;
-        const timer = setInterval(() => { if (!b.isConnected) return clearInterval(timer); api(BASE + 'telegram/').then(n => { if (JSON.stringify(n.channels) !== JSON.stringify(T && T.channels)) { T = n; draw(); } }).catch(() => {}); }, 4000);
+        const timer = setInterval(() => { if (!b.isConnected) return clearInterval(timer); if (checking) return; api(BASE + 'telegram/').then(n => { if (JSON.stringify(n.channels) !== JSON.stringify(T && T.channels) || n.reachable !== (T && T.reachable)) { T = n; draw(); } }).catch(() => {}); }, 4000);
         load(); } },
     { id: 'partage', label: 'Partage', ask: () => "Dernière étape : partager ton invitation 💌 Par quel moyen veux-tu l'envoyer ?",
       ui: b => { const url = EV.urls.share;

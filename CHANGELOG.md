@@ -9,6 +9,11 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.9.1 — 2026-12-09
+- Étape « Photos sur Telegram » de l'assistant : elle semblait bloquante, car rien ne confirmait la liaison. Nouveau bouton « 🔄 J'ai collé le jeton : vérifier » : le serveur relève tout de suite les messages du bot et affiche le groupe relié, ou explique pourquoi il n'est pas encore arrivé.
+- Si le serveur ne peut pas joindre Telegram (hébergement gratuit de PythonAnywhere), l'étape le dit clairement et propose « Passer cette étape → » ; on peut la refaire plus tard depuis « ☰ Étapes ».
+- Le planificateur ne tente plus la relève Telegram chaque minute quand Telegram est injoignable (vérification gardée 10 minutes).
+
 ## v1.9.0 — 2026-12-07
 - Planificateur intégré à Django (`events/scheduler.py`) : l'Alerter, les moments forts, la corbeille, l'IA et la relève Telegram se lancent tout seuls. Sans thread, donc compatible PythonAnywhere gratuit : les visites du site déclenchent les tâches dues juste après l'envoi de la page. Sur un hébergement avec processus permanent : `run_scheduler`.
 - Admin → « Tâches planifiées » : dernier passage, résultat, prochain passage, activer/désactiver, « ▶ Lancer maintenant ».

@@ -169,6 +169,42 @@ def handle_update(update):
     return ch
 
 
+REACH_KEY = "miel-telegram-reachable"
+
+
+def probe(force=False):
+    """Le serveur peut-il joindre Telegram ? True / False, ou None si aucun bot n'est configuré.
+
+    Sur l'offre gratuite de PythonAnywhere, api.telegram.org est bloqué : la liaison ne peut pas se faire.
+    Le résultat est gardé 10 minutes pour ne pas ralentir les pages."""
+    from django.core.cache import cache
+    if not cfg("TELEGRAM_BOT_TOKEN"):
+        return None
+    v = None if force else cache.get(REACH_KEY)
+    if v is None:
+        try:
+            r = requests.get(f"https://api.telegram.org/bot{cfg('TELEGRAM_BOT_TOKEN')}/getMe", timeout=6)
+            v = bool(r.ok)
+        except requests.RequestException as exc:
+            log.warning("Telegram injoignable : %s", redact(exc))
+            v = False
+        cache.set(REACH_KEY, v, 600)
+    return v
+
+
+def check_now():
+    """Bouton « Vérifier » : relève tout de suite les messages reçus par le bot (sans attendre le planificateur)."""
+    from events.models import ScheduledJob
+    if not probe(force=True):
+        return False
+    row = ScheduledJob.objects.filter(name="telegram_poll").first()
+    offset = (row.state or {}).get("offset") if row else None
+    new = poll_once(offset)
+    if row and new and new != offset:
+        ScheduledJob.objects.filter(name="telegram_poll").update(state={"offset": new})
+    return True
+
+
 def poll_once(offset=None, timeout=0):
     """Relève les mises à jour (si aucun webhook n'est configuré). Renvoie le prochain offset."""
     data = {"timeout": timeout, "allowed_updates": '["message","channel_post","edited_message","edited_channel_post","my_chat_member"]'}
