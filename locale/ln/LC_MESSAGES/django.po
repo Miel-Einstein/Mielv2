@@ -7,6 +7,18 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "Suivre en direct"
+msgstr "Landa na mbala moko"
+
+msgid "En direct"
+msgstr "Na mbala moko"
+
+msgid "Fermer"
+msgstr "Kokanga"
+
+msgid "Si rien n'apparaît, le direct n'a peut-être pas encore commencé."
+msgstr "Soki eloko ebimi te, live ekoki kozala naino ebandi te."
+
 msgid "Télécharger ma carte"
 msgstr "Kitisa karte na ngai"
 
@@ -21,9 +33,6 @@ msgstr "Ezali kobongisama…"
 
 msgid "Votre prénom et nom"
 msgstr "Nkombo na yo"
-
-msgid "Fermer"
-msgstr "Kanga"
 
 msgid "Nom"
 msgstr "Nkombo"
@@ -51,6 +60,12 @@ msgstr "Allergie to ndenge ya kolya (ezali ya makasi te)"
 
 msgid "Autre besoin (facultatif)"
 msgstr "Posa mosusu (ezali ya makasi te)"
+
+msgid "Lancer la musique"
+msgstr "Bandá miziki"
+
+msgid "Direct"
+msgstr "Live"
 
 msgid "Sous-titres"
 msgstr "Ba sous-titre"

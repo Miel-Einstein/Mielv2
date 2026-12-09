@@ -10,6 +10,18 @@ msgstr ""
 msgid "Langue"
 msgstr "言語"
 
+msgid "Suivre en direct"
+msgstr "ライブで見る"
+
+msgid "En direct"
+msgstr "ライブ配信"
+
+msgid "Fermer"
+msgstr "閉じる"
+
+msgid "Si rien n'apparaît, le direct n'a peut-être pas encore commencé."
+msgstr "何も表示されない場合は、ライブ配信がまだ始まっていない可能性があります。"
+
 msgid "Annuler"
 msgstr "元に戻す"
 
@@ -146,9 +158,6 @@ msgstr "✅ 到着しました"
 
 msgid "💬 Laisser un vœu"
 msgstr "💬 メッセージを書く"
-
-msgid "Fermer"
-msgstr "閉じる"
 
 msgid "Votre place vous attend 💛"
 msgstr "お席でお待ちしています 💛"
@@ -352,6 +361,12 @@ msgstr "スキップ"
 
 msgid "Le prénom est obligatoire"
 msgstr "名前は必須です"
+
+msgid "Lancer la musique"
+msgstr "音楽を再生"
+
+msgid "Direct"
+msgstr "ライブ"
 
 msgid "Sous-titres"
 msgstr "字幕"

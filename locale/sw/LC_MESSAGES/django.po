@@ -10,6 +10,18 @@ msgstr ""
 msgid "Langue"
 msgstr "Lugha"
 
+msgid "Suivre en direct"
+msgstr "Tazama mubashara"
+
+msgid "En direct"
+msgstr "Mubashara"
+
+msgid "Fermer"
+msgstr "Funga"
+
+msgid "Si rien n'apparaît, le direct n'a peut-être pas encore commencé."
+msgstr "Kama hakuna kinachoonekana, huenda mubashara bado haujaanza."
+
 msgid "Annuler"
 msgstr "Tendua"
 
@@ -148,9 +160,6 @@ msgstr "✅ Nimefika"
 
 msgid "💬 Laisser un vœu"
 msgstr "💬 Acha salamu"
-
-msgid "Fermer"
-msgstr "Funga"
 
 msgid "Votre place vous attend 💛"
 msgstr "Kiti chako kinakusubiri 💛"
@@ -354,6 +363,12 @@ msgstr "Ruka"
 
 msgid "Le prénom est obligatoire"
 msgstr "Jina la kwanza linahitajika"
+
+msgid "Lancer la musique"
+msgstr "Anzisha muziki"
+
+msgid "Direct"
+msgstr "Mubashara"
 
 msgid "Sous-titres"
 msgstr "Manukuu"

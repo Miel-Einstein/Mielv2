@@ -601,3 +601,16 @@ body.bot-open .fab-bubble{display:none}
 .al-tag{font-size:11.5px;color:var(--muted);padding:3px 8px;border-radius:999px;background:var(--surface-3)}
 .check-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}
 .check-row input{width:18px;height:18px;accent-color:var(--honey)}
+
+/* Direct vidéo et musique (pages invités, écran géant) */
+.live-pill{position:fixed;left:16px;bottom:16px;z-index:60;min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--cream);font:inherit;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.35);cursor:pointer}
+.live-dlg{width:min(960px,94vw);padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--cream)}
+.live-dlg::backdrop{background:rgba(0,0,0,.7)}
+.live-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.live-frame{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
+.live-frame iframe,.tv-live iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.live-note{font-size:12.5px;margin:8px 0 0}
+.tv-live{position:relative;aspect-ratio:16/9;width:min(100%,calc(50vh*16/9));border-radius:18px;overflow:hidden;background:#000;margin:10px auto}
+.tv.with-live .big-wish{font-size:clamp(18px,2.2vw,34px)}
+.tv-song{position:fixed;right:16px;bottom:16px;width:220px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;opacity:.85;z-index:5}
+.tv-song iframe{width:100%;height:100%;border:0}

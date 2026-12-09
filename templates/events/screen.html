@@ -1,12 +1,14 @@
 {% extends "base_guest.html" %}{% load i18n miel %}
-{% block top %}{% endblock %}
+{% block top %}{% endblock %}{% block live %}{% endblock %}
 {% block main %}
 <div class="fw-layer" id="fwLayer" aria-hidden="true"></div>
 <div class="tv full" id="tv">
   <div class="row" style="justify-content:space-between;align-items:flex-start">
     <div><div class="muted" style="letter-spacing:.3em;text-transform:uppercase;font-size:12px">{% translate "Mur des vœux" %}</div><h1>{{ event.title|tr:lang }}</h1></div>
-    <div class="row" style="gap:8px;justify-content:flex-end"><button class="btn sm" id="capBtn" type="button" aria-pressed="false">💬 {% translate "Sous-titres" %}</button><button class="btn sm" id="vizBtn" type="button" aria-pressed="false">🎵 {% translate "Musique en visuel" %}</button><button class="btn sm" id="floatBtn" type="button" aria-pressed="false">💫 {% translate "Vœux flottants" %}</button><button class="btn sm" id="fsBtn" type="button">⛶ {% translate "Plein écran" %}</button></div>
+    <div class="row" style="gap:8px;justify-content:flex-end">{% if song.audio or song.youtube %}<button class="btn sm" id="songBtn" type="button" aria-pressed="false" title="{{ song.title }}">🎶 {% translate "Lancer la musique" %}</button>{% endif %}{% if live_screen %}<button class="btn sm" id="liveBtn" type="button" aria-pressed="false">📡 {% translate "Direct" %}</button>{% endif %}<button class="btn sm" id="capBtn" type="button" aria-pressed="false">💬 {% translate "Sous-titres" %}</button><button class="btn sm" id="vizBtn" type="button" aria-pressed="false">🎵 {% translate "Musique en visuel" %}</button><button class="btn sm" id="floatBtn" type="button" aria-pressed="false">💫 {% translate "Vœux flottants" %}</button><button class="btn sm" id="fsBtn" type="button">⛶ {% translate "Plein écran" %}</button></div>
   </div>
+  {% if live_screen %}<div class="tv-live" id="tvLive" hidden><iframe id="liveFrame" data-src="{{ live_screen }}" title="{% translate "En direct" %}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe></div>{% endif %}
+  {% if song.audio %}<audio id="songAudio" src="{{ song.audio }}" loop preload="none"></audio>{% elif song.youtube %}<div id="songYt" class="tv-song" hidden></div>{% endif %}
   <div class="big-wish" id="bigWish" aria-live="polite"></div>
   <canvas class="viz" id="viz" hidden aria-hidden="true"></canvas>
   <div class="captions" id="caps" hidden aria-live="polite"><div class="cap-prev" id="capPrev"></div><div class="cap-now" id="capNow"></div><div class="cap-note" id="capNote"></div></div>
@@ -35,6 +37,14 @@
   Miel.on('reaction',p=>{if(p.emoji)Miel.floatEmoji(p.emoji);load()});
   load().then(()=>{show();let on=false;try{on=localStorage.getItem(KEY)==='1'}catch(e){}if(on)setFloat(true)});setInterval(show,6000);setInterval(load,60000);
   Miel.renderQRs();
+  // ---- Direct vidéo : le grand écran affiche le direct (son coupé), les vœux restent à côté
+  const lb=$('#liveBtn');if(lb){const box=$('#tvLive'),fr=$('#liveFrame');lb.onclick=()=>{const on=box.hidden;box.hidden=!on;document.getElementById('tv').classList.toggle('with-live',on);lb.classList.toggle('gold',on);lb.setAttribute('aria-pressed',on);if(on&&!fr.src)fr.src=fr.dataset.src;if(!on)fr.removeAttribute('src')}}
+  // ---- Musique choisie : le navigateur demande un geste pour lancer le son, d'où le bouton
+  const sb=$('#songBtn');if(sb){const au=$('#songAudio'),yt=$('#songYt');let playing=false;
+    const ytId=u=>{const m=(u||'').match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/)([A-Za-z0-9_-]{11})/);return m?m[1]:''};
+    sb.onclick=async()=>{playing=!playing;sb.classList.toggle('gold',playing);sb.setAttribute('aria-pressed',playing);
+      if(au){if(playing){try{await au.play()}catch(e){playing=false;sb.classList.remove('gold');Miel.toast(e.message)}}else au.pause();return}
+      if(yt){if(playing){const id=ytId({{ song.youtube|default:""|to_json }});if(!id){playing=false;return}yt.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&loop=1&playlist='+id+'" allow="autoplay" title="music" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>';yt.hidden=false}else{yt.innerHTML='';yt.hidden=true}}}}
   const LANG="{{ lang }}",OWNER={{ is_owner|yesno:"true,false" }};
   const LOCALES={fr:'fr-FR',en:'en-GB',it:'it-IT',ln:'fr-FR',zh:'zh-CN',sw:'sw-TZ',ja:'ja-JP'};
   const TX={noRec:"{% translate 'Les sous-titres demandent Chrome, Edge ou Safari.' %}",noMic:"{% translate 'Micro inaccessible : autorise-le dans le navigateur.' %}",

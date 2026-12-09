@@ -10,6 +10,18 @@ msgstr ""
 msgid "Langue"
 msgstr "语言"
 
+msgid "Suivre en direct"
+msgstr "观看直播"
+
+msgid "En direct"
+msgstr "直播中"
+
+msgid "Fermer"
+msgstr "关闭"
+
+msgid "Si rien n'apparaît, le direct n'a peut-être pas encore commencé."
+msgstr "如果没有画面，直播可能还没有开始。"
+
 msgid "Annuler"
 msgstr "撤销"
 
@@ -146,9 +158,6 @@ msgstr "✅ 我到了"
 
 msgid "💬 Laisser un vœu"
 msgstr "💬 留下祝福"
-
-msgid "Fermer"
-msgstr "关闭"
 
 msgid "Votre place vous attend 💛"
 msgstr "你的座位在等你 💛"
@@ -352,6 +361,12 @@ msgstr "跳过"
 
 msgid "Le prénom est obligatoire"
 msgstr "名字为必填项"
+
+msgid "Lancer la musique"
+msgstr "播放音乐"
+
+msgid "Direct"
+msgstr "直播"
 
 msgid "Sous-titres"
 msgstr "字幕"

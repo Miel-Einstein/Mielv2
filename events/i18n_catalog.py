@@ -721,3 +721,12 @@ JA = {
 }
 
 CATALOG = {"en": EN, "it": IT, "ln": LN, "zh": ZH, "sw": SW, "ja": JA}
+
+
+# v1.12.0 : direct vidéo et musique sur l'écran géant
+EN.update({'Lancer la musique': 'Play the music', 'Direct': 'Live', 'En direct': 'Live', 'Suivre en direct': 'Watch live', 'Fermer': 'Close', "Si rien n'apparaît, le direct n'a peut-être pas encore commencé.": 'If nothing appears, the live stream may not have started yet.'})
+IT.update({'Lancer la musique': 'Avvia la musica', 'Direct': 'Diretta', 'En direct': 'In diretta', 'Suivre en direct': 'Segui in diretta', 'Fermer': 'Chiudi', "Si rien n'apparaît, le direct n'a peut-être pas encore commencé.": 'Se non appare nulla, la diretta potrebbe non essere ancora iniziata.'})
+LN.update({'Lancer la musique': 'Bandá miziki', 'Direct': 'Live', 'En direct': 'Na mbala moko', 'Suivre en direct': 'Landa na mbala moko', 'Fermer': 'Kokanga', "Si rien n'apparaît, le direct n'a peut-être pas encore commencé.": 'Soki eloko ebimi te, live ekoki kozala naino ebandi te.'})
+ZH.update({'Lancer la musique': '播放音乐', 'Direct': '直播', 'En direct': '直播中', 'Suivre en direct': '观看直播', 'Fermer': '关闭', "Si rien n'apparaît, le direct n'a peut-être pas encore commencé.": '如果没有画面，直播可能还没有开始。'})
+SW.update({'Lancer la musique': 'Anzisha muziki', 'Direct': 'Mubashara', 'En direct': 'Mubashara', 'Suivre en direct': 'Tazama mubashara', 'Fermer': 'Funga', "Si rien n'apparaît, le direct n'a peut-être pas encore commencé.": 'Kama hakuna kinachoonekana, huenda mubashara bado haujaanza.'})
+JA.update({'Lancer la musique': '音楽を再生', 'Direct': 'ライブ', 'En direct': 'ライブ配信', 'Suivre en direct': 'ライブで見る', 'Fermer': '閉じる', "Si rien n'apparaît, le direct n'a peut-être pas encore commencé.": '何も表示されない場合は、ライブ配信がまだ始まっていない可能性があります。'})

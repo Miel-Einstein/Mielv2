@@ -245,7 +245,7 @@ NEEDS = ("hearing", "mobility", "sight", "diet", "other")  # besoins qu'on peut 
 EVENT_FIELDS = {"type", "title", "subtitle", "date", "time", "timezone", "languages", "services", "card_template",
                 "site_template", "kids_invited", "kids_table", "age_with_parents", "age_kids_max", "baby_chair",
                 "supervisor_name", "max_companions", "ask_languages", "conversation_languages", "access_needs", "budget", "currency",
-                "guest_target", "song", "telegram_chat_id", "social_links", "couple", "site_bg", "plan_header", "card_message", "card_theme", "cover_focus"}
+                "guest_target", "song", "telegram_chat_id", "social_links", "couple", "site_bg", "plan_header", "card_message", "card_theme", "cover_focus", "live_url"}
 
 
 @require_http_methods(["GET", "PATCH", "POST"])
@@ -290,6 +290,12 @@ def event_detail(request, event):
                             for p in ("p1", "p2")}
         elif k == "song":
             event.song_id = int(v) if v else None
+        elif k == "live_url":
+            from events.services.live import live_embed
+            v = (v or "").strip()
+            if v and not live_embed(v):
+                return err("Lien de direct non reconnu : colle un lien YouTube, Vimeo ou Facebook")
+            event.live_url = v
         elif k == "budget":
             try:
                 event.budget = Decimal(str(v or 0))

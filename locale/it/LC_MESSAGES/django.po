@@ -10,6 +10,18 @@ msgstr ""
 msgid "Langue"
 msgstr "Lingua"
 
+msgid "Suivre en direct"
+msgstr "Segui in diretta"
+
+msgid "En direct"
+msgstr "In diretta"
+
+msgid "Fermer"
+msgstr "Chiudi"
+
+msgid "Si rien n'apparaît, le direct n'a peut-être pas encore commencé."
+msgstr "Se non appare nulla, la diretta potrebbe non essere ancora iniziata."
+
 msgid "Annuler"
 msgstr "Annulla"
 
@@ -147,9 +159,6 @@ msgstr "✅ Sono arrivato/a"
 
 msgid "💬 Laisser un vœu"
 msgstr "💬 Lascia un desiderio"
-
-msgid "Fermer"
-msgstr "Chiudi"
 
 msgid "Votre place vous attend 💛"
 msgstr "Il tuo posto ti aspetta 💛"
@@ -356,6 +365,12 @@ msgstr "Salta"
 
 msgid "Le prénom est obligatoire"
 msgstr "Il nome è obbligatorio"
+
+msgid "Lancer la musique"
+msgstr "Avvia la musica"
+
+msgid "Direct"
+msgstr "Diretta"
 
 msgid "Sous-titres"
 msgstr "Sottotitoli"

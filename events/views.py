@@ -357,6 +357,8 @@ def guest_render(request, template, event, ctx=None):
     context = {"event": event, "lang": lang, "langs": event.languages,
                "song": S.song_data(event.song), "public": {"slug": event.slug, "lang": lang,
                "start_ms": S.event_data(event)["start_ms"], "title": event.title_in(lang)}}
+    from events.services.live import live_embed
+    context["live_embed"] = live_embed(event.live_url)
     context.update(ctx or {})
     context["site_bg_css"] = site_bg_css(event, template)
     context["page_theme"] = theme_of(event.owner)
@@ -435,7 +437,9 @@ def wall(request, slug):
 def screen(request, slug):
     event = get_object_or_404(Event, slug=slug)
     is_owner = request.user.is_authenticated and (request.user.id == event.owner_id or request.user.is_superuser)
-    return guest_render(request, "events/screen.html", event, {"next_moment": event.moments.filter(status="ready").first(), "is_owner": is_owner})
+    from events.services.live import live_embed
+    return guest_render(request, "events/screen.html", event, {"next_moment": event.moments.filter(status="ready").first(), "is_owner": is_owner,
+                                                               "live_screen": live_embed(event.live_url, autoplay=True, muted=True)})
 
 
 def map_page(request, slug):

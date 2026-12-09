@@ -1126,3 +1126,43 @@ class AlerterDateTimeTests(TestCase):
         d = self.patch({"auto": True})
         self.assertTrue(d["auto"])
         self.assertTrue(d["due_at"].endswith("T09:00"))
+
+
+class LiveAndMusicTests(TestCase):
+    """Direct vidéo : seuls YouTube, Vimeo et Facebook ; montré sur l'écran, le site et le mur ; musique sur l'écran."""
+
+    def test_embed_whitelist(self):
+        from events.services.live import live_embed
+        self.assertEqual(live_embed("https://www.youtube.com/watch?v=dQw4w9WgXcQ"), "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&playsinline=1")
+        self.assertIn("/embed/dQw4w9WgXcQ", live_embed("https://youtu.be/dQw4w9WgXcQ"))
+        self.assertIn("/embed/abcdefghijk", live_embed("https://youtube.com/live/abcdefghijk?si=x"))
+        self.assertIn("mute=1", live_embed("https://youtu.be/dQw4w9WgXcQ", autoplay=True, muted=True))
+        self.assertEqual(live_embed("https://vimeo.com/123456789"), "https://player.vimeo.com/video/123456789")
+        self.assertIn("facebook.com/plugins/video.php", live_embed("https://www.facebook.com/miel/videos/12345/"))
+        for bad in ("javascript:alert(1)", "https://evil.example/embed", "https://youtube.com/watch?v=<script>", "https://youtube.com.evil.io/watch?v=dQw4w9WgXcQ", ""):
+            self.assertIsNone(live_embed(bad), bad)
+
+    def test_owner_sets_live_and_guests_see_it(self):
+        u = User.objects.create_user("lv", password="x-pass-123")
+        ev = Event.objects.create(owner=u, type="mariage", title={"fr": "Fête"}, services=["carte", "mur"])
+        self.client.force_login(u)
+        r = self.client.patch(f"/api/e/{ev.slug}/", data={"live_url": "https://evil.example/x"}, content_type="application/json")
+        self.assertEqual(r.status_code, 400)
+        self.client.patch(f"/api/e/{ev.slug}/", data={"live_url": "https://youtu.be/dQw4w9WgXcQ"}, content_type="application/json")
+        self.client.logout()
+        wall = self.client.get(f"/e/{ev.slug}/mur/")
+        self.assertContains(wall, 'id="livePill"')
+        self.assertContains(wall, "youtube-nocookie.com/embed/dQw4w9WgXcQ")
+        screen = self.client.get(f"/e/{ev.slug}/ecran/")
+        self.assertContains(screen, 'id="liveBtn"')
+        self.assertNotContains(screen, 'id="livePill"')
+        self.assertContains(screen, "autoplay=1")
+
+    def test_screen_music_button(self):
+        from events.models import Song
+        u = User.objects.create_user("mu", password="x-pass-123")
+        song = Song.objects.create(title="Notre chanson", youtube_url="https://www.youtube.com/watch?v=dQw4w9WgXcQ")
+        ev = Event.objects.create(owner=u, type="mariage", title={"fr": "Fête"}, services=["mur"], song=song)
+        r = self.client.get(f"/e/{ev.slug}/ecran/")
+        self.assertContains(r, 'id="songBtn"')
+        self.assertContains(r, 'id="songYt"')

@@ -132,6 +132,7 @@ class Event(models.Model):
     guest_target = models.PositiveIntegerField(default=0)
     # Musique, partage
     song = models.ForeignKey(Song, null=True, blank=True, on_delete=models.SET_NULL)
+    live_url = models.URLField("Direct vidéo", blank=True, max_length=500, help_text="Lien YouTube, Vimeo ou Facebook du direct (cérémonie, fête), montré sur l'écran, le site et le mur")
     telegram_chat_id = models.CharField(max_length=64, blank=True, help_text="Ancien champ (un seul groupe) : remplacé par TelegramChannel")
     # Jeton à coller dans un groupe ou un canal Telegram pour le relier à l'événement (64 caractères hexadécimaux)
     telegram_token = models.CharField(max_length=64, blank=True, db_index=True)

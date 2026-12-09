@@ -68,6 +68,8 @@
       '<div class="card"><h2 style="font-size:26px">🔗 Liens à partager</h2><div class="grid" style="gap:8px;margin-top:10px">' +
       [['Invitation (RSVP / site)', EV.urls.share], ['Mur des vœux', EV.urls.wall], ['Écran géant (TV)', EV.urls.screen], ['Y aller', EV.urls.map]].map(([l, u]) => '<div class="row"><span style="flex:1;min-width:140px;font-size:13px"><b>' + l + '</b><br><span class="muted" style="word-break:break-all">' + esc(u) + '</span></span><button class="btn sm" data-copy="' + esc(u) + '">Copier</button><a class="btn sm ghost" href="' + esc(u) + '" target="_blank" rel="noopener">Ouvrir</a></div>').join('') +
       '</div><a class="btn ghost sm" style="margin-top:10px" href="/app/e/' + EV.slug + '/bot/">🤖 Partager avec l\'assistant (WhatsApp, Telegram)</a></div>' +
+      // direct vidéo
+      '<div class="card"><h2 style="font-size:26px">📡 Direct vidéo</h2><p class="muted" style="font-size:13px;margin:6px 0 10px">Les invités qui ne peuvent pas venir suivent la cérémonie ou la fête en direct depuis le site et le mur ; l\'écran géant peut l\'afficher aussi. Colle un lien YouTube, Vimeo ou Facebook.</p><div class="row"><input class="inp" style="flex:1 1 220px" id="liveUrl" type="url" placeholder="https://youtube.com/live/…" value="' + esc(EV.live_url || '') + '"><button class="btn sm gold" id="liveSave">Enregistrer</button></div></div>' +
       // modèle du site
       (EV.services.includes('site') && EV.type === 'mariage' ? '<div class="card"><h2 style="font-size:26px">🌐 Site du mariage</h2><p class="muted" style="font-size:13px;margin:6px 0 10px">Choisis le style : tes textes et tes photos restent les mêmes.</p><div class="grid" style="gap:8px">' +
         '<div class="row" style="border:1px dashed var(--line);border-radius:12px;padding:8px 10px"><span style="flex:1;min-width:150px"><b>🎨 Fond du site</b><br><span class="muted" style="font-size:12.5px">' + ({ default: 'Celui du modèle', color: 'Couleur unie', gradient: 'Dégradé', image: 'Photo' })[(EV.site_bg || {}).mode || 'default'] + '</span></span><button class="btn sm" id="pBg">Changer</button></div>' +
@@ -122,6 +124,7 @@
     });
     $$('[data-price]').forEach(c => c.onchange = async () => { await api(BASE + 'alerter/' + c.dataset.price + '/', { method: 'PATCH', json: { price: c.value } }); load(); });
     const an = $('#alNotif'); if (an) an.onclick = () => window.MielNotif && window.MielNotif.open();
+    const ls = $('#liveSave'); if (ls) ls.onclick = async () => { try { await api(BASE, { method: 'PATCH', json: { live_url: $('#liveUrl').value.trim() } }); toast($('#liveUrl').value.trim() ? 'Direct enregistré ✦' : 'Direct retiré'); } catch (e) { toast(e.message); } };
     const add = $('#alAdd'); if (add) add.onclick = async () => { const v = $('#al-new').value.trim(); if (!v) return; await api(BASE + 'alerter/', { method: 'POST', json: { title: v, due_at: ($('#al-due') || {}).value || null, role: $('#al-role').value || null } }); load(); };
     $$('[data-rt]').forEach(b => b.onclick = async () => { const r = EV.roles.find(x => x.id === +b.dataset.rt); await api(BASE + 'roles/' + r.id + '/', { method: 'PATCH', json: { active: !r.active } }); toast(r.active ? 'Rôle en pause : plus aucun rappel ne part' : 'Rôle réactivé'); load(); });
     $$('[data-rd]').forEach(b => b.onclick = () => {

@@ -10,6 +10,18 @@ msgstr ""
 msgid "Langue"
 msgstr "Language"
 
+msgid "Suivre en direct"
+msgstr "Watch live"
+
+msgid "En direct"
+msgstr "Live"
+
+msgid "Fermer"
+msgstr "Close"
+
+msgid "Si rien n'apparaît, le direct n'a peut-être pas encore commencé."
+msgstr "If nothing appears, the live stream may not have started yet."
+
 msgid "Annuler"
 msgstr "Undo"
 
@@ -147,9 +159,6 @@ msgstr "✅ I'm here"
 
 msgid "💬 Laisser un vœu"
 msgstr "💬 Leave a wish"
-
-msgid "Fermer"
-msgstr "Close"
 
 msgid "Votre place vous attend 💛"
 msgstr "Your seat is waiting for you 💛"
@@ -355,6 +364,12 @@ msgstr "Skip"
 
 msgid "Le prénom est obligatoire"
 msgstr "First name is required"
+
+msgid "Lancer la musique"
+msgstr "Play the music"
+
+msgid "Direct"
+msgstr "Live"
 
 msgid "Sous-titres"
 msgstr "Captions"

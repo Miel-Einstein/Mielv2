@@ -9,6 +9,12 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.12.0 — 2026-12-09
+- Écran géant : bouton « 🎶 Lancer la musique » qui joue la chanson choisie (MP3 du catalogue, ou sa vidéo YouTube en petit lecteur), en boucle.
+- Direct vidéo : l'organisateur colle un lien YouTube (vidéo ou direct), Vimeo ou Facebook dans le panneau. L'écran géant l'affiche (« 📡 Direct », son coupé), et les invités à distance le suivent depuis le site, le mur et toutes les pages invités (« 📡 Suivre en direct »).
+- Sécurité : seuls ces 3 services sont acceptés ; Miel fabrique lui-même l'adresse d'intégration (youtube-nocookie), dans un cadre isolé.
+- Migration 0020 (`live_url`).
+
 ## v1.11.0 — 2026-12-09
 - Alerter : chaque tâche, par défaut ou ajoutée, a une **date et une heure** modifiables, même si l'événement n'a pas encore de date. Une date choisie à la main ne bouge plus ; bouton « ↺ Calcul automatique » pour revenir au calcul selon la date de l'événement (9 h par défaut).
 - **Moments des rappels** au choix pour chaque tâche : 1 semaine, 3 jours, 1 jour, 3 h, 1 h avant, ou à l'heure (par défaut : 1 semaine, 1 jour et à l'heure). Un rappel ne part qu'une fois, et repart si la date change.
