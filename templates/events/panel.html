@@ -3,5 +3,6 @@
 {% block main %}<div class="wrap"><p class="muted">Chargement du panneau…</p></div>{% endblock %}
 {% block scripts %}
 <script src="{% static 'miel/js/panel.js' %}"></script>
+<script src="{% static 'miel/js/offer.js' %}"></script>
 <script>Miel.momentLoop("{{ event.slug }}","{{ event.languages.0 }}");</script>
 {% endblock %}

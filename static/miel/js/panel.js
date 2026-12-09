@@ -55,6 +55,7 @@
     const roleName = id => (EV.roles.find(r => r.id === id) || {}).name || '';
     $('#main').innerHTML = '<div class="wrap">' +
       '<div class="row" style="justify-content:space-between;margin-bottom:14px"><h1 style="font-size:36px;font-style:italic;color:var(--honey-soft)">' + esc(tr(EV.title, L1)) + '</h1><span class="muted">' + (EV.date ? new Date(EV.date + 'T12:00').toLocaleDateString(((window.MielUI && window.MielUI.locale) || 'fr-FR'), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' · ' + EV.time : 'Date à définir') + '</span></div>' +
+      '<div id="offerBox"></div>' +
       '<div class="tiles">' +
       '<div class="tile"><span>Réponses RSVP</span><b>' + D.responses + '</b></div>' +
       '<div class="tile"><span>Personnes confirmées</span><b>' + D.confirmed_people + '</b></div>' +

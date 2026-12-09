@@ -67,6 +67,8 @@ urlpatterns = [
     path("telegram/webhook/<str:secret>/", api.telegram_webhook),
     path("api/e/<slug:slug>/gallery/<int:pk>/", api.gallery_item),
     path("api/e/<slug:slug>/bot/", api.bot_state),
+    path("api/e/<slug:slug>/offre/", api.offer, name="api_offer"),
+    path("api/e/<slug:slug>/offre/acheter/", api.offer_buy, name="api_offer_buy"),
     path("api/e/<slug:slug>/alerter/", api.alerter_list),
     path("api/e/<slug:slug>/alerter/reset/", api.alerter_reset),
     path("api/e/<slug:slug>/alerter/<int:pk>/", api.alerter_item),

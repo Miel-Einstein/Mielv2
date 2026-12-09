@@ -614,3 +614,15 @@ body.bot-open .fab-bubble{display:none}
 .tv.with-live .big-wish{font-size:clamp(18px,2.2vw,34px)}
 .tv-song{position:fixed;right:16px;bottom:16px;width:220px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;opacity:.85;z-index:5}
 .tv-song iframe{width:100%;height:100%;border:0}
+
+/* Offre : barre d'essai, forfaits, petits plus */
+.offer-bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:0 0 14px}
+.offer-bar.warn{border-color:rgba(240,181,74,.55)}
+.offer-bar.bad{border-color:rgba(226,114,91,.6)}
+.offer-meter{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}
+.offer-meter i{display:block;height:100%;background:var(--honey);border-radius:99px}
+.offer-bar.warn .offer-meter i{background:var(--warn)}
+.offer-bar.bad .offer-meter i{background:var(--bad)}
+.offer-plan{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.offer-plan.sug{border-color:var(--honey)}
+.offer-extra{border:1px dashed var(--line);border-radius:12px;padding:8px 10px;gap:10px}

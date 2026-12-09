@@ -43,7 +43,7 @@ class Command(BaseCommand):
         song, _ = Song.objects.get_or_create(title="Morceau Miel n°1", defaults={
             "artist": "Miel Production", "youtube_url": "https://youtu.be/GqYPTMhw2m4"})
         langs = ["fr", "en", "it", "ln"]
-        ev = Event.objects.create(
+        ev = Event.objects.create(offer="mariage_complet",  # démo : toutes les fonctions
             owner=user, type="mariage", title={l: "Awa & Daniel" for l in langs},
             subtitle={"fr": "Nous nous marions", "en": "We're getting married", "it": "Ci sposiamo", "ln": "Tokobala"},
             date=timezone.localdate() + timedelta(days=60), start_time=time(15, 0), languages=langs,

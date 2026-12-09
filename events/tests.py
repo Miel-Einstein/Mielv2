@@ -6,14 +6,14 @@ from django.core import mail
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
-from events.models import AlertLog, Category, Child, Companion, Event, Guest, Moment, Table
+from events.models import AlertLog, Category, Child, Companion, Event, Guest, Moment, Notification, Purchase, Table
 from events.services import alerter, seating
 from events.services.defaults import seed_event_defaults
 
 
 def make_event(**kw):
     user = User.objects.create_user("org", "org@exemple.com", "pw-12345678")
-    data = dict(owner=user, type="mariage", title={"fr": "Awa & Daniel"}, languages=["fr", "en"],
+    data = dict(owner=user, type="mariage", offer="mariage_complet", title={"fr": "Awa & Daniel"}, languages=["fr", "en"],
                 services=["carte", "tables", "alerter", "mur", "moments", "site", "cadeaux"],
                 date=timezone.localdate() + timedelta(days=30), start_time=time(15))
     data.update(kw)
@@ -247,7 +247,7 @@ class PlanAndBackgroundTests(TestCase):
     def setUp(self):
         from events.services.defaults import seed_event_defaults
         self.u = User.objects.create_user("p", "p@x.co", "pw-12345678")
-        self.ev = Event.objects.create(owner=self.u, type="mariage", title={"fr": "Ruth & Christian"}, languages=["fr"], services=["carte", "tables", "site"])
+        self.ev = Event.objects.create(owner=self.u, type="mariage", offer="mariage_complet", title={"fr": "Ruth & Christian"}, languages=["fr"], services=["carte", "tables", "site"])
         seed_event_defaults(self.ev)
         cat = self.ev.categories.filter(is_honor=False).first()
         for i in range(20):
@@ -325,7 +325,7 @@ class CardTemplatesTests(TestCase):
         from django.core.files.base import ContentFile
         from PIL import Image
         self.u = User.objects.create_user("k", "k@x.co", "pw-12345678")
-        self.ev = Event.objects.create(owner=self.u, type="mariage", title={"fr": "Awa & Daniel", "en": "Awa & Daniel"}, languages=["fr", "en"], services=["carte", "mur"],
+        self.ev = Event.objects.create(owner=self.u, type="mariage", offer="mariage_complet", title={"fr": "Awa & Daniel", "en": "Awa & Daniel"}, languages=["fr", "en"], services=["carte", "mur"],
                                        date=timezone.localdate() + timedelta(days=10), card_message={"fr": "Merci d'être là"})
         b = BytesIO(); Image.new("RGB", (1200, 600), (120, 40, 40)).save(b, "JPEG")
         self.ev.cover_image.save("c.jpg", ContentFile(b.getvalue()))
@@ -1144,7 +1144,7 @@ class LiveAndMusicTests(TestCase):
 
     def test_owner_sets_live_and_guests_see_it(self):
         u = User.objects.create_user("lv", password="x-pass-123")
-        ev = Event.objects.create(owner=u, type="mariage", title={"fr": "Fête"}, services=["carte", "mur"])
+        ev = Event.objects.create(owner=u, type="mariage", offer="mariage_complet", title={"fr": "Fête"}, services=["carte", "mur"])
         self.client.force_login(u)
         r = self.client.patch(f"/api/e/{ev.slug}/", data={"live_url": "https://evil.example/x"}, content_type="application/json")
         self.assertEqual(r.status_code, 400)
@@ -1162,7 +1162,106 @@ class LiveAndMusicTests(TestCase):
         from events.models import Song
         u = User.objects.create_user("mu", password="x-pass-123")
         song = Song.objects.create(title="Notre chanson", youtube_url="https://www.youtube.com/watch?v=dQw4w9WgXcQ")
-        ev = Event.objects.create(owner=u, type="mariage", title={"fr": "Fête"}, services=["mur"], song=song)
+        ev = Event.objects.create(owner=u, type="mariage", offer="mariage_complet", title={"fr": "Fête"}, services=["mur"], song=song)
         r = self.client.get(f"/e/{ev.slug}/ecran/")
         self.assertContains(r, 'id="songBtn"')
         self.assertContains(r, 'id="songYt"')
+
+
+class OfferTests(TestCase):
+    """Essai 5 jours / 5 personnes, avertissements, lecture seule, forfaits -20 %, petits plus (sans paiement en ligne)."""
+
+    def setUp(self):
+        self.u = User.objects.create_user("of", "of@x.co", "pw-12345678")
+        self.ev = Event.objects.create(owner=self.u, type="mariage", title={"fr": "Essai"}, services=["carte", "mur", "tables"])
+        self.client.force_login(self.u)
+
+    def rsvp(self, name, companions=()):
+        return self.client.post(f"/api/p/{self.ev.slug}/rsvp/", data=json.dumps({"first_name": name, "attending": True, "companions": list(companions)}), content_type="application/json")
+
+    def titles(self):
+        from events.models import Notification
+        return list(Notification.objects.filter(event=self.ev).values_list("title", flat=True))
+
+    def test_new_event_is_a_5_day_trial(self):
+        from events.services import offers
+        self.assertEqual(self.ev.offer, "essai")
+        self.assertAlmostEqual((self.ev.trial_ends_at - timezone.now()).total_seconds(), 5 * 86400, delta=60)
+        st = self.client.get(f"/api/e/{self.ev.slug}/offre/").json()
+        self.assertEqual((st["people_limit"], st["people_used"], st["discount"]), (5, 0, 20))
+        essentiel = next(p for p in st["plans"] if p["key"] == "mariage_essentiel")
+        self.assertEqual((essentiel["base"], essentiel["price"]), (4900, 3920))
+        self.assertEqual(st["plans"][0]["key"], "mariage_essentiel")  # mariage : forfaits mariage en premier
+        self.assertFalse(offers.allows(self.ev, "ecran"))
+
+    def test_people_limit_and_warnings(self):
+        self.assertEqual(self.rsvp("A", ["B", "C"]).status_code, 201)
+        self.assertEqual(self.rsvp("D").status_code, 201)            # 4/5 : presque complet
+        self.assertIn("⚠️ Presque complet", self.titles())
+        self.assertEqual(self.rsvp("E", ["F"]).status_code, 403)      # 6 personnes : refusé
+        self.assertIn("⚠️ Un invité n'a pas pu répondre", self.titles())
+        self.assertEqual(self.rsvp("E").status_code, 201)            # 5/5 : complet
+        self.assertIn("⚠️ Ton événement est complet", self.titles())
+        self.assertEqual(self.rsvp("G").status_code, 403)
+        n = len(self.titles())
+        self.assertEqual(self.rsvp("H").status_code, 403)
+        self.assertEqual(len(self.titles()), n)                      # pas de doublon le même jour
+        self.client.post(f"/api/p/{self.ev.slug}/rsvp/", data=json.dumps({"first_name": "Non", "attending": False}), content_type="application/json")
+
+    @override_settings(MIEL_DEMO_PAYMENTS=True)
+    def test_extra_guests_then_plan(self):
+        for n in "ABCDE":
+            self.rsvp(n)
+        r = self.client.post(f"/api/e/{self.ev.slug}/offre/acheter/", data=json.dumps({"kind": "extra:plus10"}), content_type="application/json")
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(r.json()["offer"]["people_limit"], 15)
+        self.assertEqual(self.rsvp("F").status_code, 201)
+        self.assertTrue(any("Choisis ton forfait" in t for t in Notification.objects.filter(event=self.ev).values_list("text", flat=True)))
+        r = self.client.post(f"/api/e/{self.ev.slug}/offre/acheter/", data=json.dumps({"kind": "plan:mariage_complet"}), content_type="application/json")
+        p = Purchase.objects.get(kind="plan:mariage_complet")
+        self.assertEqual((p.amount_cents, p.discount, p.status), (9520, 20, "paid"))
+        self.ev.refresh_from_db()
+        self.assertEqual(self.ev.offer, "mariage_complet")
+        self.assertEqual(self.client.get(f"/e/{self.ev.slug}/ecran/").status_code, 200)
+        # on ne redescend pas de forfait
+        r = self.client.post(f"/api/e/{self.ev.slug}/offre/acheter/", data=json.dumps({"kind": "plan:fete"}), content_type="application/json")
+        self.assertEqual(r.status_code, 400)
+
+    @override_settings(MIEL_DEMO_PAYMENTS=False)
+    def test_end_of_trial_is_read_only_and_nothing_deleted(self):
+        from events.services import offers
+        self.rsvp("A")
+        self.ev.trial_ends_at = timezone.now() - timedelta(minutes=1)
+        self.ev.save()
+        r = self.client.patch(f"/api/e/{self.ev.slug}/", data={"budget": 100}, content_type="application/json")
+        self.assertEqual((r.status_code, r.json()["code"]), (402, "read_only"))
+        self.assertEqual(self.client.get(f"/api/e/{self.ev.slug}/").status_code, 200)
+        self.assertEqual(self.ev.guests.count(), 1)
+        self.assertEqual(self.rsvp("B").status_code, 403)
+        # sans paiement en ligne : la demande reste en attente, l'admin la marque payée
+        r = self.client.post(f"/api/e/{self.ev.slug}/offre/acheter/", data=json.dumps({"kind": "extra:extend"}), content_type="application/json")
+        self.assertEqual(r.json()["purchase"]["status"], "pending")
+        self.assertTrue(offers.read_only(Event.objects.get(pk=self.ev.pk)))
+        offers.mark_paid(Purchase.objects.get(kind="extra:extend"))
+        self.ev.refresh_from_db()
+        self.assertFalse(offers.read_only(self.ev))
+        self.assertGreater(self.ev.trial_ends_at, timezone.now() + timedelta(days=4))
+        self.assertEqual(self.client.patch(f"/api/e/{self.ev.slug}/", data={"budget": 100}, content_type="application/json").status_code, 200)
+
+    def test_time_warnings_once_each(self):
+        from events.services import offers
+        now = self.ev.trial_ends_at
+        self.assertTrue(offers.check_time(self.ev, now - timedelta(hours=40)))
+        self.assertFalse(offers.check_time(self.ev, now - timedelta(hours=39)))
+        self.assertTrue(offers.check_time(self.ev, now - timedelta(hours=10)))
+        self.assertTrue(offers.check_time(self.ev, now + timedelta(minutes=1)))
+        self.assertEqual(self.titles()[::-1], ["⚠️ Plus que 2 jours d'essai", "⚠️ Dernier jour d'essai", "⚠️ Ton essai est terminé"])
+
+    def test_premium_features_locked_during_trial(self):
+        self.assertEqual(self.client.get(f"/e/{self.ev.slug}/ecran/").status_code, 402)
+        self.assertEqual(self.client.get(f"/app/e/{self.ev.slug}/plan.pdf").status_code, 402)
+        r = self.client.patch(f"/api/e/{self.ev.slug}/", data={"card_template": "luxe"}, content_type="application/json")
+        self.assertEqual((r.status_code, r.json()["code"]), (402, "locked"))
+        r = self.client.patch(f"/api/e/{self.ev.slug}/", data={"live_url": "https://youtu.be/dQw4w9WgXcQ"}, content_type="application/json")
+        self.assertEqual(r.status_code, 402)
+        self.assertEqual(self.client.patch(f"/api/e/{self.ev.slug}/", data={"card_template": "moderne"}, content_type="application/json").status_code, 200)

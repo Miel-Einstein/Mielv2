@@ -204,3 +204,8 @@ LOGGING = {
 # En local (DEBUG), WhiteNoise lit directement static/ sans collectstatic.
 WHITENOISE_USE_FINDERS = DEBUG
 WHITENOISE_AUTOREFRESH = DEBUG
+
+
+# Offres : tant que le paiement en ligne n'existe pas, un achat reste « en attente » jusqu'à ce qu'un admin le marque payé.
+# MIEL_DEMO_PAYMENTS=1 : démonstration, l'achat est appliqué tout de suite (activé par défaut en DEBUG).
+MIEL_DEMO_PAYMENTS = env_bool("MIEL_DEMO_PAYMENTS", DEBUG)

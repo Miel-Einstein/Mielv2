@@ -170,6 +170,15 @@ def activate(request, token):
 
 
 # ---------------------------------------------------------------- organisateur
+from events.services import offers  # noqa: E402
+
+
+def offer_locked(request, event, feature, is_owner=True):
+    """Fonction premium pas encore incluse dans l'offre : page claire, avec le chemin pour la débloquer."""
+    return render(request, "events/locked.html", {"event": event, "feature": offers.FEATURES[feature], "is_owner": is_owner,
+                                                  "pitch": offers.pitch(event)}, status=402)
+
+
 def owned(request, slug):
     event = get_object_or_404(Event, slug=slug)
     if event.owner_id != request.user.id and not request.user.is_superuser:
@@ -296,6 +305,8 @@ def _plan_opts(request, event):
 def plan_pdf(request, slug):
     """Plan de table en PDF A4 (plusieurs pages, une table n'est jamais coupée)."""
     event = owned(request, slug)
+    if not offers.allows(event, "print"):
+        return offer_locked(request, event, "print")
     o = _plan_opts(request, event)
     buf = plan_render.render_pdf(event, **o)
     return FileResponse(buf, as_attachment=request.GET.get("inline") != "1", filename=f"plan-de-table-{event.slug}-{o['layout']}-{o['style']}.pdf")
@@ -305,6 +316,8 @@ def plan_pdf(request, slug):
 def plan_svg(request, slug):
     """Plan de table en SVG : une grande affiche, nette à toutes les tailles (impression, écran, imprimeur)."""
     event = owned(request, slug)
+    if not offers.allows(event, "print"):
+        return offer_locked(request, event, "print")
     o = _plan_opts(request, event)
     resp = HttpResponse(plan_render.render_svg(event, **o), content_type="image/svg+xml; charset=utf-8")
     if request.GET.get("inline") != "1":
@@ -438,6 +451,8 @@ def screen(request, slug):
     event = get_object_or_404(Event, slug=slug)
     is_owner = request.user.is_authenticated and (request.user.id == event.owner_id or request.user.is_superuser)
     from events.services.live import live_embed
+    if not offers.allows(event, "ecran"):
+        return offer_locked(request, event, "ecran", is_owner)
     return guest_render(request, "events/screen.html", event, {"next_moment": event.moments.filter(status="ready").first(), "is_owner": is_owner,
                                                                "live_screen": live_embed(event.live_url, autoplay=True, muted=True)})
 

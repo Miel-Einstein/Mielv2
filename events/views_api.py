@@ -28,6 +28,9 @@ from events.languages import CODES as LANG_CODES
 
 
 # ---------------------------------------------------------------- outils
+from events.services import offers
+
+
 def body(request):
     if request.content_type and request.content_type.startswith("application/json"):
         try:
@@ -52,9 +55,22 @@ def owner_api(view):
         event = get_object_or_404(Event, slug=slug)
         if event.owner_id != request.user.id and not request.user.is_superuser:
             raise Http404
+        if request.method not in ("GET", "HEAD", "OPTIONS") and not getattr(view, "allow_readonly", False) and offers.read_only(event):
+            return JsonResponse({"error": "Ton essai est terminé : l'événement est en lecture seule (rien n'est supprimé). "
+                                          "Prolonge l'essai ou choisis un forfait pour continuer.", "code": "read_only"}, status=402)
         return view(request, event, *args, **kwargs)
 
     return wrapper
+
+
+def readonly_ok(view):
+    """Vue utilisable même quand l'essai est terminé (offre, achats, état de l'assistant)."""
+    view.allow_readonly = True
+    return view
+
+
+def locked(feature):
+    return JsonResponse({"error": f"{offers.FEATURES[feature]} : disponible avec un forfait ou un petit plus.", "code": "locked", "feature": feature}, status=402)
 
 
 def public_api(view):
@@ -295,6 +311,8 @@ def event_detail(request, event):
             v = (v or "").strip()
             if v and not live_embed(v):
                 return err("Lien de direct non reconnu : colle un lien YouTube, Vimeo ou Facebook")
+            if v and v != event.live_url and not offers.allows(event, "direct"):
+                return locked("direct")
             event.live_url = v
         elif k == "budget":
             try:
@@ -308,6 +326,8 @@ def event_detail(request, event):
         elif k == "card_template":
             if v not in dict(CARD_TEMPLATES):
                 return err("Modèle de carte inconnu")
+            if v in offers.PREMIUM_TEMPLATES and v != event.card_template and not offers.allows(event, "carte_premium"):
+                return locked("carte_premium")
             event.card_template = v
         elif k == "cover_focus":
             if not isinstance(v, dict):
@@ -527,6 +547,7 @@ def gallery_item(request, event, pk):
 # ---------------------------------------------------------------- bot
 @require_http_methods(["GET", "PUT", "POST"])
 @owner_api
+@readonly_ok
 def bot_state(request, event):
     bot, _ = BotSession.objects.get_or_create(event=event)
     if request.method != "GET":
@@ -958,6 +979,16 @@ def rsvp_submit(request, event):
     lang = d.get("lang") if d.get("lang") in event.languages else event.languages[0]
     attending = bool(d.get("attending", True))
     cat = event.categories.filter(id=d.get("category"), is_honor=False).first() if d.get("category") else None
+    if offers.read_only(event):
+        return err("Les réponses sont fermées pour le moment. Préviens l'organisateur.", 403)
+    limit = offers.people_limit(event)
+    if attending and limit is not None:
+        coming = 1 + len([n for n in (d.get("companions") or [])[: event.max_companions]])
+        if event.kids_invited:
+            coming += len([k for k in (d.get("children") or [])[:10] if (k.get("name") or "").strip()])
+        if offers.people_used(event) + coming > limit:
+            offers.check_people(event, blocked=True)
+            return err("Il n'y a plus de place pour le moment. Préviens l'organisateur : il peut en ajouter.", 403)
     with transaction.atomic():
         g = Guest.objects.create(event=event, first_name=first[:80], last_name=last[:80], email=(d.get("email") or "")[:254],
                                  phone=(d.get("phone") or "")[:40], country=(d.get("country") or "")[:80], attending=attending,
@@ -974,6 +1005,8 @@ def rsvp_submit(request, event):
         if (d.get("wish") or "").strip() and event.has("mur"):
             w = Wish.objects.create(event=event, author_name=g.full_name, author_token=g.token, text=d["wish"].strip()[:600])
             broadcast(event, "wish", S.wish_data(w))
+    if attending:
+        offers.check_people(event)
     return ok({"token": g.token, "card_url": event.public_url("card", token=g.token) + f"?lang={lang}",
                "pdf_url": event.public_url("card_pdf", token=g.token) + f"?lang={lang}"}, 201)
 
@@ -1168,3 +1201,24 @@ def captions_push(request, event):
     broadcast(event, "caption", {"id": line["id"], "text": line["text"]})
     return ok({"id": line["id"]})
 
+
+
+# =================================================================== OFFRE
+@require_http_methods(["GET"])
+@owner_api
+@readonly_ok
+def offer(request, event):
+    return ok(offers.status(event))
+
+
+@require_http_methods(["POST"])
+@owner_api
+@readonly_ok
+def offer_buy(request, event):
+    kind = str(body(request).get("kind") or "")
+    try:
+        p = offers.create_purchase(event, request.user, kind)
+    except ValueError as e:
+        return err(str(e))
+    event.refresh_from_db()
+    return ok({"purchase": {"id": p.id, "label": p.label, "amount": p.amount_cents, "status": p.status}, "offer": offers.status(event)}, 201)

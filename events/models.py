@@ -142,6 +142,15 @@ class Event(models.Model):
     objects = ActiveEventManager()      # partout dans le site : la corbeille est invisible
     all_objects = models.Manager()      # admin, corbeille, purge
     table_config = models.JSONField(default=dict, blank=True, help_text="Dernière configuration du plan : nombre de tables, places, tables particulières")
+    # Offre (voir events/services/offers.py) : essai 5 jours / 5 invités, puis forfait payé une fois
+    offer = models.CharField("Offre", max_length=20, default="essai", choices=[
+        ("essai", "Essai gratuit"), ("fete", "Fête"), ("grande_fete", "Grande fête"), ("mariage_essentiel", "Mariage Essentiel"),
+        ("mariage_complet", "Mariage Complet"), ("mariage_prestige", "Mariage Prestige"), ("entreprise", "Entreprise"),
+        ("beta", "Bêta (créé avant les offres)")])
+    trial_ends_at = models.DateTimeField("Fin de l'essai", null=True, blank=True)
+    extra_guests = models.PositiveIntegerField("Invitations en plus", default=0)
+    extras = models.JSONField("Petits plus achetés", default=list, blank=True, help_text="carte_premium, print")
+    offer_log = models.JSONField(default=list, blank=True, help_text="Avertissements d'offre déjà envoyés")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -151,6 +160,8 @@ class Event(models.Model):
         return self.title_in("fr") or self.slug
 
     def save(self, *args, **kwargs):
+        if self.offer == "essai" and not self.trial_ends_at:
+            self.trial_ends_at = timezone.now() + timedelta(days=5)
         if not self.slug:
             base = slugify(t(self.title, "fr")) or "evenement"
             self.slug = f"{base[:60]}-{uuid.uuid4().hex[:6]}"
@@ -755,3 +766,27 @@ class Notification(models.Model):
     class Meta:
         ordering = ["-created_at"]
         indexes = [models.Index(fields=["user", "read_at"])]
+
+
+class Purchase(models.Model):
+    """Achat lié à un événement : forfait ou petit plus. Pas encore de paiement en ligne :
+    l'achat reste « en attente » jusqu'à ce qu'un admin le marque payé (ou tout de suite si MIEL_DEMO_PAYMENTS)."""
+
+    STATUS = [("pending", "En attente de paiement"), ("paid", "Payé"), ("cancelled", "Annulé")]
+    event = models.ForeignKey(Event, on_delete=models.CASCADE, related_name="purchases")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="miel_purchases")
+    kind = models.CharField(max_length=40, help_text="plan:<offre> ou extra:<plus10|extend|carte_premium|print>")
+    label = models.CharField(max_length=120)
+    amount_cents = models.PositiveIntegerField()
+    discount = models.PositiveSmallIntegerField(default=0, help_text="Réduction en %")
+    currency = models.CharField(max_length=3, default="EUR")
+    status = models.CharField(max_length=10, choices=STATUS, default="pending")
+    created_at = models.DateTimeField(default=timezone.now)
+    paid_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Achat"
+
+    def __str__(self):
+        return f"{self.label} · {self.amount_cents / 100:.2f} € · {self.get_status_display()}"

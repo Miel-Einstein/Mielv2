@@ -120,6 +120,20 @@ Le webhook se branche avec `python manage.py telegram_setup --url https://TON_NO
 - Le visiteur choisit la couleur du site (mêmes thèmes que la plateforme), gardée dans son navigateur.
 - À la production : ton propre domaine, puis l'inscrire dans Google Search Console et y envoyer `/sitemap.xml`.
 
+## Offres : essai, forfaits, petits plus
+
+Tout est dans `events/services/offers.py` (prix, limites, fonctions premium).
+
+- **Nouvel événement = essai gratuit** : 5 jours, 5 personnes maximum (invité + accompagnants + enfants qui viennent), sans carte.
+- **Avertissements ⚠️** (cloche, bulle de l'assistant, e-mail, Telegram) : presque complet, complet, réponse bloquée,
+  2 jours avant la fin, dernier jour, essai terminé. Chacun présente aussi les forfaits.
+- **Fin de l'essai** : lecture seule (l'API refuse les modifications avec le code `read_only`), rien n'est supprimé.
+- **Pendant l'essai** : forfaits à -20 %, fonctions premium visibles mais verrouillées (écran géant, direct vidéo, carte Luxe doré, fichiers à imprimer).
+- **Petits plus** : +10 invitations 2,99 €, prolonger l'essai 1,99 €, carte premium 1,99 €, fichiers prêts à imprimer 2,99 €.
+- **Paiement** : pas encore de paiement en ligne. Un achat reste « en attente » ; dans l'admin, **Achats** → cocher → « Marquer payé ».
+  `MIEL_DEMO_PAYMENTS=1` dans `.env` active les achats tout de suite (démonstration ; activé par défaut si `DEBUG=1`).
+- Les événements créés avant la v1.13.0 passent en offre **Bêta** : tout reste ouvert, sans limite.
+
 ## Tâches de fond (planificateur intégré)
 
 Les tâches de fond de Miel sont déclarées dans `events/scheduler.py` :

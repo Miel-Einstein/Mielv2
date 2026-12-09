@@ -23,8 +23,8 @@ class CategoryInline(admin.TabularInline):
 
 @admin.register(m.Event)
 class EventAdmin(admin.ModelAdmin):
-    list_display = ("__str__", "type", "date", "owner", "slug", "deleted_at")
-    list_filter = ("type", ("deleted_at", admin.EmptyFieldListFilter))
+    list_display = ("__str__", "type", "date", "owner", "offer", "trial_ends_at", "slug", "deleted_at")
+    list_filter = ("type", "offer", ("deleted_at", admin.EmptyFieldListFilter))
 
     def get_queryset(self, request):  # corbeille comprise (colonne « deleted_at »)
         return m.Event.all_objects.all()
@@ -417,3 +417,32 @@ class NotificationAdmin(admin.ModelAdmin):
     list_filter = ("read_at",)
     search_fields = ("title", "text", "user__username")
     raw_id_fields = ("user", "event")
+
+
+@admin.register(m.Purchase)
+class PurchaseAdmin(admin.ModelAdmin):
+    """Achats (forfaits et petits plus). Sans paiement en ligne : vérifie le paiement reçu, puis « Marquer payé »."""
+
+    list_display = ("created_at", "event", "user", "label", "prix", "status", "paid_at")
+    list_filter = ("status", "kind")
+    search_fields = ("event__slug", "user__username", "label")
+    readonly_fields = ("event", "user", "kind", "label", "amount_cents", "discount", "currency", "created_at", "paid_at")
+    actions = ["marquer_paye", "annuler"]
+
+    @admin.display(description="Prix")
+    def prix(self, obj):
+        return f"{obj.amount_cents / 100:.2f} €"
+
+    @admin.action(description="✅ Marquer payé (active l'achat sur l'événement)")
+    def marquer_paye(self, request, queryset):
+        from events.services import offers
+        n = 0
+        for p in queryset.filter(status="pending"):
+            offers.mark_paid(p)
+            n += 1
+        self.message_user(request, f"{n} achat(s) activé(s).")
+
+    @admin.action(description="Annuler")
+    def annuler(self, request, queryset):
+        n = queryset.filter(status="pending").update(status="cancelled")
+        self.message_user(request, f"{n} achat(s) annulé(s).")

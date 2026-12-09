@@ -159,6 +159,16 @@ def _alerter():
     return f"{total} alerte(s) envoyée(s)"
 
 
+@job("offers", "💎 Offres : fin d'essai et avertissements", every=timedelta(minutes=15))
+def _offers():
+    from django.utils import timezone
+    from events.models import Event
+    from events.services import offers
+    soon = timezone.now() + timedelta(days=2, minutes=5)
+    total = sum(offers.check_time(e) for e in Event.objects.filter(offer="essai", trial_ends_at__lte=soon))
+    return f"{total} avertissement(s)"
+
+
 @job("moments", "✨ Moments forts : photos manquantes", every=timedelta(minutes=5))
 def _moments():
     from events.models import Event

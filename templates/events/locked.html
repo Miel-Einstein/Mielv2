@@ -1,0 +1,15 @@
+{% load static miel %}<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>{{ feature }} · Miel</title><link rel="stylesheet" href="{% static 'miel/css/miel.css' %}"></head>
+<body><main class="wrap" style="max-width:560px;padding:48px 20px">
+<div class="card" style="text-align:center">
+<div style="font-size:44px">🔒</div>
+<h1 style="font-size:30px;font-style:italic;color:var(--honey-soft);margin:6px 0">{{ feature }}</h1>
+{% if is_owner %}
+<p>Cette fonction n'est pas encore incluse dans l'offre de « {{ event.title|tr:"fr" }} ».</p>
+<p class="muted" style="font-size:14px">{{ pitch }}</p>
+<a class="btn gold" href="/app/e/{{ event.slug }}/?flash=offre">💎 Voir les offres</a>
+{% else %}
+<p>Cette page n'est pas encore disponible. L'organisateur peut l'activer.</p>
+{% endif %}
+</div></main></body></html>

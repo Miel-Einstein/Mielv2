@@ -9,6 +9,17 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.13.0 — 2026-12-09
+- Offres : chaque nouvel événement commence par un essai gratuit de 5 jours pour 5 personnes, sans carte bancaire.
+- Barre d'essai dans le panneau : temps restant, places utilisées, bouton « 💎 Voir les offres ».
+- Forfaits payés une fois (Fête, Grande fête, Mariage Essentiel / Complet / Prestige, Entreprise), -20 % pendant l'essai ; les forfaits du type d'événement sont proposés en premier.
+- Petits plus : +10 invitations, prolonger l'essai de 5 jours, carte premium, fichiers prêts à imprimer. Après chaque petit plus, Miel présente les forfaits.
+- Avertissements ⚠️ de l'assistant (et e-mail, Telegram) : presque complet, complet, réponse bloquée, 2 jours avant la fin, dernier jour, essai terminé. Nouvelle tâche planifiée « 💎 Offres ».
+- Fin de l'essai : lecture seule, rien n'est supprimé. Les réponses RSVP au-delà de la limite sont refusées poliment.
+- Fonctions premium verrouillées pendant l'essai : écran géant, direct vidéo, carte Luxe doré, plan de table PDF/SVG.
+- Pas encore de paiement en ligne : les achats restent « en attente » jusqu'à « Marquer payé » dans l'admin (Achats). `MIEL_DEMO_PAYMENTS` pour la démonstration.
+- Les événements existants passent en offre « Bêta » (tout ouvert). Migration 0021.
+
 ## v1.12.0 — 2026-12-09
 - Écran géant : bouton « 🎶 Lancer la musique » qui joue la chanson choisie (MP3 du catalogue, ou sa vidéo YouTube en petit lecteur), en boucle.
 - Direct vidéo : l'organisateur colle un lien YouTube (vidéo ou direct), Vimeo ou Facebook dans le panneau. L'écran géant l'affiche (« 📡 Direct », son coupé), et les invités à distance le suivent depuis le site, le mur et toutes les pages invités (« 📡 Suivre en direct »).
