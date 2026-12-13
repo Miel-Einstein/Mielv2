@@ -1,6 +1,8 @@
-"""Envoi des e-mails avec les réglages de la page « Configuration de Miel » (sinon ceux du .env).
+"""Envoi des e-mails de Miel.
 
-Sans serveur SMTP réglé nulle part, les e-mails s'affichent dans la console (comme avant).
+Ordre : 1) Brevo par son API HTTPS si BREVO_API_KEY est réglée (obligatoire sur Railway Hobby, où le SMTP est bloqué) ;
+2) sinon le serveur SMTP de la page « Configuration de Miel » (ou du .env) ;
+3) sinon les e-mails s'affichent dans la console (développement).
 """
 from django.conf import settings
 from django.core.mail.backends.console import EmailBackend as ConsoleBackend
@@ -12,7 +14,11 @@ from events.config import cfg
 class ConfigEmailBackend:
     def __init__(self, fail_silently=False, **kwargs):
         host = cfg("EMAIL_HOST")
-        if host:
+        brevo = (getattr(settings, "BREVO_API_KEY", "") or "").strip()
+        if brevo:
+            from anymail.backends.brevo import EmailBackend as BrevoBackend
+            self.backend = BrevoBackend(fail_silently=fail_silently, api_key=brevo)
+        elif host:
             tls = cfg("EMAIL_USE_TLS")
             self.backend = SMTPBackend(host=host, port=int(cfg("EMAIL_PORT") or 587), username=cfg("EMAIL_HOST_USER"),
                                        password=cfg("EMAIL_HOST_PASSWORD"), use_tls=bool(True if tls is None else tls),

@@ -9,6 +9,11 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.17.0 — 2026-12-13
+- E-mails par l'API de Brevo quand `BREVO_API_KEY` est réglée (le SMTP est bloqué sur Railway Hobby). Inscription, mot de passe oublié, Alerter et avertissements passent par Brevo ; le bouton « M'envoyer un e-mail de test » de la page Configuration aussi.
+- Fichiers envoyés (photos du mur, logos Pro, photos des cartes, MP3) dans un bucket S3 (Railway Bucket, ou tout stockage compatible) dès que `BUCKET` est réglée. Bucket privé : liens signés valables 24 h. Sans bucket, rien ne change (disque local).
+- README : déploiement Railway mis à jour (Postgres, Bucket, Brevo, pre-deploy).
+
 ## v1.16.0 — 2026-12-13
 - Traductions : Miel Pro et Miel Academy suivent enfin la langue de l'interface (anglais, italien, lingala, chinois, swahili, japonais). Pages Pro, accès client, vérification du certificat, Academy et pages des modules.
 - Contenu des 6 modules de l'Academy (leçons, exercices, quiz) traduit dans les 6 langues (`events/academy_lang/`). Le quiz se corrige pareil dans toutes les langues (mêmes bonnes réponses).

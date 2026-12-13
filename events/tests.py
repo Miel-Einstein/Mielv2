@@ -1474,3 +1474,42 @@ class AcademyAndProTranslationTests(TestCase):
         self.assertIn("Paid only once, no subscription.", n.text)
         for key, t in offers.MSG.items():
             self.assertEqual(set(t), {"fr", *self.LANGS}, key)
+
+
+class BrevoAndBucketTests(TestCase):
+    """v1.17.0 : e-mails par l'API Brevo (le SMTP est bloqué sur Railway Hobby) et fichiers dans un bucket S3."""
+
+    @override_settings(BREVO_API_KEY="xkeysib-test", DEFAULT_FROM_EMAIL="MielEvents <no-reply@miel.events>",
+                       EMAIL_BACKEND="events.mail.ConfigEmailBackend")
+    def test_mail_goes_through_brevo_api_when_key_is_set(self):
+        from unittest import mock
+
+        from django.core.mail import send_mail
+        sent = {}
+
+        import requests
+
+        def fake(self, method, url, **kw):
+            sent.update(url=url, headers=kw.get("headers"), data=json.loads(kw.get("data")))
+            r = requests.Response()
+            r.status_code, r._content, r.encoding, r.url = 201, b'{"messageId": "<1@brevo>"}', "utf-8", url
+            r.headers["Content-Type"] = "application/json"
+            r.request = requests.Request(method, url).prepare()
+            return r
+
+        with mock.patch("requests.Session.request", fake):
+            n = send_mail("Bienvenue", "Texte", None, ["ami@exemple.com"])
+        self.assertEqual(n, 1)
+        self.assertIn("api.brevo.com", sent["url"])
+        self.assertEqual(sent["headers"]["api-key"], "xkeysib-test")
+        self.assertEqual(sent["data"]["sender"], {"email": "no-reply@miel.events", "name": "MielEvents"})
+        self.assertEqual(sent["data"]["to"], [{"email": "ami@exemple.com"}])
+
+    def test_bucket_storage_signs_private_urls(self):
+        from storages.backends.s3 import S3Storage
+        st = S3Storage(bucket_name="miel-media", endpoint_url="https://t3.storageapi.dev", access_key="AK", secret_key="SK",
+                       region_name="auto", addressing_style="virtual", signature_version="s3v4", querystring_auth=True,
+                       querystring_expire=3600, default_acl=None, file_overwrite=False)
+        url = st.url("wall/photo.jpg")
+        self.assertTrue(url.startswith("https://miel-media.t3.storageapi.dev/wall/photo.jpg?"), url)
+        self.assertIn("X-Amz-Signature=", url)

@@ -51,18 +51,17 @@ Tests : `python manage.py test events`
 
 ## Déployer sur Railway
 
-1. **Créer le projet** à partir de ce dépôt GitHub.
+1. **Créer le projet** à partir de ce dépôt GitHub (branche `main`, déploiement automatique à chaque push).
 2. **Ajouter les services** :
-   - **PostgreSQL** et **Redis**, qui fournissent `DATABASE_URL` et `REDIS_URL` ;
-   - un **volume** monté sur `/data`, avec `MEDIA_ROOT=/data/media`, pour garder les photos et les MP3.
-3. **Service web** : la commande de démarrage est dans `railway.json`. Elle applique les migrations, compile les traductions et lance uvicorn, qui gère HTTP et WebSockets.
-4. **Service worker** pour l'Alerter : dupliquer le service avec la commande de démarrage
-   `celery -A config worker -B --loglevel=info --concurrency=2`
-5. **Variables d'environnement** : voir `.env.example`. Au minimum :
-   - `SECRET_KEY`, `DEBUG=False`, `SITE_URL`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` ;
-   - la configuration SMTP pour les e-mails ;
-   - `TELEGRAM_BOT_TOKEN`.
-6. **Après le premier déploiement** : `python manage.py createsuperuser`, puis ajouter les morceaux du catalogue dans `/admin/` (Song).
+   - **PostgreSQL** : dans les variables du service web, `DATABASE_URL=${{Postgres.DATABASE_URL}}`. Sans elle, Django utilise SQLite dans le conteneur, effacé à chaque déploiement.
+   - **Bucket** (stockage des photos, logos, MP3) : dans les variables du service web, des références vers `BUCKET`, `ENDPOINT`, `ACCESS_KEY_ID`, `SECRET_ACCESS_KEY` et `REGION` du bucket. Bucket privé : Miel génère des liens signés (24 h, `S3_URL_HOURS`).
+   - **Redis** (facultatif) : `REDIS_URL`, pour le temps réel sur plusieurs instances.
+3. **Démarrage** : le `Procfile` applique les migrations, compile les traductions et lance uvicorn (HTTP et WebSockets). Laisser la *Start Command* vide.
+   *Pre-deploy command* : `python manage.py migrate && python manage.py load_help --update`.
+4. **E-mails** : le SMTP est bloqué sur le plan Hobby. Miel envoie par l'API de **Brevo** : `BREVO_API_KEY` (clé qui commence par `xkeysib-`) et `DEFAULT_FROM_EMAIL=MielEvents <no-reply@miel.events>` (domaine authentifié dans Brevo). Ne pas régler `EMAIL_BACKEND`.
+5. **Autres variables** : `SECRET_KEY`, `DEBUG=False`, `SITE_URL`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `CONFIG_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WEBHOOK_SECRET`.
+6. **Domaine** : *Settings → Networking → Custom Domain* (`www.miel.events`), CNAME et TXT chez le registraire.
+7. **Après le premier déploiement** : créer le superutilisateur, puis admin → Configuration de Miel → « Tester Telegram » (branche le webhook) et « M'envoyer un e-mail de test ».
 
 ## Déployer sur PythonAnywhere
 

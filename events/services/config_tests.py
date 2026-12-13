@@ -50,7 +50,9 @@ def test_email(request):
     to = request.user.email or cfg("EMAIL_HOST_USER")
     if not to:
         return False, "Ton compte admin n'a pas d'adresse e-mail : ajoute-la dans Utilisateurs, ou remplis « Identifiant »."
-    if not cfg("EMAIL_HOST"):
+    from django.conf import settings
+    via_brevo = bool((getattr(settings, "BREVO_API_KEY", "") or "").strip())
+    if not via_brevo and not cfg("EMAIL_HOST"):
         return False, "Aucun serveur SMTP réglé : les e-mails s'affichent seulement dans la console. Remplis « Serveur SMTP » (Gmail : smtp.gmail.com)."
     try:
         EmailMessage("🐝 Test Miel", "Si tu lis ce message, l'envoi d'e-mails de Miel fonctionne.", to=[to]).send()
@@ -60,8 +62,10 @@ def test_email(request):
             return False, "Gmail refuse la connexion : utilise un mot de passe d'application (16 lettres), pas ton mot de passe Gmail."
         if "Network is unreachable" in text or "Connection refused" in text or "111" in text:
             return False, "Serveur SMTP injoignable. Sur un compte gratuit PythonAnywhere, seul smtp.gmail.com est autorisé."
+        if via_brevo:
+            return False, "Brevo refuse l'envoi : vérifie BREVO_API_KEY et que l'expéditeur (DEFAULT_FROM_EMAIL) est validé dans Brevo. " + redact(text)[:160]
         return False, "E-mail non envoyé : " + redact(text)[:200]
-    return True, f"✅ E-mail de test envoyé à {to}. Regarde ta boîte (et les spams)."
+    return True, f"✅ E-mail de test envoyé à {to}{' (Brevo)' if via_brevo else ''}. Regarde ta boîte (et les spams)."
 
 
 def test_ai(request):

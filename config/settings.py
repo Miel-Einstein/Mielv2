@@ -123,8 +123,37 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+# Fichiers envoyés (photos, logos, MP3) : dans un bucket S3 (Railway Bucket, R2…) si BUCKET est réglé,
+# sinon sur le disque (développement). Sur Railway, le disque du conteneur est effacé à chaque déploiement.
+# Variables (noms donnés par Railway) : BUCKET, ENDPOINT, ACCESS_KEY_ID, SECRET_ACCESS_KEY, REGION ;
+# les noms AWS_* classiques marchent aussi. Bucket privé : les liens sont signés et valables S3_URL_HOURS heures.
+def _env(*names, default=""):
+    for n in names:
+        v = os.environ.get(n, "").strip()
+        if v:
+            return v
+    return default
+
+
+S3_BUCKET = _env("BUCKET", "AWS_STORAGE_BUCKET_NAME", "AWS_S3_BUCKET_NAME")
+if S3_BUCKET:
+    _media = {"BACKEND": "storages.backends.s3.S3Storage", "OPTIONS": {
+        "bucket_name": S3_BUCKET,
+        "endpoint_url": _env("ENDPOINT", "AWS_S3_ENDPOINT_URL", "AWS_ENDPOINT_URL") or None,
+        "access_key": _env("ACCESS_KEY_ID", "AWS_ACCESS_KEY_ID"),
+        "secret_key": _env("SECRET_ACCESS_KEY", "AWS_SECRET_ACCESS_KEY"),
+        "region_name": _env("REGION", "AWS_S3_REGION_NAME", "AWS_DEFAULT_REGION", default="auto"),
+        "addressing_style": _env("S3_ADDRESSING_STYLE", default="virtual"),
+        "signature_version": "s3v4",
+        "default_acl": None,
+        "querystring_auth": True,
+        "querystring_expire": int(_env("S3_URL_HOURS", default="24")) * 3600,
+        "file_overwrite": False,
+    }}
+else:
+    _media = {"BACKEND": "django.core.files.storage.FileSystemStorage"}
 STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "default": _media,
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage" if not DEBUG else "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
 MEDIA_URL = "/media/"
@@ -169,6 +198,9 @@ EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", True)
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Miel <no-reply@miel.app>")
+# Brevo (API HTTPS) : prioritaire sur le SMTP quand la clé est réglée. Sur Railway Hobby, le SMTP est bloqué.
+BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "")
+ANYMAIL = {"BREVO_API_KEY": BREVO_API_KEY}
 TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 TELEGRAM_BOT_USERNAME = os.environ.get("TELEGRAM_BOT_USERNAME", "").lstrip("@")  # pour le lien « Ajouter à un groupe »
 TELEGRAM_WEBHOOK_SECRET = os.environ.get("TELEGRAM_WEBHOOK_SECRET", "")
