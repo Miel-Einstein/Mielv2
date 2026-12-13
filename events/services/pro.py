@@ -93,8 +93,9 @@ def activate(acc):
     acc.status = "active"
     acc.save()
     from events.models import Notification
-    Notification.objects.create(user=acc.user, title=f"💼 Miel Pro actif : {PRO_PLANS[acc.plan]['name']}",
-                                text=f"Ton compte Pro est actif jusqu'au {acc.active_until:%d/%m/%Y}.", url="/app/pro/")
+    lang = user_ui_lang(acc.user)
+    Notification.objects.create(user=acc.user, title=_msg("pro_s", lang, plan=PRO_PLANS[acc.plan]["name"]),
+                                text=_msg("pro_b", lang, date=f"{acc.active_until:%d/%m/%Y}"), url="/app/pro/")
     return acc
 
 
@@ -155,7 +156,8 @@ def mark_enrollment_paid(e):
     e.status, e.paid_at = "paid", timezone.now()
     e.save(update_fields=["status", "paid_at"])
     from events.models import Notification
-    Notification.objects.create(user=e.user, title="🎓 Bienvenue dans Miel Academy", text="Les 6 modules sont ouverts. Bonne formation !", url="/academie/")
+    lang = user_ui_lang(e.user)
+    Notification.objects.create(user=e.user, title=_msg("academy_s", lang), text=_msg("academy_b", lang, n=len(MODULES)), url="/academie/")
     return e
 
 
@@ -213,7 +215,43 @@ def issue_certificate(user, name=""):
     number = f"MIEL-{today:%Y}-{secrets.token_hex(3).upper()}"
     cert = Certificate.objects.create(user=user, number=number, name=(name or user.get_full_name() or user.username)[:120],
                                       issued_at=today, expires_at=today.replace(year=today.year + CERT_YEARS) if not (today.month == 2 and today.day == 29) else today + timedelta(days=730))
-    Notification.objects.create(user=user, title="🎓 Tu es Partenaire Miel certifié !",
-                                text=f"Certificat {number}, valable jusqu'au {cert.expires_at:%d/%m/%Y}. Les prix Pro partenaires s'appliquent maintenant.",
-                                url="/academie/")
+    lang = user_ui_lang(user)
+    Notification.objects.create(user=user, title=_msg("cert_s", lang),
+                                text=_msg("cert_b", lang, number=number, date=f"{cert.expires_at:%d/%m/%Y}"), url="/academie/")
     return cert
+
+
+# ------------------------------------------------------------------ notifications, dans la langue du compte
+_MSG = {
+    "pro_s": {"fr": "💼 Miel Pro actif : {plan}", "en": "💼 Miel Pro active: {plan}", "it": "💼 Miel Pro attivo: {plan}", "ln": "💼 Miel Pro ezali kosala : {plan}",
+              "zh": "💼 Miel Pro 已开通：{plan}", "sw": "💼 Miel Pro iko hai: {plan}", "ja": "💼 Miel Pro 有効：{plan}"},
+    "pro_b": {"fr": "Ton compte Pro est actif jusqu'au {date}.", "en": "Your Pro account is active until {date}.", "it": "Il tuo account Pro è attivo fino al {date}.",
+              "ln": "Compte Pro na yo ezali kosala tii {date}.", "zh": "你的 Pro 账户有效期至 {date}。", "sw": "Akaunti yako ya Pro iko hai hadi {date}.",
+              "ja": "Pro アカウントの有効期限は {date} です。"},
+    "academy_s": {"fr": "🎓 Bienvenue dans Miel Academy", "en": "🎓 Welcome to Miel Academy", "it": "🎓 Benvenuto in Miel Academy", "ln": "🎓 Boyei malamu na Miel Academy",
+                  "zh": "🎓 欢迎来到 Miel 学院", "sw": "🎓 Karibu Miel Academy", "ja": "🎓 Miel アカデミーへようこそ"},
+    "academy_b": {"fr": "Les {n} modules sont ouverts. Bonne formation !", "en": "The {n} modules are open. Enjoy the course!", "it": "I {n} moduli sono aperti. Buona formazione!",
+                  "ln": "Ba module {n} efungwami. Formation malamu !", "zh": "全部 {n} 个模块已开放。祝学习顺利！", "sw": "Moduli {n} zimefunguliwa. Mafunzo mema!",
+                  "ja": "全 {n} モジュールが開きました。学習を楽しんでください！"},
+    "cert_s": {"fr": "🎓 Tu es Partenaire Miel certifié !", "en": "🎓 You are a Certified Miel Partner!", "it": "🎓 Sei Partner Miel certificato!",
+               "ln": "🎓 Ozali Partenaire Miel certifié !", "zh": "🎓 你已成为 Miel 认证合作伙伴！", "sw": "🎓 Wewe ni Mshirika wa Miel Aliyethibitishwa!",
+               "ja": "🎓 Miel 認定パートナーになりました！"},
+    "cert_b": {"fr": "Certificat {number}, valable jusqu'au {date}. Les prix Pro partenaires s'appliquent maintenant.",
+               "en": "Certificate {number}, valid until {date}. Partner Pro prices now apply.",
+               "it": "Certificato {number}, valido fino al {date}. Ora si applicano i prezzi Pro partner.",
+               "ln": "Certificat {number}, ezali na nguya tii {date}. Ntalo Pro ya partenaire ebandi kosala.",
+               "zh": "证书 {number}，有效期至 {date}。现在可享受合作伙伴 Pro 价格。",
+               "sw": "Cheti {number}, halali hadi {date}. Bei za Pro kwa washirika zinatumika sasa.",
+               "ja": "認定証 {number}（有効期限 {date}）。パートナー向け Pro 料金が適用されます。"},
+}
+
+
+def _msg(key, lang, **kw):
+    t = _MSG[key]
+    return (t.get(lang) or t["fr"]).format(**kw)
+
+
+def user_ui_lang(user):
+    from events.ui_i18n import user_ui_lang as f
+    return f(user)
+

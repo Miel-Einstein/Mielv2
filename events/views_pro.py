@@ -6,7 +6,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from events.academy_content import BY_KEY, MODULES, PASS_SCORE
+from events.academy_content import BY_KEY, MODULES, PASS_SCORE, by_key_for, modules_for
+from events.ui_i18n import ui_lang_for
 from events.models import Certificate, Event
 from events.services import offers, pro
 
@@ -109,10 +110,16 @@ def client_view(request, token):
 
 
 # ------------------------------------------------------------------ Academy
+def _localized_progress(request):
+    """Progression, avec les titres des modules dans la langue de l'interface."""
+    mods = by_key_for(ui_lang_for(request))
+    return [{**p, "module": mods.get(p["module"]["key"], p["module"])} for p in pro.progress(request.user)]
+
+
 @login_required
 def academy_home(request):
     return render(request, "pro/academy.html", {
-        "enr": pro.enrollment(request.user), "access": pro.has_access(request.user), "progress": pro.progress(request.user),
+        "enr": pro.enrollment(request.user), "access": pro.has_access(request.user), "progress": _localized_progress(request),
         "cert": pro.certificate(request.user), "price": pro.academy_price() / 100, "full_price": pro.ACADEMY_PRICE / 100,
         "early": pro.ACADEMY_EARLY_UNTIL, "is_early": timezone.localdate() <= pro.ACADEMY_EARLY_UNTIL,
         "pass_score": PASS_SCORE, "done": sum(1 for p in pro.progress(request.user) if p["passed"]), "total": len(MODULES), "page": "academy"})
@@ -132,9 +139,10 @@ def academy_enroll(request):
 
 @login_required
 def academy_module(request, key):
-    m = BY_KEY.get(key)
-    if not m:
+    if key not in BY_KEY:
         raise Http404
+    mods = modules_for(ui_lang_for(request))  # contenu dans la langue de l'interface (corrigé avec les bonnes réponses du français)
+    m = next(x for x in mods if x["key"] == key)
     if not pro.has_access(request.user):
         messages.error(request, "Inscris-toi à Miel Academy pour ouvrir les modules.")
         return redirect("academy_home")
@@ -147,13 +155,13 @@ def academy_module(request, key):
         if what == "quiz":
             score, passed, detail = pro.grade(request.user, key, request.POST)
             result = {"score": score, "passed": passed, "detail": detail, "answers": {i: request.POST.get(f"q{i}") for i in range(len(m["quiz"]))}}
-    idx = [x["key"] for x in MODULES].index(key)
+    idx = [x["key"] for x in mods].index(key)
     prog = next(p for p in pro.progress(request.user) if p["module"]["key"] == key)
     quiz = [{"i": i, "q": q["q"], "a": list(enumerate(q["a"])), "ok": q["ok"],
              "given": (result or {}).get("answers", {}).get(i), "right": result["detail"][i] if result else None} for i, q in enumerate(m["quiz"])]
     return render(request, "pro/module.html", {
         "m": m, "n": idx + 1, "total": len(MODULES), "prog": prog, "quiz": quiz, "result": result, "pass_score": PASS_SCORE,
-        "prev": MODULES[idx - 1] if idx else None, "next": MODULES[idx + 1] if idx + 1 < len(MODULES) else None,
+        "prev": mods[idx - 1] if idx else None, "next": mods[idx + 1] if idx + 1 < len(mods) else None,
         "cert": pro.certificate(request.user), "page": "academy"})
 
 
@@ -176,7 +184,7 @@ def certificate_pdf(request):
         raise Http404
     from events.services.certificate_pdf import render_certificate
     url = request.build_absolute_uri(f"/certificat/{cert.number}/")
-    return FileResponse(render_certificate(cert, url), as_attachment=request.GET.get("inline") != "1", filename=f"certificat-miel-{cert.number}.pdf")
+    return FileResponse(render_certificate(cert, url, ui_lang_for(request)), as_attachment=request.GET.get("inline") != "1", filename=f"certificat-miel-{cert.number}.pdf")
 
 
 def certificate_verify(request, number):

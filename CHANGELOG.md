@@ -9,6 +9,14 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.16.0 — 2026-12-13
+- Traductions : Miel Pro et Miel Academy suivent enfin la langue de l'interface (anglais, italien, lingala, chinois, swahili, japonais). Pages Pro, accès client, vérification du certificat, Academy et pages des modules.
+- Contenu des 6 modules de l'Academy (leçons, exercices, quiz) traduit dans les 6 langues (`events/academy_lang/`). Le quiz se corrige pareil dans toutes les langues (mêmes bonnes réponses).
+- Certificat PDF dans la langue de l'utilisateur, avec la police chinoise/japonaise si besoin.
+- Avertissements d'offre (complet, fin d'essai, achat confirmé) et notifications Pro/Academy envoyés dans la langue du compte de l'organisateur (e-mail, Telegram, cloche).
+- Textes oubliés traduits : menu (Site, RSVP, Miel Pro, Academy), activation du compte, « Vérifie ta boîte mail », gestion des cadeaux, plan de table, assistant (besoins d'accessibilité, rôles, fond), Alerter, messages d'erreur.
+- Lingala, swahili, chinois et japonais : première version, à faire relire par des personnes qui parlent chaque langue.
+
 ## v1.15.0 — 2026-12-09
 - Écran géant : bouton « ⛶ Vidéo en plein écran » sur le direct. Les vœux flottants restent visibles par-dessus la vidéo, et un bouton « ▦ QR code » en bas à gauche affiche ou cache le QR du mur. ✕ ou Échap pour quitter.
 - Le lecteur vidéo n'a plus son propre plein écran sur l'écran géant (il cachait les vœux) : on utilise celui de Miel.

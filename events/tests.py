@@ -1409,3 +1409,68 @@ class ScreenQrAndAlerterTests(TestCase):
         self.client.patch(f"/api/e/{self.ev.slug}/alerter/{it.id}/", data={"active": True}, content_type="application/json")
         it.refresh_from_db()
         self.assertTrue(it.active)
+
+
+class AcademyAndProTranslationTests(TestCase):
+    """v1.16.0 : Academy, Miel Pro, certificat et avertissements d'offre dans la langue de l'interface."""
+
+    LANGS = ("en", "it", "ln", "zh", "sw", "ja")
+
+    def test_academy_translations_match_the_french_structure(self):
+        import importlib
+        from events.academy_content import MODULES
+        for lang in self.LANGS:
+            tr = importlib.import_module(f"events.academy_lang.{lang}").M
+            for m in MODULES:
+                t = tr[m["key"]]
+                self.assertTrue(t["title"] and t["exercise"], (lang, m["key"]))
+                self.assertEqual(len(t["text"]), len(m["text"]), (lang, m["key"]))
+                self.assertEqual(len(t["quiz"]), len(m["quiz"]), (lang, m["key"]))
+                for q, tq in zip(m["quiz"], t["quiz"]):
+                    self.assertEqual(len(tq["a"]), len(q["a"]), (lang, m["key"], tq["q"]))
+
+    def test_module_page_follows_interface_language_and_grades_the_same(self):
+        from events.academy_content import MODULES
+        from events.models import AcademyEnrollment, UserSettings
+        u = User.objects.create_user("ja-pro", "ja@x.co", "pw-12345678")
+        UserSettings.objects.create(user=u, ui_lang="ja")
+        AcademyEnrollment.objects.create(user=u, price_cents=3900, status="paid")
+        self.client.force_login(u)
+        m = MODULES[0]
+        r = self.client.get(f"/academie/{m['key']}/")
+        self.assertContains(r, "Miel とアシスタントを知る")
+        self.assertNotContains(r, m["text"][0])
+        r = self.client.post(f"/academie/{m['key']}/", {"action": "quiz", **{f"q{i}": q["ok"] for i, q in enumerate(m["quiz"])}})
+        self.assertContains(r, "Réussi : 100 %")  # traduit dans le navigateur par le catalogue
+        self.assertContains(self.client.get("/academie/"), "招待状、出欠、アクセシビリティ")
+
+    def test_new_interface_texts_exist_in_every_language(self):
+        from events.ui_catalog import UI
+        from events.ui_lang import ja, sw, zh
+        for key in ("Valider mes réponses", "🎓 M'inscrire à Miel Academy", "Demander Miel Pro", "Réservations de cadeaux"):
+            self.assertTrue(all(UI[key]), key)
+            for d in (zh.T, sw.T, ja.T):
+                self.assertTrue(d.get(key), key)
+
+    def test_certificate_pdf_in_chinese_and_japanese(self):
+        from datetime import date
+        from events.models import Certificate
+        from events.services.certificate_pdf import render_certificate
+        u = User.objects.create_user("cert", "c@x.co", "pw-12345678")
+        cert = Certificate.objects.create(user=u, number="MIEL-2026-ABC123", name="王小明", issued_at=date(2026, 12, 1), expires_at=date(2028, 12, 1))
+        for lang in ("zh", "ja", "fr", "en"):
+            pdf = render_certificate(cert, "https://www.miel.events/certificat/MIEL-2026-ABC123/", lang).read()
+            self.assertTrue(pdf.startswith(b"%PDF"), lang)
+
+    def test_offer_warning_in_owner_language(self):
+        from events.models import UserSettings
+        from events.services import offers
+        u = User.objects.create_user("en-owner", "en@x.co", "pw-12345678")
+        UserSettings.objects.create(user=u, ui_lang="en")
+        e = Event.objects.create(owner=u, title={"fr": "Fête"}, slug="fete-en", offer="essai", trial_ends_at=timezone.now() - timedelta(hours=1))
+        self.assertTrue(offers.check_time(e))
+        n = Notification.objects.filter(user=u).latest("id")
+        self.assertEqual(n.title, "⚠️ Your trial is over")
+        self.assertIn("Paid only once, no subscription.", n.text)
+        for key, t in offers.MSG.items():
+            self.assertEqual(set(t), {"fr", *self.LANGS}, key)

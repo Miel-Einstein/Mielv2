@@ -134,3 +134,46 @@ MODULES = [
 ]
 
 BY_KEY = {m["key"]: m for m in MODULES}
+
+
+# ------------------------------------------------------------------ langues
+_CACHE = {}
+
+
+def _translations(lang):
+    if lang in _CACHE:
+        return _CACHE[lang]
+    tr = {}
+    if lang and lang != "fr":
+        import importlib
+        try:
+            tr = importlib.import_module(f"events.academy_lang.{lang}").M
+        except ImportError:
+            tr = {}
+    _CACHE[lang] = tr
+    return tr
+
+
+def modules_for(lang):
+    """Les modules dans la langue de l'interface. Ce qui manque reste en français.
+    Les bonnes réponses ("ok") et les clés ne changent pas : le quiz se corrige pareil dans toutes les langues."""
+    tr = _translations(lang)
+    if not tr:
+        return MODULES
+    out = []
+    for m in MODULES:
+        t = tr.get(m["key"]) or {}
+        mm = dict(m)
+        mm["title"] = t.get("title") or m["title"]
+        if len(t.get("text") or []) == len(m["text"]):
+            mm["text"] = t["text"]
+        mm["exercise"] = t.get("exercise") or m["exercise"]
+        tq = t.get("quiz") or []
+        mm["quiz"] = [{**q, "q": tq[i]["q"], "a": tq[i]["a"]} if i < len(tq) and len(tq[i].get("a") or []) == len(q["a"]) else q
+                      for i, q in enumerate(m["quiz"])]
+        out.append(mm)
+    return out
+
+
+def by_key_for(lang):
+    return {m["key"]: m for m in modules_for(lang)}

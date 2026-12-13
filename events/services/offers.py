@@ -189,32 +189,117 @@ def mark_paid(purchase):
     purchase.status, purchase.paid_at = "paid", timezone.now()
     purchase.save(update_fields=["status", "paid_at"])
     from events.services.notify import notify_owner
-    text = f"« {purchase.label} » est actif sur ton événement. Merci de faire confiance à Miel !"
+    lang = owner_lang(ev)
+    label = _label(purchase.label, lang)
+    text = msg("paid", lang, label=label)
     if not kind.startswith("plan:"):
-        text += "\n\n" + pitch(ev)
-    notify_owner(ev, f"✅ {purchase.label}", text, url=f"/app/e/{ev.slug}/?flash=offre")
+        text += "\n\n" + pitch(ev, lang=lang)
+    notify_owner(ev, f"✅ {label}", text, url=f"/app/e/{ev.slug}/?flash=offre")
     return purchase
 
 
 # ------------------------------------------------------------------ avertissements
-def pitch(event, now=None):
+# Messages envoyés à l'organisateur (e-mail, Telegram, cloche), dans la langue de son compte.
+# Le lingala est une première version, à faire relire.
+MSG = {
+    "paid": {"fr": "« {label} » est actif sur ton événement. Merci de faire confiance à Miel !",
+             "en": "“{label}” is active on your event. Thank you for trusting Miel!",
+             "it": "«{label}» è attivo sul tuo evento. Grazie per la fiducia in Miel!",
+             "ln": "« {label} » ezali kosala na fɛti na yo. Matondi mpo na confiance na Miel !",
+             "zh": "“{label}”已在你的活动上生效。感谢信任 Miel！",
+             "sw": "«{label}» imewashwa kwenye tukio lako. Asante kwa kuiamini Miel!",
+             "ja": "「{label}」があなたのイベントで有効になりました。Miel をご利用いただきありがとうございます！"},
+    "head_trial": {"fr": "Choisis ton forfait pendant l'essai : -{d} %. ", "en": "Choose your plan during the trial: -{d} %. ",
+                   "it": "Scegli il tuo pacchetto durante la prova: -{d} %. ", "ln": "Pona forfait na yo na tango ya essai : -{d} %. ",
+                   "zh": "试用期间选择方案：优惠 {d} %。", "sw": "Chagua mpango wako wakati wa majaribio: -{d} %. ",
+                   "ja": "お試し期間中にプランを選ぶと -{d} %。"},
+    "head_keep": {"fr": "Garde tout en choisissant ton forfait : ", "en": "Keep everything by choosing your plan: ",
+                  "it": "Mantieni tutto scegliendo il tuo pacchetto: ", "ln": "Bomba nyonso na kopona forfait na yo : ",
+                  "zh": "选择方案即可保留全部内容：", "sw": "Hifadhi kila kitu kwa kuchagua mpango wako: ", "ja": "プランを選べばすべてそのまま使えます："},
+    "instead": {"fr": " (au lieu de {p})", "en": " (instead of {p})", "it": " (invece di {p})", "ln": " (na esika ya {p})",
+                "zh": "（原价 {p}）", "sw": " (badala ya {p})", "ja": "（通常 {p}）"},
+    "once": {"fr": ". Payé une seule fois, sans abonnement.", "en": ". Paid only once, no subscription.",
+             "it": ". Pagato una sola volta, senza abbonamento.", "ln": ". Efutami mbala moko, abonnement te.",
+             "zh": "。一次性付费，无需订阅。", "sw": ". Hulipwa mara moja tu, bila usajili wa kudumu.", "ja": "。一回払い、サブスクリプションなし。"},
+    "blocked_s": {"fr": "⚠️ Un invité n'a pas pu répondre", "en": "⚠️ A guest couldn't respond", "it": "⚠️ Un invitato non ha potuto rispondere",
+                  "ln": "⚠️ Moyangami moko akokaki koyanola te", "zh": "⚠️ 有一位宾客无法回复", "sw": "⚠️ Mgeni mmoja hakuweza kujibu", "ja": "⚠️ ゲストが回答できませんでした"},
+    "blocked_b": {"fr": "Ton événement est complet ({used}/{limit} personnes) : la dernière réponse a été bloquée. Ajoute 10 invitations (2,99 €) ou choisis un forfait pour accueillir tout le monde.",
+                  "en": "Your event is full ({used}/{limit} people): the last response was blocked. Add 10 invitations (€2.99) or choose a plan to welcome everyone.",
+                  "it": "Il tuo evento è al completo ({used}/{limit} persone): l'ultima risposta è stata bloccata. Aggiungi 10 inviti (2,99 €) o scegli un pacchetto per accogliere tutti.",
+                  "ln": "Fɛti na yo etondi ({used}/{limit} bato) : eyano ya nsuka ekangami. Bakisa ba libyangi 10 (2,99 €) to pona forfait mpo na koyamba bato nyonso.",
+                  "zh": "你的活动已满（{used}/{limit} 人）：最后一条回复被拦截。增加 10 份邀请（2.99 €）或选择方案，即可接待所有人。",
+                  "sw": "Tukio lako limejaa (watu {used}/{limit}): jibu la mwisho limezuiwa. Ongeza mialiko 10 (2,99 €) au chagua mpango ili kuwakaribisha wote.",
+                  "ja": "イベントが満員です（{used}/{limit} 人）。最後の回答はブロックされました。招待を 10 件追加（2.99 €）するか、プランを選んで全員を迎えましょう。"},
+    "full_s": {"fr": "⚠️ Ton événement est complet", "en": "⚠️ Your event is full", "it": "⚠️ Il tuo evento è al completo", "ln": "⚠️ Fɛti na yo etondi",
+               "zh": "⚠️ 你的活动已满", "sw": "⚠️ Tukio lako limejaa", "ja": "⚠️ イベントが満員です"},
+    "full_b": {"fr": "{used}/{limit} personnes : la prochaine réponse sera bloquée.", "en": "{used}/{limit} people: the next response will be blocked.",
+               "it": "{used}/{limit} persone: la prossima risposta sarà bloccata.", "ln": "{used}/{limit} bato : eyano oyo ekoya ekokangama.",
+               "zh": "{used}/{limit} 人：下一条回复将被拦截。", "sw": "Watu {used}/{limit}: jibu linalofuata litazuiwa.", "ja": "{used}/{limit} 人：次の回答はブロックされます。"},
+    "near_s": {"fr": "⚠️ Presque complet", "en": "⚠️ Almost full", "it": "⚠️ Quasi al completo", "ln": "⚠️ Ekómi pene ya kotonda",
+               "zh": "⚠️ 即将满员", "sw": "⚠️ Karibu kujaa", "ja": "⚠️ まもなく満員"},
+    "near_b": {"fr": "{used}/{limit} personnes : il reste {left} place(s).", "en": "{used}/{limit} people: {left} place(s) left.",
+               "it": "{used}/{limit} persone: resta/restano {left} posto/i.", "ln": "{used}/{limit} bato : esika {left} etikali.",
+               "zh": "{used}/{limit} 人：还剩 {left} 个名额。", "sw": "Watu {used}/{limit}: zimebaki nafasi {left}.", "ja": "{used}/{limit} 人：残り {left} 枠です。"},
+    "end_s": {"fr": "⚠️ Ton essai est terminé", "en": "⚠️ Your trial is over", "it": "⚠️ La tua prova è terminata", "ln": "⚠️ Essai na yo esili",
+              "zh": "⚠️ 你的试用已结束", "sw": "⚠️ Majaribio yako yamekwisha", "ja": "⚠️ お試し期間が終了しました"},
+    "end_b": {"fr": "Ton événement est maintenant en lecture seule : tout est gardé, rien n'est supprimé. Prolonge l'essai de 5 jours (1,99 €) ou choisis un forfait pour continuer.",
+              "en": "Your event is now read-only: everything is kept, nothing is deleted. Extend the trial by 5 days (€1.99) or choose a plan to continue.",
+              "it": "Il tuo evento è ora in sola lettura: tutto è conservato, niente viene cancellato. Prolunga la prova di 5 giorni (1,99 €) o scegli un pacchetto per continuare.",
+              "ln": "Fɛti na yo ekoki kaka kotángama sikoyo : nyonso ebombami, eloko moko elongolami te. Bakisa essai na mikolo 5 (1,99 €) to pona forfait mpo na kokoba.",
+              "zh": "你的活动现已变为只读：所有内容均保留，不会删除。将试用延长 5 天（1.99 €）或选择方案即可继续。",
+              "sw": "Tukio lako sasa ni la kusoma tu: kila kitu kimehifadhiwa, hakuna kinachofutwa. Ongeza majaribio kwa siku 5 (1,99 €) au chagua mpango ili kuendelea.",
+              "ja": "イベントは閲覧専用になりました。すべて保存され、何も削除されません。お試しを 5 日間延長（1.99 €）するか、プランを選んで続けましょう。"},
+    "j0_s": {"fr": "⚠️ Dernier jour d'essai", "en": "⚠️ Last day of your trial", "it": "⚠️ Ultimo giorno di prova", "ln": "⚠️ Mokolo ya nsuka ya essai",
+             "zh": "⚠️ 试用最后一天", "sw": "⚠️ Siku ya mwisho ya majaribio", "ja": "⚠️ お試し最終日"},
+    "j0_b": {"fr": "Ton essai se termine dans moins de 24 heures. Après, l'événement passera en lecture seule (rien n'est supprimé).",
+             "en": "Your trial ends in less than 24 hours. After that, the event becomes read-only (nothing is deleted).",
+             "it": "La tua prova termina tra meno di 24 ore. Dopo, l'evento passerà in sola lettura (niente viene cancellato).",
+             "ln": "Essai na yo ekosila na se ya ngonga 24. Sima, fɛti ekokoma ya kotánga kaka (eloko moko elongolami te).",
+             "zh": "你的试用将在 24 小时内结束。之后活动将变为只读（不会删除任何内容）。",
+             "sw": "Majaribio yako yanaisha chini ya saa 24. Baadaye, tukio litakuwa la kusoma tu (hakuna kinachofutwa).",
+             "ja": "お試し期間は 24 時間以内に終了します。その後、イベントは閲覧専用になります（何も削除されません）。"},
+    "j2_s": {"fr": "⚠️ Plus que 2 jours d'essai", "en": "⚠️ Only 2 days of trial left", "it": "⚠️ Solo 2 giorni di prova", "ln": "⚠️ Etikali mikolo 2 ya essai",
+             "zh": "⚠️ 试用仅剩 2 天", "sw": "⚠️ Zimebaki siku 2 za majaribio", "ja": "⚠️ お試し残り 2 日"},
+    "j2_b": {"fr": "Ton essai se termine dans 2 jours.", "en": "Your trial ends in 2 days.", "it": "La tua prova termina tra 2 giorni.",
+             "ln": "Essai na yo ekosila na mikolo 2.", "zh": "你的试用将在 2 天后结束。", "sw": "Majaribio yako yanaisha baada ya siku 2.", "ja": "お試し期間はあと 2 日で終了します。"},
+}
+
+
+def msg(key, lang, **kw):
+    t = MSG[key]
+    return (t.get(lang) or t["fr"]).format(**kw)
+
+
+def owner_lang(event):
+    from events.ui_i18n import user_ui_lang
+    return user_ui_lang(event.owner)
+
+
+def _label(text, lang):
+    """Nom d'un forfait ou d'un petit plus dans la langue de l'organisateur (catalogue de l'interface)."""
+    from events.ui_i18n import ui
+    return ui(text, lang)
+
+
+def pitch(event, now=None, lang="fr"):
     """L'offre présentée à chaque avertissement et à chaque renouvellement."""
     names = SUGGESTED.get(event.type, ["fete", "grande_fete"])
     parts = []
     for k in names:
         price, disc = plan_price(event, k, now)
-        parts.append(f"{PLANS[k]['name']} {euros(price)}" + (f" (au lieu de {euros(PLANS[k]['price'])})" if disc else ""))
-    head = f"Choisis ton forfait pendant l'essai : -{TRIAL_DISCOUNT} %. " if trial_active(event, now) else "Garde tout en choisissant ton forfait : "
-    return head + " · ".join(parts) + ". Payé une seule fois, sans abonnement."
+        parts.append(f"{_label(PLANS[k]['name'], lang)} {euros(price)}" + (msg("instead", lang, p=euros(PLANS[k]['price'])) if disc else ""))
+    head = msg("head_trial", lang, d=TRIAL_DISCOUNT) if trial_active(event, now) else msg("head_keep", lang)
+    return head + " · ".join(parts) + msg("once", lang)
 
 
-def _warn(event, key, subject, text):
+def _warn(event, key, what, **kw):
     if key in (event.offer_log or []):
         return False
     from events.services.notify import notify_owner
     event.offer_log = (event.offer_log or [])[-40:] + [key]
     event.save(update_fields=["offer_log"])
-    notify_owner(event, subject, text + "\n\n" + pitch(event), url=f"/app/e/{event.slug}/?flash=offre")
+    lang = owner_lang(event)
+    notify_owner(event, msg(what + "_s", lang), msg(what + "_b", lang, **kw) + "\n\n" + pitch(event, lang=lang), url=f"/app/e/{event.slug}/?flash=offre")
     return True
 
 
@@ -225,15 +310,11 @@ def check_people(event, blocked=False):
         return False
     used = people_used(event)
     if blocked:
-        return _warn(event, f"blocked-{limit}-{timezone.now():%Y%m%d}", "⚠️ Un invité n'a pas pu répondre",
-                     f"Ton événement est complet ({used}/{limit} personnes) : la dernière réponse a été bloquée. "
-                     "Ajoute 10 invitations (2,99 €) ou choisis un forfait pour accueillir tout le monde.")
+        return _warn(event, f"blocked-{limit}-{timezone.now():%Y%m%d}", "blocked", used=used, limit=limit)
     if used >= limit:
-        return _warn(event, f"full-{limit}", "⚠️ Ton événement est complet",
-                     f"{used}/{limit} personnes : la prochaine réponse sera bloquée.")
+        return _warn(event, f"full-{limit}", "full", used=used, limit=limit)
     if used >= limit - max(1, limit // 10):
-        return _warn(event, f"near-{limit}", "⚠️ Presque complet",
-                     f"{used}/{limit} personnes : il reste {limit - used} place(s).")
+        return _warn(event, f"near-{limit}", "near", used=used, limit=limit, left=limit - used)
     return False
 
 
@@ -245,13 +326,9 @@ def check_time(event, now=None):
     stamp = f"{event.trial_ends_at:%Y%m%d%H%M}"
     left = event.trial_ends_at - now
     if left <= timedelta(0):
-        return _warn(event, f"end-{stamp}", "⚠️ Ton essai est terminé",
-                     "Ton événement est maintenant en lecture seule : tout est gardé, rien n'est supprimé. "
-                     "Prolonge l'essai de 5 jours (1,99 €) ou choisis un forfait pour continuer.")
+        return _warn(event, f"end-{stamp}", "end")
     if left <= timedelta(days=1):
-        return _warn(event, f"j0-{stamp}", "⚠️ Dernier jour d'essai",
-                     "Ton essai se termine dans moins de 24 heures. Après, l'événement passera en lecture seule (rien n'est supprimé).")
+        return _warn(event, f"j0-{stamp}", "j0")
     if left <= timedelta(days=2):
-        return _warn(event, f"j2-{stamp}", "⚠️ Plus que 2 jours d'essai",
-                     "Ton essai se termine dans 2 jours.")
+        return _warn(event, f"j2-{stamp}", "j2")
     return False

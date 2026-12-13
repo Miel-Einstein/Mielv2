@@ -238,6 +238,8 @@ Il s'affiche en haut de l'admin.
 L'interface invités est traduite avec l'i18n de Django : Google Translate n'est plus utilisé.
 - Les textes sources sont en français, dans les templates (`{% translate "…" %}`).
 - Les traductions sont dans `events/i18n_catalog.py`. `python manage.py build_translations` génère les fichiers `.po` et `.mo`, sans avoir besoin de l'outil gettext.
+- **Interface de l'organisateur** (panneau, assistant, Miel Pro, Academy…) : catalogue `events/ui_catalog.py` (anglais, italien, lingala) et `events/ui_lang/` (chinois, swahili, japonais), puis `python manage.py build_ui_i18n`. Dans le navigateur, `MielUI.missing` liste les textes encore sans traduction.
+- **Contenu de Miel Academy** : `events/academy_lang/<langue>.py`, même ordre que `events/academy_content.py` (les réponses du quiz doivent rester dans le même ordre).
 - **Lingala** : seuls les textes déjà présents dans les anciens modèles sont traduits. `python manage.py build_translations --missing` liste ce qui manque à compléter. Tout texte non traduit s'affiche en français.
 
 ## Reste à faire

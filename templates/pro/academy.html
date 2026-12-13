@@ -37,7 +37,7 @@
     {% for p in progress %}
     <div class="row" style="border:1px solid {% if p.passed %}rgba(124,197,154,.5){% else %}var(--line){% endif %};border-radius:14px;padding:12px 14px;gap:12px">
       <span style="font-size:26px;width:36px;text-align:center">{% if p.passed %}✅{% elif not access %}🔒{% else %}{{ forloop.counter }}{% endif %}</span>
-      <span style="flex:1 1 220px"><b>{{ p.module.title }}</b><br><span class="muted" style="font-size:12.5px">{{ p.module.minutes }} min · {% if p.read %}texte lu ✓{% else %}texte{% endif %} · {% if p.exercise %}exercice fait ✓{% else %}exercice{% endif %} · quiz {% if p.attempts %}{{ p.score }} %{% else %}à faire{% endif %}</span></span>
+      <span style="flex:1 1 220px"><b translate="no">{{ p.module.title }}</b><br><span class="muted" style="font-size:12.5px">{{ p.module.minutes }} min · {% if p.read %}texte lu ✓{% else %}texte{% endif %} · {% if p.exercise %}exercice fait ✓{% else %}exercice{% endif %} · quiz {% if p.attempts %}{{ p.score }} %{% else %}à faire{% endif %}</span></span>
       {% if access %}<a class="btn sm {% if not p.passed %}gold{% endif %}" href="{% url 'academy_module' p.module.key %}">{% if p.passed %}Revoir{% elif p.read %}Continuer{% else %}Commencer{% endif %}</a>{% endif %}
     </div>
     {% endfor %}

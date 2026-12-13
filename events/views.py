@@ -183,7 +183,7 @@ def _screen_live(event):
 def offer_locked(request, event, feature, is_owner=True):
     """Fonction premium pas encore incluse dans l'offre : page claire, avec le chemin pour la débloquer."""
     return render(request, "events/locked.html", {"event": event, "feature": offers.FEATURES[feature], "is_owner": is_owner,
-                                                  "pitch": offers.pitch(event)}, status=402)
+                                                  "pitch": offers.pitch(event, lang=ui_lang_for(request))}, status=402)
 
 
 def owned(request, slug):
