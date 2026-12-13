@@ -450,7 +450,7 @@ class HelpAndPasswordTests(TestCase):
         self.assertEqual(r["found"]["question"], "Comment rouvrir l'assistant Miel ?")
         self.assertEqual(r["found"]["actions"][0]["flash"], "#botFab")
         r = self.ask("how much does it cost", lang="en")
-        self.assertIn("€25", r["found"]["answer"])
+        self.assertIn("€119", r["found"]["answer"])
         r = self.ask("comment remplir cette section ?", lang="fr", context="bot:enfants")
         self.assertIn("table des enfants", r["found"]["answer"])
         eid = r["found"]["id"]
@@ -1513,3 +1513,20 @@ class BrevoAndBucketTests(TestCase):
         url = st.url("wall/photo.jpg")
         self.assertTrue(url.startswith("https://miel-media.t3.storageapi.dev/wall/photo.jpg?"), url)
         self.assertIn("X-Amz-Signature=", url)
+
+
+class OffersCoherenceTests(TestCase):
+    """v1.18.0 : Mariage Prestige retiré de la vente ; la page Tarifs ne promet que ce qui existe."""
+
+    def test_prestige_not_for_sale_and_not_on_pricing_page(self):
+        from events import public_content
+        from events.services import offers
+        self.assertNotIn("mariage_prestige", offers.BUYABLE)
+        self.assertNotIn("mariage_prestige", offers.SUGGESTED["mariage"])
+        for code in ("FR", "EN", "IT", "LN", "ZH", "SW", "JA"):
+            d = getattr(public_content, code, None)
+            if not d:
+                continue
+            text = repr(d["tarifs"]) + repr(d["pro"]["features"])
+            self.assertNotIn("219", text, code)
+            self.assertNotIn("Prestige", text, code)

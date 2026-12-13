@@ -9,6 +9,12 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.18.0 — 2026-12-13
+- Mariage Prestige retiré de la vente : le domaine personnalisé, les cérémonies liées et l'aide prioritaire n'existent pas encore. Il reste défini pour les événements qui l'auraient déjà.
+- Page Tarifs (7 langues) alignée sur ce que fait vraiment Miel : l'essai n'inclut pas les fonctions premium ; Fête = direct vidéo et fichiers à imprimer, sans écran géant ni carte premium ; Mariage Essentiel = tous les services du mariage sauf l'écran géant ; Mariage Complet = Essentiel + écran géant et invités illimités ; Entreprise sans facture TVA ni logo (pas encore disponibles).
+- Page Pro : « Modèles réutilisables » retiré (pas encore disponible). Accueil : les sous-titres en direct passent par l'écran géant, ce n'est plus annoncé « dans toutes les offres ».
+- Assistant : réponses « Combien coûte Miel ? » et « Comment payer ? » à jour (anciens prix 10 € / 25 € et « bêta gratuite » retirés). Elles se mettent à jour avec `load_help --update`.
+
 ## v1.17.0 — 2026-12-13
 - E-mails par l'API de Brevo quand `BREVO_API_KEY` est réglée (le SMTP est bloqué sur Railway Hobby). Inscription, mot de passe oublié, Alerter et avertissements passent par Brevo ; le bouton « M'envoyer un e-mail de test » de la page Configuration aussi.
 - Fichiers envoyés (photos du mur, logos Pro, photos des cartes, MP3) dans un bucket S3 (Railway Bucket, ou tout stockage compatible) dès que `BUCKET` est réglée. Bucket privé : liens signés valables 24 h. Sans bucket, rien ne change (disque local).

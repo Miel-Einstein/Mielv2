@@ -41,9 +41,11 @@ PLANS = {
     "beta": {"name": "Bêta", "price": 0, "people": None, "features": ALL},
     "pro": {"name": "Miel Pro", "price": 0, "people": None, "features": ALL},
 }
-BUYABLE = ["fete", "grande_fete", "mariage_essentiel", "mariage_complet", "mariage_prestige", "entreprise"]
+# Mariage Prestige retiré de la vente (v1.18.0) : ses promesses (domaine personnalisé, cérémonies liées, aide prioritaire)
+# n'existent pas encore. La ligne reste dans PLANS pour les événements qui l'auraient déjà.
+BUYABLE = ["fete", "grande_fete", "mariage_essentiel", "mariage_complet", "entreprise"]
 # Forfaits proposés en premier selon le type d'événement
-SUGGESTED = {"mariage": ["mariage_essentiel", "mariage_complet", "mariage_prestige"], "entreprise": ["entreprise", "grande_fete"]}
+SUGGESTED = {"mariage": ["mariage_essentiel", "mariage_complet"], "entreprise": ["entreprise", "grande_fete"]}
 
 EXTRAS = {
     "plus10": {"name": "+10 invitations", "price": 299},

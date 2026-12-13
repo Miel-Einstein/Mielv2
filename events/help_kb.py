@@ -454,15 +454,16 @@ ENTRIES = [
     # ------------------------------------------------------------------ prix (modifiable dans l'admin)
     dict(key="price", cat="prix", ctx="", kw="prix tarif tarifs cout combien payer payant gratuit abonnement offre formule euro essentiel complet price cost how much pay free subscription plan prezzo costo quanto gratis abbonamento ntalo mbongo",
          q=L("Combien coûte Miel ?", "How much does Miel cost?", "Quanto costa Miel?", "Miel ezali ntalo boni ?"),
-         a=L("Je suis gratuit pendant la bêta privée. Ensuite, le prix sera par événement (pas d'abonnement mensuel) : Essentiel 10 €, Complet 25 € avec tous les services, et 15 € seulement pour passer de l'Essentiel au Complet.",
-             "I'm free during the private beta. After that, pricing will be per event (no monthly subscription): Essential €10, Complete €25 with all services, and only €15 to move from Essential to Complete.",
-             "Sono gratuito durante la beta privata. Poi il prezzo sarà per evento (nessun abbonamento mensile): Essenziale 10 €, Completo 25 € con tutti i servizi, e solo 15 € per passare da Essenziale a Completo.",
-             "Nazali ofele na tango ya bêta. Sima : Essentiel 10 €, Complet 25 €, mpe 15 € mpo na kokende na Complet.")),
+         a=L("Tu commences par un essai gratuit de 5 jours, jusqu'à 5 invités. Ensuite, un forfait payé une seule fois par événement, sans abonnement : Fête 6,90 €, Grande fête 14,90 €, Mariage Essentiel 49 €, Mariage Complet 119 €, Entreprise 49 € HT. Pendant l'essai, chaque forfait coûte 20 % de moins. Les invités ne paient jamais.",
+             "You start with a 5-day free trial, up to 5 guests. After that, a plan paid only once per event, no subscription: Party €6.90, Big party €14.90, Wedding Essential €49, Wedding Complete €119, Corporate €49 excl. VAT. During the trial, every plan costs 20% less. Guests never pay.",
+             "Si comincia con una prova gratuita di 5 giorni, fino a 5 invitati. Poi un pacchetto pagato una sola volta per evento, senza abbonamento: Festa 6,90 €, Grande festa 14,90 €, Matrimonio Essenziale 49 €, Matrimonio Completo 119 €, Aziende 49 € + IVA. Durante la prova ogni pacchetto costa il 20 % in meno. Gli invitati non pagano mai.",
+             "Obandaka na essai ya ofele ya mikolo 5, bapaya tii 5. Sima, forfait efutamaka mbala moko mpo na fɛti, abonnement te : Fɛti 6,90 €, Fɛti monene 14,90 €, Libala Essentiel 49 €, Libala Complet 119 €, Kompanyi 49 € HT. Na tango ya essai, forfait nyonso ezali na ntalo moke na 20 %. Bapaya bafutaka ata moke te.")),
     dict(key="payment", cat="prix", ctx="", kw="paiement payer carte bancaire mobile money airtel mtn paypal facture rembourser payment card bank invoice refund pagamento carta fattura rimborso kofuta",
          q=L("Comment payer ?", "How do I pay?", "Come si paga?"),
-         a=L("Pendant la bêta, il n'y a rien à payer. Le paiement en ligne arrivera avec les formules Essentiel et Complet ; d'ici là, toute transaction est considérée comme un don volontaire.",
-             "During the beta there's nothing to pay. Online payment will come with the Essential and Complete plans; until then, any transaction is considered a voluntary donation.",
-             "Durante la beta non c'è nulla da pagare. Il pagamento online arriverà con i piani Essenziale e Completo; fino ad allora, ogni transazione è considerata una donazione volontaria.")),
+         a=L("Le paiement en ligne arrive bientôt. En attendant, choisis ton forfait dans « 💎 Voir les offres » : ta demande est enregistrée, l'équipe Miel te contacte pour le paiement, et le forfait s'active dès qu'il est confirmé.",
+             "Online payment is coming soon. Meanwhile, choose your plan in “💎 See the offers”: your request is saved, the Miel team contacts you about payment, and the plan activates as soon as it's confirmed.",
+             "Il pagamento online arriva presto. Nel frattempo scegli il tuo pacchetto in «💎 Vedi le offerte»: la richiesta viene registrata, il team Miel ti contatta per il pagamento e il pacchetto si attiva appena è confermato.",
+             "Kofuta na internet ekoya noki. Na ntango oyo, pona forfait na yo na « 💎 Tala ba offre » : bosenga na yo ebombami, équipe ya Miel ekobenga yo mpo na lifuti, mpe forfait ekobanda kosala soki lifuti endimami.")),
 
     # ------------------------------------------------------------------ technique
     dict(key="slow", cat="technique", ctx="", kw="lent bug marche pas erreur page blanche charge pas plante probleme connexion internet slow error blank not loading crash problem lento errore non carica problema",
