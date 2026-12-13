@@ -9,6 +9,12 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.19.0 — 2026-12-13
+- Forfaits selon le type d'événement : un mariage ne voit et ne peut acheter que Mariage Essentiel ou Complet (plus de Grande fête à 14,90 € pour un mariage), une entreprise le forfait Entreprise, les autres fêtes Fête ou Grande fête. Le type d'événement ne peut plus changer après l'achat d'un forfait.
+- Mariage Complet mieux différencié : le placement automatique des tables et les délégués de l'Alerter deviennent des fonctions premium, incluses dans Complet, Grande fête, Entreprise, Pro et Bêta. L'Essentiel garde le plan de table à la main et l'Alerter pour soi.
+- Page Tarifs (7 langues) mise à jour avec ce partage.
+- « Prix solidaires en Afrique » retiré du site en attendant le paiement mobile money (Paystack).
+
 ## v1.18.0 — 2026-12-13
 - Mariage Prestige retiré de la vente : le domaine personnalisé, les cérémonies liées et l'aide prioritaire n'existent pas encore. Il reste défini pour les événements qui l'auraient déjà.
 - Page Tarifs (7 langues) alignée sur ce que fait vraiment Miel : l'essai n'inclut pas les fonctions premium ; Fête = direct vidéo et fichiers à imprimer, sans écran géant ni carte premium ; Mariage Essentiel = tous les services du mariage sauf l'écran géant ; Mariage Complet = Essentiel + écran géant et invités illimités ; Entreprise sans facture TVA ni logo (pas encore disponibles).

@@ -127,7 +127,9 @@ Tout est dans `events/services/offers.py` (prix, limites, fonctions premium).
 - **Avertissements ⚠️** (cloche, bulle de l'assistant, e-mail, Telegram) : presque complet, complet, réponse bloquée,
   2 jours avant la fin, dernier jour, essai terminé. Chacun présente aussi les forfaits.
 - **Fin de l'essai** : lecture seule (l'API refuse les modifications avec le code `read_only`), rien n'est supprimé.
-- **Pendant l'essai** : forfaits à -20 %, fonctions premium visibles mais verrouillées (écran géant, direct vidéo, carte Luxe doré, fichiers à imprimer).
+- **Pendant l'essai** : forfaits à -20 %, fonctions premium visibles mais verrouillées (écran géant, direct vidéo, carte Luxe doré, fichiers à imprimer, placement automatique, délégués de l'Alerter).
+- **Forfaits selon le type** (`PLANS_BY_TYPE`) : un mariage ne peut prendre que Mariage Essentiel ou Complet, une entreprise le forfait Entreprise, les autres fêtes Fête ou Grande fête. Le type ne change plus après un achat.
+- **Essentiel / Complet** : le placement automatique des tables et les délégués de l'Alerter sont réservés au Complet (et à Grande fête, Entreprise, Pro, Bêta). L'Essentiel garde le plan de table à la main et l'Alerter pour soi.
 - **Petits plus** : +10 invitations 2,99 €, prolonger l'essai 1,99 €, carte premium 1,99 €, fichiers prêts à imprimer 2,99 €.
 - **Paiement** : pas encore de paiement en ligne. Un achat reste « en attente » ; dans l'admin, **Achats** → cocher → « Marquer payé ».
   `MIEL_DEMO_PAYMENTS=1` dans `.env` active les achats tout de suite (démonstration ; activé par défaut si `DEBUG=1`).

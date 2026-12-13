@@ -70,7 +70,8 @@ def readonly_ok(view):
 
 
 def locked(feature):
-    return JsonResponse({"error": f"{offers.FEATURES[feature]} : disponible avec un forfait ou un petit plus.", "code": "locked", "feature": feature}, status=402)
+    how = "disponible avec un forfait ou un petit plus." if feature in offers.EXTRAS else "disponible avec un forfait supérieur."
+    return JsonResponse({"error": f"{offers.FEATURES[feature]} : {how}", "code": "locked", "feature": feature}, status=402)
 
 
 def public_api(view):
@@ -271,6 +272,8 @@ def event_detail(request, event):
         return ok(S.event_data(event))
     data = body(request)
     type_changed = "type" in data and data["type"] != event.type
+    if type_changed and event.offer in offers.BUYABLE:
+        return err("Le type d'événement ne peut plus changer après l'achat d'un forfait.")
     for k, v in data.items():
         if k not in EVENT_FIELDS:
             continue
@@ -653,6 +656,8 @@ def _contact_from(event, d):
 def roles(request, event):
     if request.method == "POST":
         d = body(request)
+        if not offers.allows(event, "delegues"):
+            return locked("delegues")
         if not d.get("name"):
             return err("Nom du rôle manquant")
         try:
@@ -802,6 +807,8 @@ def tables(request, event):
 @require_http_methods(["POST"])
 @owner_api
 def tables_auto(request, event):
+    if not offers.allows(event, "placement_auto"):
+        return locked("placement_auto")
     d = body(request)
     config = d.get("config") or None
     unplaced = seating.assign(event, config)

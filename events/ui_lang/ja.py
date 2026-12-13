@@ -1272,4 +1272,8 @@ T = {
     'Nom de ton entreprise (facultatif)': '会社名（任意）',
     'N°': '番号',
     '💼 Miel Pro actif': '💼 Miel Pro 有効',
+    'Placement automatique des tables': '自動配席',
+    "Délégués de l'Alerter (rôles avec leurs propres rappels)": 'アラーターの担当者（専用リマインダー付きの役割）',
+    'disponible avec un forfait supérieur.': '上位プランで利用できます。',
+    "Le type d'événement ne peut plus changer après l'achat d'un forfait.": 'プラン購入後はイベントの種類を変更できません。',
 }

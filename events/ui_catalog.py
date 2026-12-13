@@ -1360,4 +1360,9 @@ UI = {
     'Nom de ton entreprise (facultatif)': ('Your company name (optional)', 'Nome della tua azienda (facoltativo)', 'Nkombo ya entreprise na yo (soki olingi)'),
     'N°': ('No.', 'N.', 'N°'),
     '💼 Miel Pro actif': ('💼 Miel Pro active', '💼 Miel Pro attivo', '💼 Miel Pro ezali kosala'),
+    # Forfaits par type, fonctions réservées (v1.19.0)
+    'Placement automatique des tables': ('Automatic seating', 'Disposizione automatica dei tavoli', 'Placement automatique ya bamesa'),
+    "Délégués de l'Alerter (rôles avec leurs propres rappels)": ('Alerter delegates (roles with their own reminders)', "Delegati dell'Alerter (ruoli con i propri promemoria)", 'Ba délégué ya Alerter (mikumba na ba rappel na bango)'),
+    'disponible avec un forfait supérieur.': ('available with a higher plan.', 'disponibile con un pacchetto superiore.', 'ezali na forfait ya likolo.'),
+    "Le type d'événement ne peut plus changer après l'achat d'un forfait.": ('The event type can no longer change after a plan has been bought.', "Il tipo di evento non può più cambiare dopo l'acquisto di un pacchetto.", 'Lolenge ya fɛti ekoki lisusu kobongwana te sima ya kosomba forfait.'),
 }

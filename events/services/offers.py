@@ -25,6 +25,8 @@ FEATURES = {
     "direct": "Direct vidéo",
     "carte_premium": "Modèle de carte premium (Luxe doré)",
     "print": "Fichiers prêts à imprimer (plan de table en PDF / affiche)",
+    "placement_auto": "Placement automatique des tables",
+    "delegues": "Délégués de l'Alerter (rôles avec leurs propres rappels)",
 }
 PREMIUM_TEMPLATES = {"luxe"}
 ALL = set(FEATURES)
@@ -45,7 +47,15 @@ PLANS = {
 # n'existent pas encore. La ligne reste dans PLANS pour les événements qui l'auraient déjà.
 BUYABLE = ["fete", "grande_fete", "mariage_essentiel", "mariage_complet", "entreprise"]
 # Forfaits proposés en premier selon le type d'événement
-SUGGESTED = {"mariage": ["mariage_essentiel", "mariage_complet"], "entreprise": ["entreprise", "grande_fete"]}
+SUGGESTED = {"mariage": ["mariage_essentiel", "mariage_complet"], "entreprise": ["entreprise"]}
+# Forfaits qu'un événement peut acheter, selon son type (v1.19.0) : un mariage ne prend que les forfaits Mariage,
+# une entreprise le forfait Entreprise, les autres fêtes Fête ou Grande fête. Le type ne change plus après un achat.
+PLANS_BY_TYPE = {"mariage": ["mariage_essentiel", "mariage_complet"], "entreprise": ["entreprise"]}
+OTHER_PLANS = ["fete", "grande_fete"]
+
+
+def plans_for(event):
+    return PLANS_BY_TYPE.get(event.type, OTHER_PLANS)
 
 EXTRAS = {
     "plus10": {"name": "+10 invitations", "price": 299},
@@ -105,7 +115,7 @@ def plan_price(event, plan, now=None):
 def can_buy(event, kind):
     if kind.startswith("plan:"):
         plan = kind[5:]
-        if plan not in BUYABLE:
+        if plan not in BUYABLE or plan not in plans_for(event):
             return False
         if event.offer in BUYABLE and PLANS[plan]["price"] <= PLANS[event.offer]["price"]:
             return False  # on ne redescend pas
@@ -129,9 +139,9 @@ def status(event, now=None):
     left = None
     if is_trial(event) and event.trial_ends_at:
         left = max(0, int((event.trial_ends_at - now).total_seconds()))
-    order = SUGGESTED.get(event.type, ["fete", "grande_fete"])
+    order = plans_for(event)
     plans = []
-    for k in order + [k for k in BUYABLE if k not in order]:
+    for k in order:
         price, disc = plan_price(event, k, now)
         plans.append({"key": k, "name": PLANS[k]["name"], "base": PLANS[k]["price"], "price": price, "discount": disc,
                       "people": PLANS[k]["people"], "suggested": k in order, "can_buy": can_buy(event, "plan:" + k),
@@ -285,7 +295,7 @@ def _label(text, lang):
 
 def pitch(event, now=None, lang="fr"):
     """L'offre présentée à chaque avertissement et à chaque renouvellement."""
-    names = SUGGESTED.get(event.type, ["fete", "grande_fete"])
+    names = plans_for(event)
     parts = []
     for k in names:
         price, disc = plan_price(event, k, now)

@@ -104,6 +104,7 @@ class ApiTests(TestCase):
         self.assertIn("carte", r.json()["services"])
 
     def test_site_only_for_weddings(self):
+        Event.objects.filter(pk=self.ev.pk).update(offer="beta")  # pas de forfait acheté : le type peut changer
         r = self.j("patch", f"/api/e/{self.ev.slug}/", {"type": "anniversaire"})
         self.assertNotIn("site", r.json()["services"])
 
@@ -1530,3 +1531,45 @@ class OffersCoherenceTests(TestCase):
             text = repr(d["tarifs"]) + repr(d["pro"]["features"])
             self.assertNotIn("219", text, code)
             self.assertNotIn("Prestige", text, code)
+
+
+class PlansByTypeTests(TestCase):
+    """v1.19.0 : forfaits selon le type d'événement ; placement automatique et délégués réservés aux forfaits supérieurs."""
+
+    def setUp(self):
+        self.u = User.objects.create_user("orga", "o@x.co", "pw-12345678")
+        self.client.force_login(self.u)
+
+    def ev(self, type_, offer):
+        return Event.objects.create(owner=self.u, type=type_, offer=offer, title={"fr": "Test"}, slug=f"t-{type_}-{offer}",
+                                    trial_ends_at=timezone.now() + timedelta(days=3), languages=["fr"])
+
+    def test_wedding_can_only_buy_wedding_plans(self):
+        from events.services import offers
+        e = self.ev("mariage", "essai")
+        self.assertFalse(offers.can_buy(e, "plan:grande_fete"))
+        self.assertFalse(offers.can_buy(e, "plan:fete"))
+        self.assertTrue(offers.can_buy(e, "plan:mariage_essentiel"))
+        self.assertEqual([p["key"] for p in offers.status(e)["plans"]], ["mariage_essentiel", "mariage_complet"])
+        party = self.ev("anniversaire", "essai")
+        self.assertFalse(offers.can_buy(party, "plan:mariage_complet"))
+        self.assertTrue(offers.can_buy(party, "plan:grande_fete"))
+        self.assertEqual([p["key"] for p in offers.status(self.ev("entreprise", "essai"))["plans"]], ["entreprise"])
+
+    def test_type_locked_after_purchase(self):
+        e = self.ev("mariage", "mariage_essentiel")
+        r = self.client.patch(f"/api/e/{e.slug}/", json.dumps({"type": "anniversaire"}), content_type="application/json")
+        self.assertEqual(r.status_code, 400)
+        e.refresh_from_db()
+        self.assertEqual(e.type, "mariage")
+
+    def test_auto_seating_and_delegates_need_complete(self):
+        ess = self.ev("mariage", "mariage_essentiel")
+        r = self.client.post(f"/api/e/{ess.slug}/tables/auto/", "{}", content_type="application/json")
+        self.assertEqual((r.status_code, r.json()["feature"]), (402, "placement_auto"))
+        r = self.client.post(f"/api/e/{ess.slug}/roles/", json.dumps({"name": "Traiteur"}), content_type="application/json")
+        self.assertEqual((r.status_code, r.json()["feature"]), (402, "delegues"))
+        comp = self.ev("mariage", "mariage_complet")
+        self.assertEqual(self.client.post(f"/api/e/{comp.slug}/tables/auto/", "{}", content_type="application/json").status_code, 200)
+        self.assertEqual(self.client.post(f"/api/e/{comp.slug}/roles/", json.dumps({"name": "Traiteur"}), content_type="application/json").status_code, 200)
+

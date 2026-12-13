@@ -1272,4 +1272,8 @@ T = {
     'Nom de ton entreprise (facultatif)': 'Jina la kampuni yako (si lazima)',
     'N°': 'Na.',
     '💼 Miel Pro actif': '💼 Miel Pro iko hai',
+    'Placement automatique des tables': 'Upangaji wa viti wa kiotomatiki',
+    "Délégués de l'Alerter (rôles avec leurs propres rappels)": 'Wawakilishi wa Kikumbusho (majukumu yenye vikumbusho vyao)',
+    'disponible avec un forfait supérieur.': 'inapatikana kwa mpango wa juu zaidi.',
+    "Le type d'événement ne peut plus changer après l'achat d'un forfait.": 'Aina ya tukio haiwezi kubadilishwa tena baada ya kununua mpango.',
 }

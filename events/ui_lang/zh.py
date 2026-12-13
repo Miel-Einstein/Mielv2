@@ -1272,4 +1272,8 @@ T = {
     'Nom de ton entreprise (facultatif)': '你的公司名称（选填）',
     'N°': '编号',
     '💼 Miel Pro actif': '💼 Miel Pro 已开通',
+    'Placement automatique des tables': '自动排座',
+    "Délégués de l'Alerter (rôles avec leurs propres rappels)": '提醒器委派（角色收到各自的提醒）',
+    'disponible avec un forfait supérieur.': '升级方案后可用。',
+    "Le type d'événement ne peut plus changer après l'achat d'un forfait.": '购买方案后，活动类型不能再更改。',
 }
