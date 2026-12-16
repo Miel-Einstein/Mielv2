@@ -9,6 +9,9 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.21.1 — 2026-12-17
+- Site public : la palette des couleurs s'ouvre centrée sous son bouton (elle partait vers la gauche). Sur mobile, elle sortait de l'écran par la gauche et restait invisible : les menus Couleurs et Langue s'ouvrent maintenant centrés sur l'écran, juste sous leur bouton. Ouvrir un menu ferme l'autre.
+
 ## v1.21.0 — 2026-12-17
 - En-tête : on revient au mot « Miel » seul (site public et espace organisateur). Le logo M doré reste l'icône de l'onglet et celui déclaré à Google.
 - Espagnol 🇪🇸 et portugais du Brésil 🇧🇷 partout, plus seulement pour les invités : interface organisateur (environ 1 270 textes, choix dans 🎨 → « Langue de Miel »), Miel Academy (6 modules et quiz), réponses de l'aide de l'assistant, e-mails d'activation et de mot de passe oublié, notifications (Alerter, forfaits, Miel Pro, certificat PDF, Telegram) et message de partage de l'invitation.

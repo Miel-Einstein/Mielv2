@@ -56,6 +56,7 @@
 </footer>
 <script>
 document.querySelectorAll('.pub-th').forEach(function(b){b.onclick=function(){document.documentElement.dataset.theme=b.dataset.th;try{localStorage.setItem('miel_pub_theme',b.dataset.th)}catch(e){}document.querySelectorAll('.pub-th').forEach(function(x){x.classList.toggle('on',x===b)});};if(b.dataset.th===document.documentElement.dataset.theme)b.classList.add('on');});
+document.querySelectorAll('details.pub-menu').forEach(function(d){d.addEventListener('toggle',function(){if(d.open){document.querySelectorAll('details.pub-menu[open]').forEach(function(o){if(o!==d)o.removeAttribute('open')});d.style.setProperty('--pub-pop-top',(d.querySelector('summary').getBoundingClientRect().bottom+8)+'px')}})});
 document.addEventListener('click',function(e){document.querySelectorAll('details.pub-menu[open]').forEach(function(d){if(!d.contains(e.target))d.removeAttribute('open')})});
 </script>
 </body>
