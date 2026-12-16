@@ -12,7 +12,13 @@ html{height:100%}
 body{margin:0;padding:0;min-height:100%;font-family:sans-serif;background:linear-gradient(#92187c,pink);display:flex;align-items:center;justify-content:center}
 .login-box{width:min(400px,calc(100% - 32px));margin:24px 0;padding:40px;box-sizing:border-box;background:rgba(0,0,0,.5);box-shadow:0 15px 25px rgba(0,0,0,.6);border-radius:10px}
 @media (max-width:420px){.login-box{padding:28px 22px}}
-.ui-flags{position:fixed;top:12px;right:12px;display:flex;gap:6px;z-index:10}.ui-flags a{color:#fff;text-decoration:none;font-size:13px;padding:6px 9px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.25)}.ui-flags a.on{background:#f4c003;color:#2c1028;border-color:#f4c003;font-weight:bold}
+.ui-flags{position:fixed;top:12px;right:12px;left:12px;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;z-index:10}
+.ui-flags a,.ui-more summary{color:#fff;text-decoration:none;font-size:13px;padding:6px 9px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.25);white-space:nowrap}
+.ui-flags a.on,.ui-more summary.on{background:#f4c003;color:#2c1028;border-color:#f4c003;font-weight:bold}
+.ui-more{position:relative}.ui-more summary{list-style:none;cursor:pointer;display:block}.ui-more summary::-webkit-details-marker{display:none}
+.ui-pop{position:absolute;right:0;top:calc(100% + 8px);display:grid;min-width:170px;padding:8px;gap:2px;background:rgba(26,10,26,.96);border:1px solid rgba(244,192,3,.45);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.ui-pop a{background:none;border:none;border-radius:8px;padding:8px 10px;font-size:14px}.ui-pop a:hover{background:rgba(255,255,255,.1)}
+@media (max-width:520px){.ui-flags{justify-content:center}.login-box{margin-top:64px}}
 .login-box .intro{color:#f8e6f3;font-size:14.5px;line-height:1.55;margin:-10px 0 24px;text-align:center}.login-box .forgot{display:block;margin:-18px 0 6px;text-align:right;color:#f4c003;font-size:13.5px}
 .login-box h2{margin:0 0 30px;padding:0;color:#fff;text-align:center}
 .login-box .user-box{position:relative}
@@ -55,9 +61,12 @@ input:-webkit-autofill,input:-webkit-autofill:focus{transition:background-color 
 </style>
 </head>
 <body>
-<nav class="ui-flags" aria-label="Langue">{% for code, flag, name in ui_flags %}<a href="#" data-ui="{{ code }}" class="{% if code == ui_lang %}on{% endif %}" title="{{ name }}" translate="no">{{ flag }} {{ code|upper }}</a>{% endfor %}</nav>
+<nav class="ui-flags" aria-label="Langue">{% for code, flag, name in ui_flags %}{% if code in "fr en it ln" %}<a href="#" data-ui="{{ code }}" class="{% if code == ui_lang %}on{% endif %}" title="{{ name }}" lang="{{ code }}" translate="no">{{ flag }} {{ code|upper }}</a>{% endif %}{% endfor %}
+<details class="ui-more"><summary class="{% if ui_lang not in "fr en it ln" %}on{% endif %}" aria-label="Autres langues" translate="no">{% if ui_lang in "fr en it ln" %}🌐{% else %}{% for code, flag, name in ui_flags %}{% if code == ui_lang %}{{ flag }} {{ code|upper }}{% endif %}{% endfor %}{% endif %} ▾</summary>
+<div class="ui-pop">{% for code, flag, name in ui_flags %}{% if code not in "fr en it ln" %}<a href="#" data-ui="{{ code }}" class="{% if code == ui_lang %}on{% endif %}" lang="{{ code }}" translate="no">{{ flag }} {{ name }}</a>{% endif %}{% endfor %}</div></details></nav>
 {% block body %}{% endblock %}
 <script>
+document.addEventListener('click',e=>{const d=document.querySelector('.ui-more[open]');if(d&&!d.contains(e.target))d.removeAttribute('open')});
 document.querySelectorAll('.ui-flags a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();document.cookie='miel_ui='+a.dataset.ui+';path=/;max-age=31536000;SameSite=Lax';location.reload();}));
 document.querySelectorAll('.eye-icon').forEach(eye=>eye.addEventListener('click',()=>{
   const ins=document.querySelectorAll('.passes');const show=ins[0].type==='password';

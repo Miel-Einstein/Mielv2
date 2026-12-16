@@ -9,6 +9,9 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.21.2 — 2026-12-17
+- Pages de connexion, d'inscription et de mot de passe oublié : 4 langues en boutons (FR, EN, IT, LN) et les autres (中文, Kiswahili, 日本語, Español, Português) dans un menu 🌐 ▾, comme sur miel.events. Si une de ces langues est choisie, le bouton du menu l'affiche. Sur mobile, les boutons sont centrés et ne débordent plus.
+
 ## v1.21.1 — 2026-12-17
 - Site public : la palette des couleurs s'ouvre centrée sous son bouton (elle partait vers la gauche). Sur mobile, elle sortait de l'écran par la gauche et restait invisible : les menus Couleurs et Langue s'ouvrent maintenant centrés sur l'écran, juste sous leur bouton. Ouvrir un menu ferme l'autre.
 
