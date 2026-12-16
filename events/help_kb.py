@@ -136,18 +136,18 @@ ENTRIES = [
          actions=[A(L("Me montrer « Aperçu »", "Show me “Preview”", "Mostrami «Anteprima»"), flash="#botPrev")]),
 
     # ------------------------------------------------------------------ langues
-    dict(key="ui-language", cat="langues", ctx="", kw="langue interface anglais italien lingala francais changer langue english language change interface italiano lingua cambiare monoko",
+    dict(key="ui-language", cat="langues", ctx="", kw="langue interface anglais italien lingala francais espagnol portugais changer langue english language change interface italiano lingua cambiare monoko",
          q=L("Comment changer la langue de Miel ?", "How do I change Miel's language?", "Come cambio la lingua di Miel?", "Ndenge nini nabongola monoko ya Miel ?"),
-         a=L("Touche 🎨 en haut de l'écran, puis « Langue de Miel » : français, English, Italiano, Lingála, 中文, Kiswahili ou 日本語. C'est seulement pour toi ; les langues de tes invités se choisissent dans l'assistant.",
-             "Tap 🎨 at the top of the screen, then “Miel's language”: French, English, Italian, Lingala, Chinese, Swahili or Japanese. It's only for you; your guests' languages are chosen in the assistant.",
-             "Tocca 🎨 in alto, poi «Lingua di Miel»: francese, inglese, italiano, lingala, cinese, swahili o giapponese. È solo per te; le lingue degli invitati si scelgono nell'assistente.",
+         a=L("Touche 🎨 en haut de l'écran, puis « Langue de Miel » : français, English, Italiano, Lingála, 中文, Kiswahili, 日本語, Español ou Português. C'est seulement pour toi ; les langues de tes invités se choisissent dans l'assistant.",
+             "Tap 🎨 at the top of the screen, then “Miel's language”: French, English, Italian, Lingala, Chinese, Swahili, Japanese, Spanish or Portuguese. It's only for you; your guests' languages are chosen in the assistant.",
+             "Tocca 🎨 in alto, poi «Lingua di Miel»: francese, inglese, italiano, lingala, cinese, swahili, giapponese, spagnolo o portoghese. È solo per te; le lingue degli invitati si scelgono nell'assistente.",
              "Finá 🎨 likolo, sima « Monoko ya Miel ». Ezali kaka mpo na yo."),
          actions=[A(L("Ouvrir les préférences", "Open preferences", "Apri le preferenze", "Fungola maponi"), open="prefs")]),
     dict(key="event-languages", cat="langues", ctx="bot:langues", kw="langues invites evenement traduction traduire traductions obligatoire plusieurs langues guests languages translate translation required lingue invitati tradurre traduzione",
          q=L("Dans quelles langues mes invités verront l'invitation ?", "Which languages will my guests see the invitation in?", "In quali lingue gli invitati vedranno l'invito?"),
-         a=L("Celles que tu choisis à l'étape « Langues » (français, anglais, italien, lingala, chinois, swahili, japonais). Je ne traduis pas automatiquement : tu écris tes textes dans chaque langue, et je te signale ceux qui manquent. Chaque invité choisit sa langue avec les drapeaux.",
-             "The ones you pick in the “Languages” step (French, English, Italian, Lingala, Chinese, Swahili, Japanese). I don't translate automatically: you write your texts in each language, and I point out the missing ones. Each guest picks their language with the flags.",
-             "Quelle scelte al passo «Lingue» (francese, inglese, italiano, lingala, cinese, swahili, giapponese). Non traduco automaticamente: scrivi i testi in ogni lingua e ti segnalo quelli mancanti. Ogni invitato sceglie la lingua con le bandiere."),
+         a=L("Celles que tu choisis à l'étape « Langues » (français, anglais, italien, lingala, chinois, swahili, japonais, espagnol, portugais). Je ne traduis pas automatiquement : tu écris tes textes dans chaque langue, et je te signale ceux qui manquent. Chaque invité choisit sa langue avec les drapeaux.",
+             "The ones you pick in the “Languages” step (French, English, Italian, Lingala, Chinese, Swahili, Japanese, Spanish, Portuguese). I don't translate automatically: you write your texts in each language, and I point out the missing ones. Each guest picks their language with the flags.",
+             "Quelle scelte al passo «Lingue» (francese, inglese, italiano, lingala, cinese, swahili, giapponese, spagnolo, portoghese). Non traduco automaticamente: scrivi i testi in ogni lingua e ti segnalo quelli mancanti. Ogni invitato sceglie la lingua con le bandiere."),
          actions=[A(GO_STEP, step="langues")]),
 
     # ------------------------------------------------------------------ étapes de l'assistant (aide contextuelle)

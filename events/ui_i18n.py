@@ -6,13 +6,12 @@ Côté navigateur, static/miel/js/ui-i18n.js traduit l'interface avec le même c
 """
 from events.languages import CODES
 from events.ui_catalog import UI
-from events.ui_lang import ja as _ja, sw as _sw, zh as _zh
+from events.ui_lang import es as _es, ja as _ja, pt as _pt, sw as _sw, zh as _zh
 
-# Langues de l'interface organisateur. L'espagnol et le portugais servent pour l'instant aux invités et au site public
-# (v1.20.0) : l'interface organisateur suivra.
-UI_LANGS = tuple(c for c in CODES if c not in ("es", "pt"))
+# Langues de l'interface organisateur : les 9 langues de Miel (espagnol et portugais ajoutés en v1.21.0).
+UI_LANGS = tuple(CODES)
 _INDEX = {"en": 0, "it": 1, "ln": 2}
-EXTRA = {"zh": _zh.T, "sw": _sw.T, "ja": _ja.T}  # nouvelles langues : un fichier par langue
+EXTRA = {"zh": _zh.T, "sw": _sw.T, "ja": _ja.T, "es": _es.T, "pt": _pt.T}  # nouvelles langues : un fichier par langue
 COOKIE = "miel_ui"
 
 

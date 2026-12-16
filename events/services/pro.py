@@ -245,6 +245,18 @@ _MSG = {
                "ja": "認定証 {number}（有効期限 {date}）。パートナー向け Pro 料金が適用されます。"},
 }
 
+# Espagnol et portugais du Brésil (v1.21.0)
+for _k, (_es, _pt) in {
+    "pro_s": ("💼 Miel Pro activo: {plan}", "💼 Miel Pro ativo: {plan}"),
+    "pro_b": ("Tu cuenta Pro está activa hasta el {date}.", "Sua conta Pro está ativa até {date}."),
+    "academy_s": ("🎓 Bienvenido/a a Miel Academy", "🎓 Boas-vindas à Miel Academy"),
+    "academy_b": ("Los {n} módulos están abiertos. ¡Buena formación!", "Os {n} módulos estão abertos. Bom curso!"),
+    "cert_s": ("🎓 ¡Eres Socio Miel certificado!", "🎓 Você é Parceiro Miel certificado!"),
+    "cert_b": ("Certificado {number}, válido hasta el {date}. Ahora se aplican los precios Pro de socio.",
+               "Certificado {number}, válido até {date}. Os preços Pro de parceiro já valem."),
+}.items():
+    _MSG[_k].update(es=_es, pt=_pt)
+
 
 def _msg(key, lang, **kw):
     t = _MSG[key]

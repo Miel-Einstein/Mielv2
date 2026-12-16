@@ -277,6 +277,32 @@ MSG = {
 }
 
 
+# Espagnol et portugais du Brésil (v1.21.0)
+_ES_PT = {
+    "paid": ("«{label}» está activo en tu evento. ¡Gracias por confiar en Miel!", "“{label}” está ativo no seu evento. Obrigado por confiar no Miel!"),
+    "head_trial": ("Elige tu plan durante la prueba: -{d} %. ", "Escolha seu plano durante o teste: -{d} %. "),
+    "head_keep": ("Consérvalo todo eligiendo tu plan: ", "Mantenha tudo escolhendo seu plano: "),
+    "instead": (" (en lugar de {p})", " (em vez de {p})"),
+    "once": (". Un solo pago, sin suscripción.", ". Pago uma única vez, sem assinatura."),
+    "blocked_s": ("⚠️ Un invitado no ha podido responder", "⚠️ Um convidado não conseguiu responder"),
+    "blocked_b": ("Tu evento está completo ({used}/{limit} personas): la última respuesta se ha bloqueado. Añade 10 invitaciones (2,99 €) o elige un plan para acoger a todos.",
+                  "Seu evento está lotado ({used}/{limit} pessoas): a última resposta foi bloqueada. Adicione 10 convites (2,99 €) ou escolha um plano para receber todo mundo."),
+    "full_s": ("⚠️ Tu evento está completo", "⚠️ Seu evento está lotado"),
+    "full_b": ("{used}/{limit} personas: la próxima respuesta se bloqueará.", "{used}/{limit} pessoas: a próxima resposta será bloqueada."),
+    "near_s": ("⚠️ Casi completo", "⚠️ Quase lotado"),
+    "near_b": ("{used}/{limit} personas: queda(n) {left} plaza(s).", "{used}/{limit} pessoas: resta(m) {left} vaga(s)."),
+    "end_s": ("⚠️ Tu prueba ha terminado", "⚠️ Seu teste terminou"),
+    "end_b": ("Tu evento ahora es de solo lectura: todo se conserva, no se borra nada. Amplía la prueba 5 días (1,99 €) o elige un plan para continuar.",
+              "Seu evento agora está somente leitura: tudo é mantido, nada é apagado. Prolongue o teste por 5 dias (1,99 €) ou escolha um plano para continuar."),
+    "j0_s": ("⚠️ Último día de prueba", "⚠️ Último dia de teste"),
+    "j0_b": ("Tu prueba termina en menos de 24 horas. Después, el evento pasará a solo lectura (no se borra nada).",
+             "Seu teste termina em menos de 24 horas. Depois, o evento passará a somente leitura (nada é apagado)."),
+    "j2_s": ("⚠️ Solo quedan 2 días de prueba", "⚠️ Só restam 2 dias de teste"),
+    "j2_b": ("Tu prueba termina dentro de 2 días.", "Seu teste termina em 2 dias."),
+}
+for _k, (_es, _pt) in _ES_PT.items():
+    MSG[_k].update(es=_es, pt=_pt)
+
 def msg(key, lang, **kw):
     t = MSG[key]
     return (t.get(lang) or t["fr"]).format(**kw)

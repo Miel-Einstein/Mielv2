@@ -71,6 +71,8 @@ OWNER_LINKED = {
     "zh": "✅ 完成！你将在这里收到 Miel 的提醒（待办、预算、回复）。如需停止：/stop",
     "sw": "✅ Tayari! Utapokea tahadhari za Miel hapa (vikumbusho, bajeti, majibu). Kusimamisha: /stop",
     "ja": "✅ 完了！Miel のお知らせ（リマインダー、予算、返信）がここに届きます。停止するには：/stop",
+    "es": "✅ ¡Hecho! Recibirás aquí las alertas de Miel (recordatorios, presupuesto, respuestas). Para parar: /stop",
+    "pt": "✅ Pronto! Você vai receber aqui os alertas do Miel (lembretes, orçamento, respostas). Para parar: /stop",
 }
 OWNER_STOPPED = {
     "fr": "🔕 D'accord, je n'envoie plus d'alertes ici. Tu peux me relier à nouveau depuis Miel.",
@@ -80,6 +82,8 @@ OWNER_STOPPED = {
     "zh": "🔕 好的，这里不再发送提醒。你可以在 Miel 中重新关联。",
     "sw": "🔕 Sawa, sitatuma tahadhari tena hapa. Unaweza kuniunganisha tena kutoka Miel.",
     "ja": "🔕 了解です。ここにはお知らせを送りません。Miel からいつでも再連携できます。",
+    "es": "🔕 De acuerdo, ya no envío alertas aquí. Puedes volver a vincularme desde Miel.",
+    "pt": "🔕 Tudo bem, não envio mais alertas aqui. Você pode me vincular de novo pelo Miel.",
 }
 OWNER_UNKNOWN = "🍯 Miel : ce lien a expiré. Ouvre Miel → 🔔 → « Relier mon Telegram » pour en avoir un nouveau. / This link has expired: get a new one in Miel → 🔔."
 START_RE = re.compile(r"^/start(?:@\w+)?\s+u_([a-f0-9]{32})\s*$")

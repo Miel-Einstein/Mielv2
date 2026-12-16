@@ -53,6 +53,14 @@ TEXTS = {
            "intro": "Miel へようこそ！アカウントを有効にするため、メールアドレスを確認してください：",
            "button": "アカウントを有効にする", "valid": "このリンクは1回のみ有効で、24時間で期限切れになります。",
            "ignore": "Miel でアカウントを作成していない場合は、このメールを無視してください。", "sign": "Miel チーム"},
+    "es": {"subject": "Activa tu cuenta de Miel 🐝", "hello": "Hola, {name} 🐝",
+           "intro": "¡Bienvenido/a a Miel! Para activar tu cuenta, confirma tu dirección de correo:",
+           "button": "Activar mi cuenta", "valid": "Este enlace solo funciona una vez y caduca en 24 horas.",
+           "ignore": "Si no has creado una cuenta en Miel, ignora este correo.", "sign": "El equipo de Miel"},
+    "pt": {"subject": "Ative sua conta Miel 🐝", "hello": "Olá, {name} 🐝",
+           "intro": "Boas-vindas ao Miel! Para ativar sua conta, confirme seu endereço de e-mail:",
+           "button": "Ativar minha conta", "valid": "Este link funciona uma única vez e expira em 24 horas.",
+           "ignore": "Se você não criou uma conta no Miel, ignore este e-mail.", "sign": "Equipe Miel"},
 }
 
 

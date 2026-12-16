@@ -67,6 +67,26 @@ _NEW = {
 for _k, _v in _NEW.items():
     MSG[_k].update(_v)
 
+# Espagnol et portugais du Brésil (v1.21.0)
+_ES_PT = {
+    "task_subject": {"es": "⏰ Recordatorio: {title}", "pt": "⏰ Lembrete: {title}"},
+    "task_body": {"es": "Hola 👋\n{role}\nTarea: {title} — antes del {due}\nEvento: {event}\n¿Alguna pregunta? Contacta con el organizador: {email}",
+                  "pt": "Olá 👋\n{role}\nTarefa: {title} — até {due}\nEvento: {event}\nDúvidas? Fale com o organizador: {email}"},
+    "role": {"es": "Rol: {name}", "pt": "Função: {name}"},
+    "budget_subject": {"es": "💰 Presupuesto al {pct}%", "pt": "💰 Orçamento em {pct}%"},
+    "budget_body": {"es": "Has usado {used} {cur} de {budget} {cur}.", "pt": "Você usou {used} {cur} de {budget} {cur}."},
+    "guests_subject": {"es": "👥 Respuestas con retraso", "pt": "👥 Respostas atrasadas"},
+    "guests_body": {"es": "A {off} días, {conf} personas confirmadas de {need} esperadas ({pct}%). Recuerda escribir a los invitados que no han respondido.",
+                    "pt": "A {off} dias, {conf} pessoas confirmadas de {need} esperadas ({pct}%). Lembre de cobrar os convidados que não responderam."},
+    "photo_subject": {"es": "📷 Falta una foto", "pt": "📷 Foto faltando"},
+    "photo_body": {"es": "La foto del momento «{m}» aún no está cargada.", "pt": "A foto do momento “{m}” ainda não foi carregada."},
+    "sched_body": {"es": "El momento «{m}» empieza en menos de {left} y le falta la foto.", "pt": "O momento “{m}” começa em menos de {left} e está sem foto."},
+    "kids_subject": {"es": "👶 Mesa de los niños", "pt": "👶 Mesa das crianças"},
+    "kids_body": {"es": "Todavía no se ha designado a nadie para vigilar la mesa de los niños.", "pt": "Ainda ninguém foi escolhido para cuidar da mesa das crianças."},
+}
+for _k, _v in _ES_PT.items():
+    MSG[_k].update(_v)
+
 
 def msg(key, lang, **kw):
     table = MSG[key]

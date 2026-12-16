@@ -1,4 +1,4 @@
-"""Réponses de l'aide de Miel en chinois (zh), swahili (sw) et japonais (ja).
+"""Réponses de l'aide de Miel en chinois (zh), swahili (sw) et japonais (ja) ; espagnol et portugais dans help_kb_es_pt.py.
 
 Clé = clé de l'entrée dans events/help_kb.py ; « actions » suit l'ordre des boutons.
 """
@@ -22,8 +22,8 @@ EXTRA = {
     'bot-voice': {'q': {'zh': '助手可以和我说话吗？', 'sw': 'Msaidizi anaweza kuzungumza nami?', 'ja': 'アシスタントは話してくれますか？'}, 'a': {'zh': '可以：点击我窗口顶部的 🔊，我会朗读我的消息，点击「↻」可以再听一遍。使用的是你手机或电脑自带的语音；林加拉语暂时没有语音。', 'sw': 'Ndiyo: gusa 🔊 juu ya dirisha langu nami nitasoma jumbe zangu kwa sauti, na «↻» kusikiliza tena. Sauti ni ya simu au kompyuta yako; bado haipo kwa Kilingala.', 'ja': 'はい。ウィンドウ上部の 🔊 を押すとメッセージを読み上げ、「↻」でもう一度聞けます。音声はスマホやパソコンに入っているものを使います。リンガラ語の音声はまだありません。'}, 'actions': [{'zh': '告诉我 🔊 在哪', 'sw': 'Nionyeshe 🔊', 'ja': '🔊 を教えて'}]},
     'bot-history': {'q': {'zh': '在哪里可以看到我已经回答过的内容？', 'sw': 'Ninaona wapi nilichokwisha kujibu?', 'ja': '回答済みの内容はどこで見られますか？'}, 'a': {'zh': '点击助手底部的「💬 历史记录」：会显示完整的对话。', 'sw': 'Gusa «💬 Historia» chini ya msaidizi: mazungumzo yote yanaonyeshwa.', 'ja': 'アシスタント下部の「💬 履歴」を押すと、会話全体が表示されます。'}, 'actions': [{'zh': '告诉我「历史记录」在哪', 'sw': 'Nionyeshe «Historia»', 'ja': '「履歴」を教えて'}]},
     'bot-preview': {'q': {'zh': '发送前如何查看效果？', 'sw': 'Ninawezaje kuona matokeo kabla ya kutuma?', 'ja': '送る前に仕上がりを見るには？'}, 'a': {'zh': '点击助手底部的「👁 预览」：可以实时看到每种语言的邀请卡。网站请在网站步骤中使用「👁 查看网站」。', 'sw': 'Gusa «👁 Hakiki» chini ya msaidizi: unaona kadi yako ya mwaliko moja kwa moja, kwa kila lugha. Kwa tovuti, tumia «👁 Tazama tovuti» kwenye hatua ya tovuti.', 'ja': 'アシスタント下部の「👁 プレビュー」を押すと、各言語の招待状をその場で確認できます。ウェブサイトは、ウェブサイトのステップの「👁 ウェブサイトを見る」で確認してください。'}, 'actions': [{'zh': '告诉我「预览」在哪', 'sw': 'Nionyeshe «Hakiki»', 'ja': '「プレビュー」を教えて'}]},
-    'ui-language': {'q': {'zh': '如何更改 Miel 的语言？', 'sw': 'Ninabadilishaje lugha ya Miel?', 'ja': 'Miel の言語を変えるには？'}, 'a': {'zh': '点击屏幕顶部的 🎨，然后选择「Miel 的语言」：法语、英语、意大利语、林加拉语、中文、斯瓦希里语或日语。这只对你有效；宾客的语言在助手中选择。', 'sw': 'Gusa 🎨 juu ya skrini, kisha «Lugha ya Miel»: Kifaransa, Kiingereza, Kiitaliano, Kilingala, Kichina, Kiswahili au Kijapani. Ni kwa ajili yako tu; lugha za wageni wako zinachaguliwa kwenye msaidizi.', 'ja': '画面上部の 🎨 を押して「Miel の言語」を選んでください：フランス語、英語、イタリア語、リンガラ語、中国語、スワヒリ語、日本語。これはあなた専用の設定で、ゲストの言語はアシスタントで選びます。'}, 'actions': [{'zh': '打开偏好设置', 'sw': 'Fungua mapendeleo', 'ja': '設定を開く'}]},
-    'event-languages': {'q': {'zh': '宾客会看到哪些语言的邀请函？', 'sw': 'Wageni wangu wataona mwaliko kwa lugha zipi?', 'ja': 'ゲストは何語で招待状を見ますか？'}, 'a': {'zh': '就是你在「语言」步骤中选择的那些（法语、英语、意大利语、林加拉语、中文、斯瓦希里语、日语）。我不会自动翻译：你用每种语言写文字，我会提示缺少的部分。每位宾客通过国旗选择自己的语言。', 'sw': 'Zile unazochagua kwenye hatua ya «Lugha» (Kifaransa, Kiingereza, Kiitaliano, Kilingala, Kichina, Kiswahili, Kijapani). Situtafsiri kiotomatiki: unaandika maandishi yako kwa kila lugha, nami ninakuonyesha yanayokosekana. Kila mgeni anachagua lugha yake kwa bendera.', 'ja': '「言語」のステップで選んだ言語です（フランス語、英語、イタリア語、リンガラ語、中国語、スワヒリ語、日本語）。自動翻訳はしません。各言語でテキストを書いていただき、足りないものをお知らせします。ゲストは国旗で言語を選びます。'}, 'actions': [{'zh': '前往此步骤', 'sw': 'Nenda kwenye hatua hii', 'ja': 'このステップへ'}]},
+    'ui-language': {'q': {'zh': '如何更改 Miel 的语言？', 'sw': 'Ninabadilishaje lugha ya Miel?', 'ja': 'Miel の言語を変えるには？'}, 'a': {'zh': '点击屏幕顶部的 🎨，然后选择「Miel 的语言」：法语、英语、意大利语、林加拉语、中文、斯瓦希里语、日语、西班牙语或葡萄牙语。这只对你有效；宾客的语言在助手中选择。', 'sw': 'Gusa 🎨 juu ya skrini, kisha «Lugha ya Miel»: Kifaransa, Kiingereza, Kiitaliano, Kilingala, Kichina, Kiswahili, Kijapani, Kihispania au Kireno. Ni kwa ajili yako tu; lugha za wageni wako zinachaguliwa kwenye msaidizi.', 'ja': '画面上部の 🎨 を押して「Miel の言語」を選んでください：フランス語、英語、イタリア語、リンガラ語、中国語、スワヒリ語、日本語、スペイン語、ポルトガル語。これはあなた専用の設定で、ゲストの言語はアシスタントで選びます。'}, 'actions': [{'zh': '打开偏好设置', 'sw': 'Fungua mapendeleo', 'ja': '設定を開く'}]},
+    'event-languages': {'q': {'zh': '宾客会看到哪些语言的邀请函？', 'sw': 'Wageni wangu wataona mwaliko kwa lugha zipi?', 'ja': 'ゲストは何語で招待状を見ますか？'}, 'a': {'zh': '就是你在「语言」步骤中选择的那些（法语、英语、意大利语、林加拉语、中文、斯瓦希里语、日语、西班牙语、葡萄牙语）。我不会自动翻译：你用每种语言写文字，我会提示缺少的部分。每位宾客通过国旗选择自己的语言。', 'sw': 'Zile unazochagua kwenye hatua ya «Lugha» (Kifaransa, Kiingereza, Kiitaliano, Kilingala, Kichina, Kiswahili, Kijapani, Kihispania, Kireno). Situtafsiri kiotomatiki: unaandika maandishi yako kwa kila lugha, nami ninakuonyesha yanayokosekana. Kila mgeni anachagua lugha yake kwa bendera.', 'ja': '「言語」のステップで選んだ言語です（フランス語、英語、イタリア語、リンガラ語、中国語、スワヒリ語、日本語、スペイン語、ポルトガル語）。自動翻訳はしません。各言語でテキストを書いていただき、足りないものをお知らせします。ゲストは国旗で言語を選びます。'}, 'actions': [{'zh': '前往此步骤', 'sw': 'Nenda kwenye hatua hii', 'ja': 'このステップへ'}]},
     'step-type': {'q': {'zh': '应该选择哪种活动类型？', 'sw': 'Nichague aina gani ya tukio?', 'ja': 'イベントの種類はどれを選べばいいですか？'}, 'a': {'zh': '选择最接近你庆祝活动的类型：我会相应调整初始任务清单、宾客类别和服务。网站目前仅适用于婚礼。', 'sw': 'Chagua iliyo karibu zaidi na sherehe yako: ninarekebisha orodha ya kazi za kuanzia, makundi ya wageni na huduma. Tovuti kwa sasa ni kwa harusi pekee.', 'ja': 'お祝いにいちばん近いものを選んでください。最初のタスクリスト、ゲストのカテゴリー、サービスを合わせて調整します。ウェブサイトは今のところ結婚式専用です。'}, 'actions': [{'zh': '前往此步骤', 'sw': 'Nenda kwenye hatua hii', 'ja': 'このステップへ'}]},
     'step-title': {'q': {'zh': '标题应该写什么？', 'sw': 'Niandike nini kama kichwa?', 'ja': 'タイトルには何を書けばいいですか？'}, 'a': {'zh': '通常是名字，例如「Awa & Daniel」，然后写一句简短的话，比如「我们要结婚了」。请用每种活动语言填写：它们会显示在邀请卡、网站和大屏幕上。', 'sw': 'Kwa kawaida majina ya kwanza, mf. «Awa & Daniel», kisha mstari mfupi kama «Tunafunga ndoa». Ziandike kwa kila lugha ya tukio: zinaonekana kwenye kadi, tovuti na skrini kubwa.', 'ja': 'ふつうはお名前です（例：「Awa & Daniel」）。続けて「結婚します」のような短い一文を添えます。イベントの各言語で書いてください。招待状、ウェブサイト、大画面に表示されます。'}, 'actions': [{'zh': '前往此步骤', 'sw': 'Nenda kwenye hatua hii', 'ja': 'このステップへ'}]},
     'step-date': {'q': {'zh': '如何填写日期和场地？', 'sw': 'Ninaandikaje tarehe na maeneo?', 'ja': '日付と会場はどう入力しますか？'}, 'a': {'zh': '在「日期与地点」步骤中：先填日期、开始时间，然后按顺序填写每个场地（市政厅、教堂、宴会…）及其时间。日期可以随时修改；提醒助手的提醒会自动重新计算。', 'sw': 'Kwenye hatua ya «Tarehe na maeneo»: tarehe, saa ya kuanza, kisha kila eneo kwa mpangilio (manispaa, kanisa, sherehe…) pamoja na saa zake. Unaweza kubadilisha tarehe wakati wowote; vikumbusho vya Kikumbusho vinajihesabu upya.', 'ja': '「日付と場所」のステップで、日付と開始時刻、続いて各会場を順番に（役所、教会、披露宴など）時間とともに入力します。日付はいつでも変更でき、アラーターのリマインダーは自動で再計算されます。'}, 'actions': [{'zh': '前往此步骤', 'sw': 'Nenda kwenye hatua hii', 'ja': 'このステップへ'}]},
@@ -93,3 +93,21 @@ KW = {
 }
 for _k, _v in KW.items():
     EXTRA.setdefault(_k, {})["kw"] = _v
+
+
+# Espagnol et portugais (v1.21.0)
+from events.help_kb_es_pt import KW_ES_PT, TR as _TR_ES_PT  # noqa: E402
+
+for _key, _langs in _TR_ES_PT.items():
+    _x = EXTRA.setdefault(_key, {})
+    for _lang, (_q, _a, _labels) in _langs.items():
+        _x.setdefault("q", {})[_lang] = _q
+        _x.setdefault("a", {})[_lang] = _a
+        _acts = _x.setdefault("actions", [])
+        for _i, _lab in enumerate(_labels):
+            while len(_acts) <= _i:
+                _acts.append({})
+            _acts[_i][_lang] = _lab
+for _k, _v in KW_ES_PT.items():
+    _x = EXTRA.setdefault(_k, {})
+    _x["kw"] = (_x.get("kw", "") + " " + _v).strip()

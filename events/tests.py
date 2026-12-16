@@ -1415,7 +1415,7 @@ class ScreenQrAndAlerterTests(TestCase):
 class AcademyAndProTranslationTests(TestCase):
     """v1.16.0 : Academy, Miel Pro, certificat et avertissements d'offre dans la langue de l'interface."""
 
-    LANGS = ("en", "it", "ln", "zh", "sw", "ja")
+    LANGS = ("en", "it", "ln", "zh", "sw", "ja", "es", "pt")
 
     def test_academy_translations_match_the_french_structure(self):
         import importlib
@@ -1594,10 +1594,81 @@ class SpanishPortugueseAndLogoTests(TestCase):
             missing = [s for s in extract() if not CATALOG[lang].get(s)]
             self.assertEqual(missing, [], lang)
 
-    def test_organizer_interface_languages_unchanged(self):
-        from events.ui_i18n import UI_LANGS
-        self.assertNotIn("es", UI_LANGS)
-        self.assertNotIn("pt", UI_LANGS)
+    def test_organizer_interface_in_all_languages(self):
+        from events.languages import CODES
+        from events.ui_catalog import UI
+        from events.ui_i18n import UI_LANGS, ui
+        self.assertEqual(set(UI_LANGS), set(CODES))
+        from events.ui_lang import es, pt
+        self.assertEqual(set(es.T), set(UI))
+        self.assertEqual(set(pt.T), set(UI))
+        self.assertEqual(ui("📊 Panneau", "es"), "📊 Panel")
+        self.assertEqual(ui("Invités arrivés", "pt"), "Convidados que chegaram")
+
+
+class CoherentLanguagesTests(TestCase):
+    """v1.21.0 : espagnol et portugais partout (Academy, aide, e-mails, notifications, erreurs des invités)."""
+
+    def test_academy_es_pt_same_shape(self):
+        from events.academy_content import MODULES, modules_for
+        for lang in ("es", "pt"):
+            mods = modules_for(lang)
+            self.assertEqual([m["key"] for m in mods], [m["key"] for m in MODULES])
+            for m, fr in zip(mods, MODULES):
+                self.assertEqual(len(m["quiz"]), len(fr["quiz"]), (lang, m["key"]))
+                for q, qf in zip(m["quiz"], fr["quiz"]):
+                    self.assertEqual(len(q["a"]), len(qf["a"]))
+                    self.assertEqual(q["ok"], qf["ok"])
+                self.assertNotEqual(m["title"], fr["title"])
+
+    def test_help_answers_es_pt(self):
+        from events.help_kb import ENTRIES
+        from events.models import HelpEntry
+        from events.services import help as H
+        H.load_builtin(update=True)
+        for d in ENTRIES:
+            e = HelpEntry.objects.get(key=d["key"])
+            for lang in ("es", "pt"):
+                self.assertTrue(e.question.get(lang) and e.answer.get(lang), (d["key"], lang))
+                for a in e.actions:
+                    if isinstance(a.get("label"), dict):
+                        self.assertIn(lang, a["label"], d["key"])
+        best, score, alts = H.search("¿Cuánto cuesta Miel?", "es")
+        self.assertEqual(best.key if best else None, "price")
+        best, score, alts = H.search("Esqueci minha senha", "pt")
+        self.assertEqual(best.key if best else None, "password-forgot")
+
+    def test_server_messages_es_pt(self):
+        from events.services import alerter, certificate_pdf, pro, telegram_link, verify
+        for key in alerter.MSG:
+            self.assertIn("es", alerter.MSG[key], key)
+            self.assertIn("pt", alerter.MSG[key], key)
+        for key in pro._MSG:
+            self.assertEqual({"es", "pt"} <= set(pro._MSG[key]), True, key)
+        for mod in (certificate_pdf.TEXTS, verify.TEXTS, telegram_link.OWNER_LINKED, telegram_link.OWNER_STOPPED):
+            self.assertIn("es", mod)
+            self.assertIn("pt", mod)
+
+    def test_password_reset_email_in_portuguese(self):
+        from django.core import mail
+        User.objects.create_user("pt-user", "pt@x.co", "pw-12345678")
+        self.client.cookies["miel_ui"] = "pt"
+        self.client.post("/mot-de-passe-oublie/", {"email": "pt@x.co"})
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("Redefina sua senha", mail.outbox[0].subject)
+        self.assertIn("Você pediu para redefinir", mail.outbox[0].body)
+
+    def test_guest_errors_in_guest_language(self):
+        u = User.objects.create_user("org-es", "o@x.co", "pw-12345678")
+        e = Event.objects.create(owner=u, title={"fr": "Fête"}, slug="fete-es", languages=["fr", "es", "pt"])
+        r = self.client.post(f"/api/p/{e.slug}/rsvp/", json.dumps({"first_name": "", "lang": "es"}), content_type="application/json")
+        self.assertEqual(r.json()["error"], "El nombre es obligatorio")
+        self.client.cookies["miel_lang"] = "pt"
+        r = self.client.post(f"/api/p/{e.slug}/rsvp/", json.dumps({"first_name": ""}), content_type="application/json")
+        self.assertEqual(r.json()["error"], "O nome é obrigatório")
+        self.client.cookies["miel_lang"] = "ja"  # langue absente de l'événement : première langue
+        r = self.client.post(f"/api/p/{e.slug}/rsvp/", json.dumps({"first_name": ""}), content_type="application/json")
+        self.assertEqual(r.json()["error"], "Le prénom est obligatoire")
 
     def test_favicon_and_manifest(self):
         self.assertEqual(self.client.get("/favicon.ico").status_code, 301)

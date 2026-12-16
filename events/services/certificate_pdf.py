@@ -32,6 +32,12 @@ TEXTS = {
     "ja": {"title": "Miel 認定パートナー", "to": "認定対象", "done": "Miel プラットフォームの全 {n} 研修モジュールに合格したことを認定します",
            "quiz": "（クイズはすべて {p} % 以上で合格）。", "dates": "発行日 {i} · 有効期限 {e}",
            "note": "Miel ツールの利用に関する認定です。学位や公的資格ではありません。", "verify": "この認定証を確認：", "no": "番号", "doc": "Miel 認定証"},
+    "es": {"title": "Socio Miel certificado", "to": "se concede a", "done": "por haber superado los {n} módulos de formación de la plataforma Miel",
+           "quiz": "(cuestionarios superados con un {p} % como mínimo).", "dates": "Expedido el {i} · válido hasta el {e}",
+           "note": "Certificación del uso de la herramienta Miel. No es un diploma ni un título oficial.", "verify": "Verificar este certificado:", "no": "N.º", "doc": "Certificado Miel"},
+    "pt": {"title": "Parceiro Miel certificado", "to": "é concedido a", "done": "por ter concluído os {n} módulos de formação da plataforma Miel",
+           "quiz": "(quizzes aprovados com no mínimo {p} %).", "dates": "Emitido em {i} · válido até {e}",
+           "note": "Certificação do uso da ferramenta Miel. Não é um diploma nem um título oficial.", "verify": "Verificar este certificado:", "no": "Nº", "doc": "Certificado Miel"},
 }
 DATE_FMT = {"zh": "%Y/%m/%d", "ja": "%Y/%m/%d"}
 

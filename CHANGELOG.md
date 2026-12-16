@@ -9,6 +9,12 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.21.0 — 2026-12-17
+- En-tête : on revient au mot « Miel » seul (site public et espace organisateur). Le logo M doré reste l'icône de l'onglet et celui déclaré à Google.
+- Espagnol 🇪🇸 et portugais du Brésil 🇧🇷 partout, plus seulement pour les invités : interface organisateur (environ 1 270 textes, choix dans 🎨 → « Langue de Miel »), Miel Academy (6 modules et quiz), réponses de l'aide de l'assistant, e-mails d'activation et de mot de passe oublié, notifications (Alerter, forfaits, Miel Pro, certificat PDF, Telegram) et message de partage de l'invitation.
+- Messages d'erreur côté invités (RSVP, mur des vœux, photos, cadeaux) traduits dans la langue de la page invité, dans les 9 langues. Ils étaient toujours en français.
+- Réponses de l'aide « langue de Miel » et « langues des invités » : les 9 langues sont listées. Après le déploiement, la commande `load_help --update` (déjà dans le pre-deploy Railway) met l'aide à jour.
+
 ## v1.20.0 — 2026-12-16
 - Logo Miel (M doré) : vraies icônes du site (favicon.ico, 48/96/192 px, icône iPhone, manifeste), logo dans l'en-tête du site public et de l'espace organisateur, logo déclaré à Google (données structurées « Organization »). L'ancien 🍯 en code n'était pas lisible par Google.
 - Données pour Google : prix maximum corrigé (119 € au lieu de 219 €), balise og:locale corrigée (fr_FR…).

@@ -18,7 +18,7 @@
 {% csrf_token %}
 <div class="app">
   <header class="top">
-    <a class="brand" href="{% url 'home' %}" style="text-decoration:none"><b><img src="{% static 'miel/brand/logo-m-gold.png' %}" alt="" width="22" height="19" class="brand-m">Miel</b>{% if event %}<small translate="no">{{ event }}</small>{% else %}<small>Organisateur</small>{% endif %}</a>
+    <a class="brand" href="{% url 'home' %}" style="text-decoration:none"><b>Miel</b>{% if event %}<small translate="no">{{ event }}</small>{% else %}<small>Organisateur</small>{% endif %}</a>
     {% if event %}
     <nav class="tabs" aria-label="Navigation de l'événement">
       <a href="{% url 'panel' event.slug %}" class="{% if page == 'panel' %}on{% endif %}">📊 Panneau</a>

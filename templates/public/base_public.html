@@ -27,7 +27,7 @@
 <body class="pub">
 <header class="pub-top">
   <div class="pub-wrap pub-bar">
-    <a class="pub-brand" href="/{{ lang }}/"><img src="{% static 'miel/brand/logo-m-gold.png' %}" alt="" width="26" height="23" class="brand-m">Miel</a>
+    <a class="pub-brand" href="/{{ lang }}/">Miel</a>
     <nav class="pub-nav" aria-label="Menu">{% for p, label in nav %}<a href="/{{ lang }}/{{ p }}/"{% if p == page %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
     <div class="pub-actions">
       <details class="pub-menu">
@@ -48,7 +48,7 @@
 <main>{% block main %}{% endblock %}</main>
 <footer class="pub-foot">
   <div class="pub-wrap pub-foot-in">
-    <a class="pub-brand" href="/{{ lang }}/"><img src="{% static 'miel/brand/logo-m-gold.png' %}" alt="" width="26" height="23" class="brand-m">Miel</a>
+    <a class="pub-brand" href="/{{ lang }}/">Miel</a>
     <nav>{% for p, label in nav %}<a href="/{{ lang }}/{{ p }}/">{{ label }}</a>{% endfor %}<a href="{{ login_url }}">{{ C.login }}</a></nav>
     <nav>{% for a in alternates %}<a href="{{ a.href }}" hreflang="{{ a.lang }}" lang="{{ a.lang }}">{{ a.name }}</a>{% endfor %}</nav>
     <small>© {{ now.year }} Miel</small>

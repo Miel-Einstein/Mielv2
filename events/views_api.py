@@ -28,6 +28,7 @@ from events.languages import CODES as LANG_CODES
 
 
 # ---------------------------------------------------------------- outils
+from events.guest_errors import guest_err
 from events.services import offers
 
 
@@ -982,12 +983,12 @@ def rsvp_submit(request, event):
     d = body(request)
     first, last = (d.get("first_name") or "").strip(), (d.get("last_name") or "").strip()
     if not first:
-        return err("Le prénom est obligatoire")
+        return guest_err(request, event, "Le prénom est obligatoire")
     lang = d.get("lang") if d.get("lang") in event.languages else event.languages[0]
     attending = bool(d.get("attending", True))
     cat = event.categories.filter(id=d.get("category"), is_honor=False).first() if d.get("category") else None
     if offers.read_only(event):
-        return err("Les réponses sont fermées pour le moment. Préviens l'organisateur.", 403)
+        return guest_err(request, event, "Les réponses sont fermées pour le moment. Prévenez l'organisateur.", 403)
     limit = offers.people_limit(event)
     if attending and limit is not None:
         coming = 1 + len([n for n in (d.get("companions") or [])[: event.max_companions]])
@@ -995,7 +996,7 @@ def rsvp_submit(request, event):
             coming += len([k for k in (d.get("children") or [])[:10] if (k.get("name") or "").strip()])
         if offers.people_used(event) + coming > limit:
             offers.check_people(event, blocked=True)
-            return err("Il n'y a plus de place pour le moment. Préviens l'organisateur : il peut en ajouter.", 403)
+            return guest_err(request, event, "Il n'y a plus de place pour le moment. Prévenez l'organisateur : il peut en ajouter.", 403)
     with transaction.atomic():
         g = Guest.objects.create(event=event, first_name=first[:80], last_name=last[:80], email=(d.get("email") or "")[:254],
                                  phone=(d.get("phone") or "")[:40], country=(d.get("country") or "")[:80], attending=attending,
@@ -1049,7 +1050,7 @@ def me(request, event):
 def visitor(request, event):
     name = (body(request).get("name") or "").strip()
     if len(name) < 2:
-        return err("Indiquez votre prénom et votre nom")
+        return guest_err(request, event, "Indiquez votre prénom et votre nom")
     v = Visitor.objects.create(event=event, name=name[:120])
     return ok({"token": v.token, "name": v.name})
 
@@ -1079,11 +1080,11 @@ def wishes(request, event):
     if request.method == "POST":
         who = identity(event, token)
         if not who:
-            return err("Dites-nous d'abord qui vous êtes", 403)
+            return guest_err(request, event, "Dites-nous d'abord qui vous êtes", 403)
         text = (body(request).get("text") or "").strip()
         gif = clean_gif(body(request).get("gif"))
         if not text and not gif:
-            return err("Le message est vide")
+            return guest_err(request, event, "Le message est vide")
         w = Wish.objects.create(event=event, author_name=who["name"], author_token=who["token"], text=text[:600], gif=gif or {})
         broadcast(event, "wish", S.wish_data(w))
         return ok(S.wish_data(w, token), 201)
@@ -1097,7 +1098,7 @@ def wish_delete(request, event, pk):
     w = get_object_or_404(Wish, pk=pk, event=event)
     token = request.GET.get("g") or body(request).get("token")
     if not token or w.author_token != token:
-        return err("Vous ne pouvez supprimer que vos propres vœux", 403)
+        return guest_err(request, event, "Vous ne pouvez supprimer que vos propres vœux", 403)
     w.delete()
     broadcast(event, "wish_deleted", {"id": pk})
     return ok()
@@ -1110,7 +1111,7 @@ def wish_react(request, event, pk):
     d = body(request)
     who = identity(event, d.get("token"))
     if not who:
-        return err("Dites-nous d'abord qui vous êtes", 403)
+        return guest_err(request, event, "Dites-nous d'abord qui vous êtes", 403)
     emoji = d.get("emoji")
     if emoji not in Reaction.EMOJIS:
         return HttpResponseBadRequest()
@@ -1141,7 +1142,7 @@ def moment_react(request, event):
 def arrived(request, event):
     who = identity(event, body(request).get("token"))
     if not who or not who["guest"]:
-        return err("Invité inconnu", 404)
+        return guest_err(request, event, "Invité inconnu", 404)
     if not who["guest"].arrived:
         _mark_arrived(who["guest"], True)
     return ok({"arrived": True})
@@ -1153,20 +1154,20 @@ def media_upload(request, event):
     who = identity(event, request.POST.get("token"))
     f = request.FILES.get("file")
     if not who:
-        return err("Dites-nous d'abord qui vous êtes", 403)
+        return guest_err(request, event, "Dites-nous d'abord qui vous êtes", 403)
     if not f:
-        return err("Aucun fichier")
+        return guest_err(request, event, "Aucun fichier")
     if f.size > 15 * 1024 * 1024:
-        return err("Fichier trop lourd (15 Mo maximum)")
+        return guest_err(request, event, "Fichier trop lourd (15 Mo maximum)")
     is_video = (f.content_type or "").startswith("video/")
     caption = f"📸 {who['name']}" + (f" — {request.POST.get('caption')}" if request.POST.get("caption") else "")
     channels = list(event.telegram_channels.filter(active=True))
     if not channels:
-        return err("Aucun groupe Telegram n'est encore relié à cet événement", 503)
+        return guest_err(request, event, "Aucun groupe Telegram n'est encore relié à cet événement", 503)
     content = f.read()
     sent = sum(1 for ch in channels if notify.send_telegram_media(ch.chat_id, None, caption, is_video, name=f.name, content=content))
     if not sent:
-        return err("L'envoi vers Telegram a échoué, réessayez dans un instant", 503)
+        return guest_err(request, event, "L'envoi vers Telegram a échoué, réessayez dans un instant", 503)
     return ok({"sent": sent, "total": len(channels)})
 
 
@@ -1186,11 +1187,11 @@ def gift_reserve(request, event, pk):
     who = identity(event, d.get("token"))
     name = (who["name"] if who else (d.get("full_name") or "")).strip()
     if not name:
-        return err("Indiquez votre nom")
+        return guest_err(request, event, "Indiquez votre nom")
     with transaction.atomic():
         g = Gift.objects.select_for_update().get(pk=g.pk)
         if g.quantity_reserved + qty > g.quantity:
-            return err("Ce cadeau n'est plus disponible en cette quantité", 409)
+            return guest_err(request, event, "Ce cadeau n'est plus disponible en cette quantité", 409)
         GiftReservation.objects.create(gift=g, full_name=name[:160], token=who["token"] if who else "", quantity=qty,
                                        delivery_option=event.delivery_options.filter(id=d.get("delivery_option")).first())
     return ok(gift_data(g))

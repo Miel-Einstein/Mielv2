@@ -274,6 +274,8 @@
     if (l === 'zh') return '✨🥂 ' + n + (w ? ' 诚挚邀请您参加我们的婚礼' : ' 诚挚邀请您') + ' ✨🥂\n\n我们非常期待与您共度这一天。请您确认是否出席：\n\n👉 ' + u + '\n\n期待与您相见 ✨';
     if (l === 'ja') return '✨🥂 ' + n + (w ? 'の結婚式へのご招待' : 'からのご招待') + ' ✨🥂\n\n皆さまにお越しいただけたら、とてもうれしいです。ご出欠をお知らせください。\n\n👉 ' + u + '\n\nお会いできるのを楽しみにしています ✨';
     if (l === 'sw') return '✨🥂 ' + n + (w ? ' wanakualika kwenye harusi yao' : ' — umealikwa') + ' ✨🥂\n\nTutafurahi sana kuwa nawe. Tafadhali thibitisha kama utahudhuria:\n\n👉 ' + u + '\n\nTunatarajia kukuona ✨';
+    if (l === 'es') return '✨🥂 ' + n + (w ? ' os invitan a su boda' : ' — estáis invitados') + ' ✨🥂\n\nNos encantaría contar con vosotros. ¿Podéis confirmarnos vuestra asistencia?\n\n👉 ' + u + '\n\n¡Tenemos muchas ganas de veros! ✨';
+    if (l === 'pt') return '✨🥂 ' + n + (w ? ' convidam vocês para o casamento' : ' — vocês estão convidados') + ' ✨🥂\n\nVamos adorar ter vocês com a gente. Podem confirmar a presença?\n\n👉 ' + u + '\n\nEstamos ansiosos para ver vocês ✨';
     if (l === 'ln' && w) return '✨🥂 ' + n + ' babengi bino na libunga la bolongani ✨🥂\n\nNa esengo, toko kosangisa mokolo wana elongo na bino. Okoki koyebisa biso soki oyeli?\n\n👉 ' + u + '\n\nTozali kozela bino ✨';
     return '✨🥂 ' + n + (w ? ' vous invitent à leur mariage' : ' — vous êtes invités') + " ✨🥂\n\nNous serions ravis de vous compter parmi nous. Pourriez-vous nous confirmer votre présence ?\n\n👉 " + u + "\n\nDans l'attente de vous retrouver ✨";
   }

@@ -111,7 +111,7 @@ def _index(entry):
     qs = set()
     for lang, q in (entry.question or {}).items():
         t = set(tokens(q))
-        if lang in ("zh", "ja", "sw"):  # ces langues n'ont pas de mots-clés : la question en tient lieu
+        if lang in ("zh", "ja", "sw", "es", "pt"):  # ces langues n'ont pas de mots-clés : la question en tient lieu
             kw |= t
         qs |= t
     an = set()
