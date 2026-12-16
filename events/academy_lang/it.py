@@ -22,13 +22,13 @@ M = {
         "title": "Inviti, RSVP e accessibilità",
         "text": [
             "Il biglietto d'invito esiste in diversi modelli (Botanico, Moderno, Rosa romantico, Minimal scandinavo, Lusso dorato). La foto si inquadra con un punto di messa a fuoco e uno zoom, per una resa nitida sul telefono come in PDF.",
-            "Ogni invitato riceve un link. Risponde (RSVP) nella sua lingua: Miel propone sette lingue, tra cui lingala, swahili, cinese e giapponese. Accompagnatori e bambini sono contati a parte.",
+            "Ogni invitato riceve un link. Risponde (RSVP) nella sua lingua: Miel propone nove lingue, tra cui lingala, swahili, cinese e giapponese. Accompagnatori e bambini sono contati a parte.",
             "L'organizzatore sceglie quali esigenze chiedere: udito (e lingua dei segni), mobilità, vista, alimentazione, altro. Queste informazioni servono poi per la disposizione dei tavoli e per il giorno X.",
             "Consiglio da professionista: verifica con il cliente la lingua principale di ogni famiglia prima dell'invio, e prova il link tu stesso su un telefono.",
         ],
         "exercise": "Nel tuo evento demo, scegli un modello di biglietto, inquadra la foto, aggiungi una seconda lingua, poi rispondi tu stesso all'RSVP da un telefono.",
         "quiz": [
-            {"q": "Quante lingue propone Miel agli invitati?", "a": ["2", "7", "12"]},
+            {"q": "Quante lingue propone Miel agli invitati?", "a": ["2", "9", "12"]},
             {"q": "Chi sceglie le esigenze di accessibilità chieste nell'RSVP?", "a": ["L'organizzatore", "Ogni invitato a caso", "Nessuno, vengono sempre chieste tutte"]},
             {"q": "A cosa servono le esigenze indicate dagli invitati?", "a": ["A niente, vengono solo salvate", "Alla disposizione dei tavoli e all'organizzazione del giorno X", "A calcolare il prezzo"]},
             {"q": "Come adattare la foto del biglietto?", "a": ["Con un punto di messa a fuoco e uno zoom", "Bisogna ritoccarla altrove", "Non si può"]},

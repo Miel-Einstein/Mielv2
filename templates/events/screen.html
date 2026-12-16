@@ -58,7 +58,7 @@
       if(au){if(playing){try{await au.play()}catch(e){playing=false;sb.classList.remove('gold');Miel.toast(e.message)}}else au.pause();return}
       if(yt){if(playing){const id=ytId({{ song.youtube|default:""|to_json }});if(!id){playing=false;return}yt.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&loop=1&playlist='+id+'" allow="autoplay" title="music" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>';yt.hidden=false}else{yt.innerHTML='';yt.hidden=true}}}}
   const LANG="{{ lang }}",OWNER={{ is_owner|yesno:"true,false" }};
-  const LOCALES={fr:'fr-FR',en:'en-GB',it:'it-IT',ln:'fr-FR',zh:'zh-CN',sw:'sw-TZ',ja:'ja-JP'};
+  const LOCALES={fr:'fr-FR',en:'en-GB',it:'it-IT',ln:'fr-FR',zh:'zh-CN',sw:'sw-TZ',ja:'ja-JP',es:'es-ES',pt:'pt-BR'};
   const TX={noRec:"{% translate 'Les sous-titres demandent Chrome, Edge ou Safari.' %}",noMic:"{% translate 'Micro inaccessible : autorise-le dans le navigateur.' %}",
     local:"{% translate 'Visibles seulement sur cet écran. Connecte-toi à Miel sur cet ordinateur pour les envoyer aussi aux téléphones.' %}",shared:"{% translate 'Aussi envoyés aux téléphones des invités (mur des vœux).' %}"};
   // ---- Sous-titres en direct : le navigateur transcrit ce qui est dit au micro (discours, annonces)

@@ -8,7 +8,9 @@ from events.languages import CODES
 from events.ui_catalog import UI
 from events.ui_lang import ja as _ja, sw as _sw, zh as _zh
 
-UI_LANGS = CODES
+# Langues de l'interface organisateur. L'espagnol et le portugais servent pour l'instant aux invités et au site public
+# (v1.20.0) : l'interface organisateur suivra.
+UI_LANGS = tuple(c for c in CODES if c not in ("es", "pt"))
 _INDEX = {"en": 0, "it": 1, "ln": 2}
 EXTRA = {"zh": _zh.T, "sw": _sw.T, "ja": _ja.T}  # nouvelles langues : un fichier par langue
 COOKIE = "miel_ui"

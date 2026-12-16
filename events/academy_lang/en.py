@@ -22,13 +22,13 @@ M = {
         "title": "Invitations, RSVP and accessibility",
         "text": [
             "The invitation card comes in several templates (Botanical, Modern, Romantic pink, Scandinavian minimal, Golden luxury). The photo is framed with a focus point and a zoom, for a sharp result on a phone as well as in PDF.",
-            "Each guest receives a link. They respond (RSVP) in their own language: Miel offers seven languages, including Lingala, Swahili, Chinese and Japanese. Their companions and children are counted separately.",
+            "Each guest receives a link. They respond (RSVP) in their own language: Miel offers nine languages, including Lingala, Swahili, Chinese and Japanese. Their companions and children are counted separately.",
             "The organiser chooses which needs to ask about: hearing (and sign language), mobility, sight, diet, other. This information is then used for the seating plan and on the day.",
             "Pro tip: check the main language of each family with the client before sending, and test the link yourself on a phone.",
         ],
         "exercise": "In your demo event, choose a card template, frame the photo, add a second language, then answer the RSVP yourself from a phone.",
         "quiz": [
-            {"q": "How many languages does Miel offer guests?", "a": ["2", "7", "12"]},
+            {"q": "How many languages does Miel offer guests?", "a": ["2", "9", "12"]},
             {"q": "Who chooses which accessibility needs are asked in the RSVP?", "a": ["The organiser", "Each guest at random", "Nobody, they are always all asked"]},
             {"q": "What are the needs given by guests used for?", "a": ["Nothing, they are just stored", "The seating plan and organising the day", "Calculating the price"]},
             {"q": "How do you adjust the card's photo?", "a": ["With a focus point and a zoom", "You have to edit it elsewhere", "You can't"]},

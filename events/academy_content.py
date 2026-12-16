@@ -37,13 +37,13 @@ MODULES = [
         "video": "",
         "text": [
             "La carte d'invitation existe en plusieurs modèles (Botanique, Moderne, Rose romantique, Minimaliste scandinave, Luxe doré). La photo se recadre avec un point de cadrage et un zoom, pour un rendu net sur téléphone comme en PDF.",
-            "Chaque invité reçoit un lien. Il répond (RSVP) dans sa langue : Miel propose sept langues, dont le lingala, le swahili, le chinois et le japonais. Ses accompagnants et ses enfants sont comptés à part.",
+            "Chaque invité reçoit un lien. Il répond (RSVP) dans sa langue : Miel propose neuf langues, dont le lingala, le swahili, le chinois et le japonais. Ses accompagnants et ses enfants sont comptés à part.",
             "L'organisateur choisit quels besoins demander : audition (et langue des signes), mobilité, vue, alimentation, autre. Ces informations servent ensuite au plan de table et au jour J.",
             "Conseil pro : vérifiez avec le client la langue principale de chaque famille avant l'envoi, et testez le lien vous-même sur un téléphone.",
         ],
         "exercise": "Dans ton événement démo, choisis un modèle de carte, recadre la photo, ajoute une deuxième langue, puis réponds toi-même au RSVP depuis un téléphone.",
         "quiz": [
-            {"q": "Combien de langues Miel propose-t-il aux invités ?", "a": ["2", "7", "12"], "ok": 1},
+            {"q": "Combien de langues Miel propose-t-il aux invités ?", "a": ["2", "9", "12"], "ok": 1},
             {"q": "Qui choisit les besoins d'accessibilité demandés au RSVP ?", "a": ["L'organisateur", "Chaque invité au hasard", "Personne, ils sont toujours tous demandés"], "ok": 0},
             {"q": "À quoi servent les besoins indiqués par les invités ?", "a": ["À rien, ils sont seulement stockés", "Au plan de table et à l'organisation du jour J", "À calculer le prix"], "ok": 1},
             {"q": "Comment adapter la photo de la carte ?", "a": ["Avec un point de cadrage et un zoom", "Il faut la retoucher ailleurs", "On ne peut pas"], "ok": 0},

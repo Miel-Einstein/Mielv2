@@ -40,7 +40,7 @@
       ui: b => { b.innerHTML = '<div class="row center"><button class="btn gold" data-a="go">C\'est parti ✨</button></div>'; b.querySelector('[data-a=go]').onclick = () => answer("C'est parti !"); } },
     { id: 'langue', label: 'Langue de Miel', ask: () => "Je te parle en quelle langue ? <i>Tu pourras la changer à tout moment dans 🎨 Préférences.</i>",
       ui: b => { const cur = document.documentElement.dataset.ui || 'fr';
-        b.innerHTML = '<div class="tiles-row" translate="no">' + (window.MIEL_LANGS || []).map(([k, f, n]) => tile(f, n, 'data-ul="' + k + '"', cur === k)).join('') + '</div>';
+        b.innerHTML = '<div class="tiles-row" translate="no">' + (window.MIEL_UI_LANGS || window.MIEL_LANGS || []).map(([k, f, n]) => tile(f, n, 'data-ul="' + k + '"', cur === k)).join('') + '</div>';
         $$('[data-ul]', b).forEach(x => x.onclick = async () => { const k = x.dataset.ul;
           if (k === cur) return answer(x.textContent.trim());
           try { await api('/api/me/ui-lang/', { method: 'POST', json: { lang: k } }); } catch (e) { return toast(e.message); }
@@ -347,11 +347,11 @@
   // ---------- voix du navigateur (synthèse vocale intégrée, gratuite)
   const voice = (() => {
     const synth = window.speechSynthesis, lang = (window.MielUI && window.MielUI.lang) || 'fr';
-    const CODES = { fr: 'fr', en: 'en', it: 'it', zh: 'zh', ja: 'ja', sw: 'sw' };  // lingala : pas de voix
+    const CODES = { fr: 'fr', en: 'en', it: 'it', zh: 'zh', ja: 'ja', sw: 'sw', es: 'es', pt: 'pt' };  // lingala : pas de voix
     let on = false, rate = 1, last = '', lastText = '';
     try { on = localStorage.getItem('miel_voice') === '1'; rate = +(localStorage.getItem('miel_voice_rate') || 1); } catch (e) {}
     const supported = !!(synth && window.SpeechSynthesisUtterance);
-    const LOC = { fr: 'fr-FR', en: 'en-GB', it: 'it-IT', zh: 'zh-CN', ja: 'ja-JP', sw: 'sw-KE' };
+    const LOC = { fr: 'fr-FR', en: 'en-GB', it: 'it-IT', zh: 'zh-CN', ja: 'ja-JP', sw: 'sw-KE', es: 'es-ES', pt: 'pt-BR' };
     const norm = l => (l || '').replace('_', '-').toLowerCase();
     // Les voix arrivent parfois en retard (Chrome, Android) : sans voix choisie, le téléphone prend sa voix
     // par défaut, souvent anglaise, d'où l'accent anglais sur le texte français. On attend donc la liste.

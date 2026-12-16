@@ -14,10 +14,10 @@
 <meta property="og:title" content="{{ title }}">
 <meta property="og:description" content="{{ description }}">
 <meta property="og:url" content="{{ canonical }}">
-<meta property="og:locale" content="{{ locale|cut:'-' }}">
+<meta property="og:locale" content="{{ og_locale }}">
 <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'miel/og-miel.png' %}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8D%AF%3C/text%3E%3C/svg%3E">
+{% include "partials/icons.html" %}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'miel/css/miel.css' %}">
@@ -27,7 +27,7 @@
 <body class="pub">
 <header class="pub-top">
   <div class="pub-wrap pub-bar">
-    <a class="pub-brand" href="/{{ lang }}/">Miel</a>
+    <a class="pub-brand" href="/{{ lang }}/"><img src="{% static 'miel/brand/logo-m-gold.png' %}" alt="" width="26" height="23" class="brand-m">Miel</a>
     <nav class="pub-nav" aria-label="Menu">{% for p, label in nav %}<a href="/{{ lang }}/{{ p }}/"{% if p == page %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}</nav>
     <div class="pub-actions">
       <details class="pub-menu">
@@ -48,7 +48,7 @@
 <main>{% block main %}{% endblock %}</main>
 <footer class="pub-foot">
   <div class="pub-wrap pub-foot-in">
-    <a class="pub-brand" href="/{{ lang }}/">Miel</a>
+    <a class="pub-brand" href="/{{ lang }}/"><img src="{% static 'miel/brand/logo-m-gold.png' %}" alt="" width="26" height="23" class="brand-m">Miel</a>
     <nav>{% for p, label in nav %}<a href="/{{ lang }}/{{ p }}/">{{ label }}</a>{% endfor %}<a href="{{ login_url }}">{{ C.login }}</a></nav>
     <nav>{% for a in alternates %}<a href="{{ a.href }}" hreflang="{{ a.lang }}" lang="{{ a.lang }}">{{ a.name }}</a>{% endfor %}</nav>
     <small>© {{ now.year }} Miel</small>

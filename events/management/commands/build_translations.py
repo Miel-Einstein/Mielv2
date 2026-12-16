@@ -48,8 +48,9 @@ class Command(BaseCommand):
             out.mkdir(parents=True, exist_ok=True)
             po.save(str(out / "django.po"))
             po.save_as_mofile(str(out / "django.mo"))
-            if lang == "zh":  # Django active « zh-hans » pour le chinois : même traduction dans locale/zh_Hans
-                alt = Path(settings.BASE_DIR, "locale", "zh_Hans", "LC_MESSAGES")
+            alt_dir = {"zh": "zh_Hans", "pt": "pt_BR"}.get(lang)  # codes activés par Django (zh-hans, pt-br) : même traduction
+            if alt_dir:
+                alt = Path(settings.BASE_DIR, "locale", alt_dir, "LC_MESSAGES")
                 alt.mkdir(parents=True, exist_ok=True)
                 po.save(str(alt / "django.po"))
                 po.save_as_mofile(str(alt / "django.mo"))

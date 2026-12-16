@@ -22,6 +22,8 @@ urlpatterns = [
     # organisateur
     path("", pub.root, name="home"),
     path("robots.txt", pub.robots_txt),
+    path("site.webmanifest", pub.webmanifest),
+    path("favicon.ico", pub.favicon),
     path("sitemap.xml", pub.sitemap_xml),
     path("app/nouveau/", views.event_create, name="event_create"),
     path("app/e/<slug:slug>/supprimer/", views.event_delete, name="event_delete"),

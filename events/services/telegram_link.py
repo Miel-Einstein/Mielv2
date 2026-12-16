@@ -31,9 +31,11 @@ LINKED = {
     "zh": "✅ 此{where}已与 Miel 上的「{title}」关联。祝福墙的照片和视频将实时发送到这里。📸",
     "sw": "✅ {where} hiki sasa kimeunganishwa na «{title}» kwenye Miel. Picha na video kutoka ukuta wa salamu zitafika hapa moja kwa moja. 📸",
     "ja": "✅ この{where}は Miel の「{title}」と連携しました。メッセージウォールの写真や動画がリアルタイムで届きます。📸",
+    "es": "✅ Este {where} ya está vinculado a «{title}» en Miel. Las fotos y vídeos del muro de deseos llegarán aquí en directo. 📸",
+    "pt": "✅ Este {where} agora está vinculado a “{title}” no Miel. As fotos e vídeos do mural de mensagens vão chegar aqui ao vivo. 📸",
 }
 WHERE = {"fr": ("groupe", "canal"), "en": ("group", "channel"), "it": ("gruppo", "canale"), "ln": ("lisanga", "canal"),
-         "zh": ("群组", "频道"), "sw": ("Kikundi", "Chaneli"), "ja": ("グループ", "チャンネル")}
+         "zh": ("群组", "频道"), "sw": ("Kikundi", "Chaneli"), "ja": ("グループ", "チャンネル"), "es": ("grupo", "canal"), "pt": ("grupo", "canal")}
 
 
 def ensure_token(event):

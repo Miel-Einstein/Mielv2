@@ -658,3 +658,9 @@ body.live-max .qr-float:not([hidden]){display:flex;position:fixed;left:16px;bott
 .qr-print{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
 body.live-max .tv > :not(.tv-live):not(.qr-tog):not(.qr-float){visibility:hidden}
 body.live-max{overflow:hidden}
+
+/* Logo (v1.20.0) */
+.brand-m{display:inline-block;vertical-align:-3px;margin-right:6px;height:1em;width:auto}
+/* ✕ de fermeture des fenêtres (même style que celui de l'assistant) */
+.sheet-x{position:sticky;top:0;float:right;margin:-8px -8px 0 8px;width:40px;height:40px;border:none;background:transparent;color:#e8c97a;font-size:22px;line-height:1;cursor:pointer;z-index:2}
+.sheet-x:hover{color:var(--text)}

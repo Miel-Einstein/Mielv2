@@ -91,6 +91,8 @@ LABELS = {
     "zh": {"dear": "亲爱的", "scan": "扫描或点击二维码：祝福墙和你的照片", "plan": "座位表", "table": "桌", "seats": "座", "guest": "宾客", "type": "类型", "principal": "主宾", "accomp": "同行者", "enfant": "儿童", "supervisor": "看护", "age": "岁"},
     "sw": {"dear": "Mpendwa", "scan": "Changanua au gusa msimbo wa QR: ukuta wa salamu na picha zako", "plan": "Mpangilio wa viti", "table": "Meza", "seats": "viti", "guest": "Mgeni", "type": "Aina", "principal": "Mgeni mkuu", "accomp": "Mwenza", "enfant": "Mtoto", "supervisor": "Usimamizi", "age": "miaka"},
     "ja": {"dear": "親愛なる", "scan": "QRコードを読み取るかタップ：メッセージウォールとあなたの写真", "plan": "席次表", "table": "テーブル", "seats": "席", "guest": "ゲスト", "type": "種類", "principal": "主賓", "accomp": "同伴者", "enfant": "お子さま", "supervisor": "見守り", "age": "歳"},
+    "es": {"dear": "Querido/a", "scan": "Escanea o toca el código QR: muro de deseos y tus fotos", "plan": "Distribución de mesas", "table": "Mesa", "seats": "plazas", "guest": "Invitado/a", "type": "Tipo", "principal": "Invitado principal", "accomp": "Acompañante", "enfant": "Niño/a", "supervisor": "Vigilancia", "age": "años"},
+    "pt": {"dear": "Querido(a)", "scan": "Escaneie ou toque no QR code: mural de mensagens e suas fotos", "plan": "Mapa de mesas", "table": "Mesa", "seats": "lugares", "guest": "Convidado(a)", "type": "Tipo", "principal": "Convidado principal", "accomp": "Acompanhante", "enfant": "Criança", "supervisor": "Supervisão", "age": "anos"},
     "ln": {"dear": "Ndeko", "scan": "Scanner mpo na lisango ya mabondeli", "plan": "Mokano ya bamesa", "table": "Mesa", "seats": "bitiyu", "guest": "Moto", "type": "Ndenge", "principal": "Moto ya liboso", "accomp": "Moninga", "enfant": "Mwana", "supervisor": "Mokengeli", "age": "mbula"},
 }
 
@@ -168,7 +170,7 @@ def card_pdf(event, guest, lang):
         c.setFont("Sans", 8)
         from django.utils import formats, translation
 
-        with translation.override({"ln": "fr", "zh": "zh-hans"}.get(lang, lang)):
+        with translation.override({"ln": "fr", "zh": "zh-hans", "pt": "pt-br"}.get(lang, lang)):
             c.drawCentredString(W / 2, y, formats.date_format(event.date, "l j F Y"))
         y -= 0.45 * cm
     # lieux
@@ -310,7 +312,7 @@ def _photo_card_pdf(event, guest, lang):
         c.setFont(font, size)
         c.drawCentredString(W / 2, y, text)
 
-    with translation.override({"zh": "zh-hans", "ln": "fr"}.get(lang, lang)):
+    with translation.override({"zh": "zh-hans", "ln": "fr", "pt": "pt-br"}.get(lang, lang)):
         title, subtitle = event.title_in(lang), event.subtitle_in(lang)
         message = t(event.card_message, lang) if event.card_message else ""
         theme = t(event.card_theme, lang) if event.card_theme else ""

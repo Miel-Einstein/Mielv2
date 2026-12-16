@@ -44,7 +44,12 @@
     }
     return bg;
   }
-  M.openSheet = html => { const bg = layer('sheetBg', 'sheet'); bg.firstChild.innerHTML = html; bg.classList.add('open'); return bg.firstChild; };
+  M.openSheet = html => {
+    const bg = layer('sheetBg', 'sheet');
+    bg.firstChild.innerHTML = '<button type="button" class="sheet-x" aria-label="Fermer">✕</button>' + html;  // ✕ comme dans l'assistant
+    bg.firstChild.querySelector('.sheet-x').onclick = () => M.closeSheet();
+    bg.classList.add('open'); return bg.firstChild;
+  };
   M.closeSheet = () => { const bg = document.getElementById('sheetBg'); bg && bg.classList.remove('open'); };
   M.openGlass = html => { const bg = layer('glassBg', 'glass'); bg.firstChild.innerHTML = html; bg.classList.add('open'); return bg.firstChild; };
   M.closeGlass = () => { const bg = document.getElementById('glassBg'); bg && bg.classList.remove('open'); };

@@ -9,6 +9,7 @@ import re
 
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
+from django.templatetags.static import static
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import cache_page
@@ -63,7 +64,7 @@ def _ctx(request, lang, page):
     C = CONTENT[lang]
     alternates = [{"lang": code, "url": _url(request, code, page), "flag": FLAGS[code], "name": NAMES[code],
                    "href": f"/{code}/" + (f"{page}/" if page else "")} for code in CODES]
-    return {"C": C, "lang": lang, "page": page, "locale": LOCALES[lang], "alternates": alternates,
+    return {"C": C, "lang": lang, "page": page, "locale": LOCALES[lang], "og_locale": LOCALES[lang].replace("-", "_"), "alternates": alternates,
             "canonical": _url(request, lang, page), "x_default": _url(request, "fr", page),
             "nav": [(p, C["nav"][p]) for p in PAGES], "themes": THEMES, "now": timezone.now(),
             "academy_until": ACADEMY_UNTIL[lang], "signup_url": reverse("signup"), "login_url": reverse("login")}
@@ -89,7 +90,9 @@ def landing(request, lang):
             {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Miel",
              "applicationCategory": "LifestyleApplication", "operatingSystem": "Web",
              "description": C["home_desc"], "url": ctx["canonical"], "inLanguage": list(CODES),
-             "offers": {"@type": "AggregateOffer", "priceCurrency": "EUR", "lowPrice": "0", "highPrice": "219"}},
+             "offers": {"@type": "AggregateOffer", "priceCurrency": "EUR", "lowPrice": "0", "highPrice": "119"}},
+            {"@context": "https://schema.org", "@type": "Organization", "name": "Miel", "url": request.build_absolute_uri("/"),
+             "logo": request.build_absolute_uri(static("miel/brand/logo-miel-1024.png"))},
             {"@context": "https://schema.org", "@type": "FAQPage",
              "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in C["faq"]]},
         ], ensure_ascii=False),
@@ -141,3 +144,17 @@ def sitemap_xml(request):
             out.append("<changefreq>monthly</changefreq><priority>%s</priority></url>" % ("1.0" if slug is None else "0.8"))
     out.append("</urlset>")
     return HttpResponse("".join(out), content_type="application/xml")
+
+
+def webmanifest(request):
+    """Manifeste du site : nom et icônes (écran d'accueil des téléphones)."""
+    from django.http import JsonResponse
+    icons = [{"src": static(f"miel/brand/favicon-{n}.png"), "sizes": f"{n}x{n}", "type": "image/png"} for n in (192, 512)]
+    return JsonResponse({"name": "Miel", "short_name": "Miel", "start_url": "/", "display": "standalone",
+                         "background_color": "#000000", "theme_color": "#000000", "icons": icons},
+                        content_type="application/manifest+json")
+
+
+def favicon(request):
+    return redirect(static("miel/brand/favicon.ico"), permanent=True)
+

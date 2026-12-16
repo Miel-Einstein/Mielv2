@@ -9,6 +9,12 @@ Chaque version est gardée dans GitHub dans sa propre branche (`version/v1.0.0`,
 Revenir à une version sur le serveur : `git fetch` puis `git checkout version/v1.0.0`, puis `collectstatic` et **Reload**.
 Revenir à la dernière version : `git checkout main && git pull`.
 
+## v1.20.0 — 2026-12-16
+- Logo Miel (M doré) : vraies icônes du site (favicon.ico, 48/96/192 px, icône iPhone, manifeste), logo dans l'en-tête du site public et de l'espace organisateur, logo déclaré à Google (données structurées « Organization »). L'ancien 🍯 en code n'était pas lisible par Google.
+- Données pour Google : prix maximum corrigé (119 € au lieu de 219 €), balise og:locale corrigée (fr_FR…).
+- Bouton ✕ en haut de toutes les fenêtres (Préférences : langue et couleur de fond, et les autres), comme celui de l'assistant.
+- Deux nouvelles langues pour les invités et le site public : espagnol 🇪🇸 et portugais du Brésil 🇧🇷 (pages invités, carte, RSVP, mur, Y aller, écran géant, plan de table et cartes imprimés, message Telegram, pages publiques /es/ et /pt/). Miel compte maintenant 9 langues. L'interface organisateur et l'Academy restent pour l'instant dans les 7 langues d'avant.
+
 ## v1.19.0 — 2026-12-13
 - Forfaits selon le type d'événement : un mariage ne voit et ne peut acheter que Mariage Essentiel ou Complet (plus de Grande fête à 14,90 € pour un mariage), une entreprise le forfait Entreprise, les autres fêtes Fête ou Grande fête. Le type d'événement ne peut plus changer après l'achat d'un forfait.
 - Mariage Complet mieux différencié : le placement automatique des tables et les délégués de l'Alerter deviennent des fonctions premium, incluses dans Complet, Grande fête, Entreprise, Pro et Bêta. L'Essentiel garde le plan de table à la main et l'Alerter pour soi.

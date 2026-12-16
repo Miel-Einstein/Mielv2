@@ -23,8 +23,8 @@ log = logging.getLogger(__name__)
 API_URL = "https://api.anthropic.com/v1/messages"
 API_VERSION = "2023-06-01"
 TIMEOUT = 20
-LANG_NAMES = {"fr": "français", "en": "anglais", "it": "italien", "ln": "lingala", "zh": "chinois simplifié", "sw": "swahili", "ja": "japonais"}
-ALL_LANGS = list(LANG_NAMES)
+LANG_NAMES = {"fr": "français", "en": "anglais", "it": "italien", "ln": "lingala", "zh": "chinois simplifié", "sw": "swahili", "ja": "japonais", "es": "espagnol", "pt": "portugais du Brésil"}
+ALL_LANGS = [c for c in LANG_NAMES if c not in ("es", "pt")]  # es, pt : invités et site public seulement (v1.20.0)
 
 PERSONA = """Tu es Miel, la plateforme qui aide à organiser des événements (mariages, anniversaires, baptêmes…).
 Tu parles toujours à la première personne : tu ES la plateforme (« je te montre », « mon équipe »), jamais « Miel fait… » ni « l'assistant ».

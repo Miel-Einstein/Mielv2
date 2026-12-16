@@ -61,6 +61,10 @@ LABELS = {
            "kids": "meza ya/za watoto", "honor": "Meza kuu", "kids_name": "Watoto", "made": "Imetengenezwa na Miel", "sup": "Mtu mzima msimamizi", "page": "ukurasa"},
     "ja": {"plan": "席次表", "thanks": "— この日を一緒にお祝いしてくださりありがとうございます —", "table": "テーブル", "tables": "卓", "guests": "名",
            "kids": "卓のキッズテーブル", "honor": "メインテーブル", "kids_name": "キッズ", "made": "Miel で作成", "sup": "見守る大人", "page": "ページ"},
+    "es": {"plan": "DISTRIBUCIÓN DE MESAS", "thanks": "— Gracias por celebrar este día con nosotros —", "table": "MESA", "tables": "mesas", "guests": "invitados",
+           "kids": "mesa(s) de niños", "honor": "Mesa de honor", "kids_name": "Niños", "made": "Hecho con Miel", "sup": "Adulto responsable", "page": "página"},
+    "pt": {"plan": "MAPA DE MESAS", "thanks": "— Obrigado por celebrar este dia conosco —", "table": "MESA", "tables": "mesas", "guests": "convidados",
+           "kids": "mesa(s) das crianças", "honor": "Mesa de honra", "kids_name": "Crianças", "made": "Feito com Miel", "sup": "Adulto responsável", "page": "página"},
 }
 
 
@@ -119,7 +123,7 @@ def _monogram(event, lang):
 def _date_line(event, lang):
     parts = []
     if event.date:
-        dj = {"zh": "zh-hans", "ja": "ja", "sw": "sw"}.get(lang, lang if lang in ("fr", "en", "it") else "fr")
+        dj = {"zh": "zh-hans", "ja": "ja", "sw": "sw", "es": "es", "pt": "pt-br"}.get(lang, lang if lang in ("fr", "en", "it") else "fr")
         with translation.override(dj):
             if lang in ("zh", "ja"):  # 2027年1月19日 星期二 / 火曜日
                 parts.append(formats.date_format(event.date, "Y年n月j日 l"))

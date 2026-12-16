@@ -22,13 +22,13 @@ M = {
         "title": "Mialiko, RSVP na ufikivu",
         "text": [
             "Kadi ya mwaliko ina violezo kadhaa (Mimea, Kisasa, Waridi la kimapenzi, Kiskandinavia rahisi, Anasa ya dhahabu). Picha hurekebishwa kwa kitovu cha umakini na kukuza, ili ionekane wazi kwenye simu na kwenye PDF.",
-            "Kila mgeni anapokea kiungo. Anajibu (RSVP) kwa lugha yake: Miel inatoa lugha saba, zikiwemo Kilingala, Kiswahili, Kichina na Kijapani. Wanaoandamana naye na watoto wanahesabiwa kando.",
+            "Kila mgeni anapokea kiungo. Anajibu (RSVP) kwa lugha yake: Miel inatoa lugha tisa, zikiwemo Kilingala, Kiswahili, Kichina na Kijapani. Wanaoandamana naye na watoto wanahesabiwa kando.",
             "Mwandaaji huchagua mahitaji ya kuuliza: kusikia (na lugha ya ishara), uhamaji, kuona, chakula, mengineyo. Taarifa hizi hutumika baadaye kwa mpangilio wa viti na siku ya tukio.",
             "Ushauri wa kitaalamu: hakikisha na mteja lugha kuu ya kila familia kabla ya kutuma, na ujaribu kiungo wewe mwenyewe kwenye simu.",
         ],
         "exercise": "Kwenye tukio lako la maonyesho, chagua kiolezo cha kadi, rekebisha picha, ongeza lugha ya pili, kisha ujibu RSVP wewe mwenyewe kutoka kwenye simu.",
         "quiz": [
-            {"q": "Miel inawapa wageni lugha ngapi?", "a": ["2", "7", "12"]},
+            {"q": "Miel inawapa wageni lugha ngapi?", "a": ["2", "9", "12"]},
             {"q": "Nani anachagua mahitaji ya ufikivu yanayoulizwa kwenye RSVP?", "a": ["Mwandaaji", "Kila mgeni kwa bahati nasibu", "Hakuna, yote huulizwa kila wakati"]},
             {"q": "Mahitaji yanayotajwa na wageni yanatumika kwa nini?", "a": ["Kwa chochote, yanahifadhiwa tu", "Kwa mpangilio wa viti na maandalizi ya siku ya tukio", "Kwa kukokotoa bei"]},
             {"q": "Jinsi gani unarekebisha picha ya kadi?", "a": ["Kwa kitovu cha umakini na kukuza", "Lazima uihariri mahali pengine", "Haiwezekani"]},

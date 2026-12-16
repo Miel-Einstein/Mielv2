@@ -11,13 +11,15 @@ LANGS = [
     ("zh", "🇨🇳", "中文", "zh-CN"),
     ("sw", "🇹🇿", "Kiswahili", "sw-TZ"),
     ("ja", "🇯🇵", "日本語", "ja-JP"),
+    ("es", "🇪🇸", "Español", "es-ES"),
+    ("pt", "🇧🇷", "Português", "pt-BR"),
 ]
 CODES = tuple(c for c, *_ in LANGS)
 FLAGS = {c: f for c, f, *_ in LANGS}
 NAMES = {c: n for c, _, n, _ in LANGS}
 LOCALES = {c: loc for c, *_, loc in LANGS}
 CJK = ("zh", "ja")
-DJANGO = {"zh": "zh-hans"}  # code utilisé par Django pour ses propres traductions (mois, jours)
+DJANGO = {"zh": "zh-hans", "pt": "pt-br"}  # code utilisé par Django pour ses propres traductions (mois, jours)
 
 
 def dj(lang):

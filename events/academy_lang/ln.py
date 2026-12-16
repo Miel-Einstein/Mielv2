@@ -23,13 +23,13 @@ M = {
         "title": "Ba libyangi, RSVP mpe accessibilité",
         "text": [
             "Carte ya libyangi ezali na ba modèle ebele (Botanique, Moderne, Rose ya bolingo, Scandinave ya pɛtɛɛ, Luxe ya wolo). Foto ebongisamaka na point ya cadrage mpe zoom, mpo emonana malamu na téléphone mpe na PDF.",
-            "Moyangami moko moko azwaka lien. Ayanolaka (RSVP) na monoko na ye : Miel ezali na minoko sambo, na kati lingala, swahili, chinois mpe japonais. Bato bayei na ye mpe bana batángamaka ndenge mosusu.",
+            "Moyangami moko moko azwaka lien. Ayanolaka (RSVP) na monoko na ye : Miel ezali na minoko libwa, na kati lingala, swahili, chinois mpe japonais. Bato bayei na ye mpe bana batángamaka ndenge mosusu.",
             "Mobongisi aponaka bamposa nini ya kotuna : koyoka (mpe monoko ya bilembo), kotambola, komona, bilei, mosusu. Ba information oyo esalisaka sima mpo na bamesa mpe mokolo ya fɛti.",
             "Toli ya pro : tala elongo na client monoko ya ntina ya libota moko moko liboso ya kotinda, mpe meka lien yo moko na téléphone.",
         ],
         "exercise": "Na fɛti na yo ya démo, pona modèle ya carte, bongisa foto, bakisa monoko ya mibale, sima yanola RSVP yo moko na téléphone.",
         "quiz": [
-            {"q": "Miel epesaka babyangami minoko boni ?", "a": ["2", "7", "12"]},
+            {"q": "Miel epesaka babyangami minoko boni ?", "a": ["2", "9", "12"]},
             {"q": "Nani aponaka bamposa ya accessibilité oyo etunamaka na RSVP ?", "a": ["Mobongisi", "Moyangami moko moko na mbalakaka", "Moto moko te, etunamaka ntango nyonso nyonso"]},
             {"q": "Bamposa oyo babyangami bakomaka esalisaka nini ?", "a": ["Eloko te, ebombamaka kaka", "Bamesa mpe bobongisi ya mokolo ya fɛti", "Kotánga ntalo"]},
             {"q": "Ndenge nini kobongisa foto ya carte ?", "a": ["Na point ya cadrage mpe zoom", "Esengeli kobongisa yango esika mosusu", "Ekoki te"]},

@@ -1573,3 +1573,34 @@ class PlansByTypeTests(TestCase):
         self.assertEqual(self.client.post(f"/api/e/{comp.slug}/tables/auto/", "{}", content_type="application/json").status_code, 200)
         self.assertEqual(self.client.post(f"/api/e/{comp.slug}/roles/", json.dumps({"name": "Traiteur"}), content_type="application/json").status_code, 200)
 
+
+
+class SpanishPortugueseAndLogoTests(TestCase):
+    """v1.20.0 : espagnol et portugais (invités + site public), logo et icônes."""
+
+    def test_public_pages_in_spanish_and_portuguese(self):
+        r = self.client.get("/es/")
+        self.assertContains(r, "Invitaciones online, en el idioma de cada invitado")
+        self.assertContains(self.client.get("/pt/tarifs/"), "Casamento Completo")
+        self.assertContains(r, 'hreflang="pt"')
+        self.assertContains(r, "logo-miel-1024.png")  # logo déclaré à Google
+        self.assertContains(r, "favicon-48.png")
+        self.assertNotContains(r, '"highPrice": "219"')
+
+    def test_guest_strings_translated(self):
+        from events.i18n_catalog import CATALOG
+        from events.management.commands.build_translations import extract
+        for lang in ("es", "pt"):
+            missing = [s for s in extract() if not CATALOG[lang].get(s)]
+            self.assertEqual(missing, [], lang)
+
+    def test_organizer_interface_languages_unchanged(self):
+        from events.ui_i18n import UI_LANGS
+        self.assertNotIn("es", UI_LANGS)
+        self.assertNotIn("pt", UI_LANGS)
+
+    def test_favicon_and_manifest(self):
+        self.assertEqual(self.client.get("/favicon.ico").status_code, 301)
+        m = self.client.get("/site.webmanifest").json()
+        self.assertEqual(m["name"], "Miel")
+        self.assertEqual(len(m["icons"]), 2)

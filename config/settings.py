@@ -106,6 +106,8 @@ LANGUAGES = [
     ("zh", "中文"),
     ("sw", "Kiswahili"),
     ("ja", "日本語"),
+    ("es", "Español"),
+    ("pt", "Português"),
 ]
 EXTRA_LANG_INFO = {
     "ln": {"bidi": False, "code": "ln", "name": "Lingala", "name_local": "Lingála"},

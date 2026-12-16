@@ -1,0 +1,537 @@
+#
+msgid ""
+msgstr ""
+"Language: pt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Langue"
+msgstr "Idioma"
+
+msgid "Suivre en direct"
+msgstr "Assistir ao vivo"
+
+msgid "En direct"
+msgstr "Ao vivo"
+
+msgid "Fermer"
+msgstr "Fechar"
+
+msgid "Si rien n'apparaît, le direct n'a peut-être pas encore commencé."
+msgstr "Se nada aparecer, a transmissão talvez ainda não tenha começado."
+
+msgid "Organisé par"
+msgstr "Organizado por"
+
+msgid "Annuler"
+msgstr "Desfazer"
+
+msgid "Préparez-vous…"
+msgstr "Preparem-se…"
+
+msgid "Bonjour"
+msgstr "Olá"
+
+msgid "Dites-nous d’abord qui vous êtes 😊"
+msgstr "Primeiro diga quem você é 😊"
+
+msgid "Vœu supprimé"
+msgstr "Mensagem apagada"
+
+msgid "Envoyé ✦"
+msgstr "Enviado ✦"
+
+msgid "Merci"
+msgstr "Obrigado"
+
+msgid "Votre carte personnalisée est prête 🎉"
+msgstr "Seu cartão personalizado está pronto 🎉"
+
+msgid "Votre réponse a bien été enregistrée. Vous nous manquerez !"
+msgstr "Sua resposta foi registrada. Vamos sentir sua falta!"
+
+msgid "Télécharger ma carte"
+msgstr "Baixar meu cartão"
+
+msgid "En image"
+msgstr "Como imagem"
+
+msgid "Mur des vœux"
+msgstr "Mural de mensagens"
+
+msgid "Y aller"
+msgstr "Como chegar"
+
+msgid "Liste de cadeaux"
+msgstr "Lista de presentes"
+
+msgid "Préparation…"
+msgstr "Preparando…"
+
+msgid "Je l’offre"
+msgstr "Eu dou este"
+
+msgid "Déjà offert"
+msgstr "Já presenteado"
+
+msgid "Votre prénom et nom"
+msgstr "Seu nome e sobrenome"
+
+msgid "Quantité"
+msgstr "Quantidade"
+
+msgid "Livraison"
+msgstr "Entrega"
+
+msgid "Merci ! Le cadeau est réservé 💛"
+msgstr "Obrigado! O presente está reservado 💛"
+
+msgid "Confirmer"
+msgstr "Confirmar"
+
+msgid "restant(s)"
+msgstr "restante(s)"
+
+msgid "Carte"
+msgstr "Mapa"
+
+msgid "Distance"
+msgstr "Distância"
+
+msgid "Direction"
+msgstr "Direção"
+
+msgid "Arrivée estimée"
+msgstr "Chegada estimada"
+
+msgid "Mode économie"
+msgstr "Modo economia"
+
+msgid "Votre position reste sur votre téléphone : elle n’est jamais envoyée."
+msgstr "Sua localização fica no seu celular: ela nunca é enviada."
+
+msgid "La distance est calculée en ligne droite."
+msgstr "A distância é calculada em linha reta."
+
+msgid "Parcours de la journée"
+msgstr "Roteiro do dia"
+
+msgid "Me guider avec mon appli"
+msgstr "Me guiar com meu app"
+
+msgid "nord"
+msgstr "norte"
+
+msgid "nord-est"
+msgstr "nordeste"
+
+msgid "est"
+msgstr "leste"
+
+msgid "sud-est"
+msgstr "sudeste"
+
+msgid "sud"
+msgstr "sul"
+
+msgid "sud-ouest"
+msgstr "sudoeste"
+
+msgid "ouest"
+msgstr "oeste"
+
+msgid "nord-ouest"
+msgstr "noroeste"
+
+msgid ""
+"%(place)s commence dans %(min)s min, il vous reste environ %(eta)s min de "
+"trajet."
+msgstr ""
+"%(place)s começa em %(min)s min e faltam cerca de %(eta)s min de trajeto."
+
+msgid "Bienvenue"
+msgstr "Boas-vindas"
+
+msgid "Vous êtes arrivé·e à"
+msgstr "Você chegou a"
+
+msgid "✅ Je suis arrivé·e"
+msgstr "✅ Cheguei"
+
+msgid "💬 Laisser un vœu"
+msgstr "💬 Deixar uma mensagem"
+
+msgid "Votre place vous attend 💛"
+msgstr "Seu lugar está esperando por você 💛"
+
+msgid "Merci ! Les hôtes savent que vous êtes là."
+msgstr "Obrigado! Os anfitriões sabem que você está aqui."
+
+msgid "Activez la localisation pour vous voir sur la carte."
+msgstr "Ative a localização para se ver no mapa."
+
+msgid "Position mise à jour moins souvent pour économiser la batterie"
+msgstr "Localização atualizada com menos frequência para economizar bateria"
+
+msgid "✧ AVEC TOUT NOTRE AMOUR ✧"
+msgstr "✧ COM TODO O NOSSO AMOR ✧"
+
+msgid "Cher·e"
+msgstr "Querido(a)"
+
+msgid "Avec joie, nous célébrons votre présence à nos côtés ! 🥂"
+msgstr "Com alegria, celebramos a sua presença ao nosso lado! 🥂"
+
+msgid "C'est aujourd'hui !"
+msgstr "É hoje!"
+
+msgid "Le grand jour approche !"
+msgstr "O grande dia está chegando!"
+
+msgid "lieux de fête"
+msgstr "locais de festa"
+
+msgid "Lieu unique · Magie garantie ✨"
+msgstr "Um só lugar · Magia garantida ✨"
+
+msgid "CARTE D'INVITATION AU MARIAGE"
+msgstr "CONVITE DE CASAMENTO"
+
+msgid "CARTE D'INVITATION"
+msgstr "CONVITE"
+
+msgid "Un grand merci pour votre réponse positive"
+msgstr "Muito obrigado pela sua resposta positiva"
+
+msgid "Lieu unique · Célébration"
+msgstr "Um só lugar · Celebração"
+
+msgid "Ouvrir le mur des vœux"
+msgstr "Abrir o mural de mensagens"
+
+msgid "Scannez ou touchez le QR code : mur des vœux et vos photos"
+msgstr "Escaneie ou toque no QR code: mural de mensagens e suas fotos"
+
+msgid "Plus que…"
+msgstr "Faltam só…"
+
+msgid "Jours"
+msgstr "Dias"
+
+msgid "Heures"
+msgstr "Horas"
+
+msgid "Min"
+msgstr "Min"
+
+msgid "Sec"
+msgstr "Seg"
+
+msgid "Notre histoire"
+msgstr "Nossa história"
+
+msgid "Notre histoire d’amour"
+msgstr "Nossa história de amor"
+
+msgid "Programme"
+msgstr "Programação"
+
+msgid "Le programme de la journée"
+msgstr "A programação do dia"
+
+msgid "Musique"
+msgstr "Música"
+
+msgid "La chanson de la fête"
+msgstr "A música da festa"
+
+msgid "Streamer sur"
+msgstr "Ouvir no"
+
+msgid "Serez-vous des nôtres ?"
+msgstr "Você vem celebrar com a gente?"
+
+msgid "Répondre à l’invitation"
+msgstr "Responder ao convite"
+
+msgid "Prénom"
+msgstr "Nome"
+
+msgid "Nom"
+msgstr "Sobrenome"
+
+msgid "E-mail (facultatif)"
+msgstr "E-mail (opcional)"
+
+msgid "Téléphone (facultatif)"
+msgstr "Telefone (opcional)"
+
+msgid "Serez-vous présent·e ?"
+msgstr "Você vai comparecer?"
+
+msgid "Oui, avec joie"
+msgstr "Sim, com alegria"
+
+msgid "Désolé·e, je ne pourrai pas"
+msgstr "Sinto muito, não poderei ir"
+
+msgid "Vous êtes…"
+msgstr "Você é…"
+
+msgid "Accompagnant·e·s"
+msgstr "Acompanhantes"
+
+msgid "As-tu un besoin particulier pour profiter pleinement de la fête ?"
+msgstr ""
+"Você tem alguma necessidade especial para aproveitar a festa por completo?"
+
+msgid "facultatif"
+msgstr "opcional"
+
+msgid "Je suis sourd·e ou malentendant·e"
+msgstr "Sou surdo(a) ou tenho deficiência auditiva"
+
+msgid "Langue des signes (facultatif), ex. LSF"
+msgstr "Língua de sinais (opcional), ex. Libras"
+
+msgid "J'ai besoin d'un accès sans marches (fauteuil, mobilité réduite)"
+msgstr "Preciso de acesso sem degraus (cadeira de rodas, mobilidade reduzida)"
+
+msgid "Je suis aveugle ou malvoyant·e"
+msgstr "Sou cego(a) ou tenho baixa visão"
+
+msgid "Allergies ou régime alimentaire (facultatif)"
+msgstr "Alergias ou dieta (opcional)"
+
+msgid "Autre besoin (facultatif)"
+msgstr "Outra necessidade (opcional)"
+
+msgid "Vos enfants"
+msgstr "Seus filhos"
+
+msgid "+ Ajouter un enfant"
+msgstr "+ Adicionar uma criança"
+
+msgid "Un mot pour les hôtes (facultatif)"
+msgstr "Uma mensagem para os anfitriões (opcional)"
+
+msgid "Vos vœux (facultatif)"
+msgstr "Seus votos (opcional)"
+
+msgid "Envoyer ma réponse"
+msgstr "Enviar minha resposta"
+
+msgid "Prénom de l’accompagnant·e"
+msgstr "Nome do(a) acompanhante"
+
+msgid "Âge"
+msgstr "Idade"
+
+msgid "reste avec ses parents"
+msgstr "fica com os pais"
+
+msgid "(sans chaise)"
+msgstr "(sem cadeira)"
+
+msgid "table des enfants"
+msgstr "mesa das crianças"
+
+msgid "place adulte"
+msgstr "lugar de adulto"
+
+msgid "Encore un petit détail…"
+msgstr "Só mais um detalhe…"
+
+msgid ""
+"Nous voulons que chacun se sente à l’aise à table et puisse discuter avec "
+"ses voisins 💬"
+msgstr ""
+"Queremos que todos se sintam à vontade à mesa e possam conversar com os "
+"vizinhos 💬"
+
+msgid "Dans quelles langues aimez-vous converser ?"
+msgstr "Em quais idiomas você gosta de conversar?"
+
+msgid "Vous pouvez en choisir plusieurs, ou passer cette étape."
+msgstr "Você pode escolher vários ou pular esta etapa."
+
+msgid "Autre"
+msgstr "Outro"
+
+msgid "💖 Continuer"
+msgstr "💖 Continuar"
+
+msgid "Passer"
+msgstr "Pular"
+
+msgid "Le prénom est obligatoire"
+msgstr "O nome é obrigatório"
+
+msgid "Lancer la musique"
+msgstr "Tocar a música"
+
+msgid "Direct"
+msgstr "Ao vivo"
+
+msgid "Sous-titres"
+msgstr "Legendas"
+
+msgid "Musique en visuel"
+msgstr "Música visual"
+
+msgid "Vœux flottants"
+msgstr "Mensagens flutuantes"
+
+msgid "Plein écran"
+msgstr "Tela cheia"
+
+msgid "Vidéo en plein écran"
+msgstr "Vídeo em tela cheia"
+
+msgid "Quitter le plein écran"
+msgstr "Sair da tela cheia"
+
+msgid "QR code"
+msgstr "QR code"
+
+msgid "Scannez pour laisser votre vœu 💛"
+msgstr "Escaneie para deixar sua mensagem 💛"
+
+msgid "vœux"
+msgstr "mensagens"
+
+msgid "réactions"
+msgstr "reações"
+
+msgid "Bientôt"
+msgstr "Em breve"
+
+msgid "Les sous-titres demandent Chrome, Edge ou Safari."
+msgstr "As legendas precisam do Chrome, Edge ou Safari."
+
+msgid "Micro inaccessible : autorise-le dans le navigateur."
+msgstr "Microfone indisponível: permita o acesso no navegador."
+
+msgid ""
+"Visibles seulement sur cet écran. Connecte-toi à Miel sur cet ordinateur "
+"pour les envoyer aussi aux téléphones."
+msgstr ""
+"Visíveis só nesta tela. Entre no Miel neste computador para enviá-las também"
+" aos celulares."
+
+msgid "Aussi envoyés aux téléphones des invités (mur des vœux)."
+msgstr "Também enviadas aos celulares dos convidados (mural de mensagens)."
+
+msgid "Histoire"
+msgstr "História"
+
+msgid "Les mariés"
+msgstr "Os noivos"
+
+msgid "Galerie"
+msgstr "Galeria"
+
+msgid "Nous nous marions"
+msgstr "Vamos nos casar"
+
+msgid "Défiler"
+msgstr "Rolar"
+
+msgid "Nos photos"
+msgstr "Nossas fotos"
+
+msgid "Merci d’être à nos côtés"
+msgstr "Obrigado por estar ao nosso lado"
+
+msgid "Retour en haut"
+msgstr "Voltar ao topo"
+
+msgid "Messages d’amour de nos invités"
+msgstr "Mensagens de amor dos nossos convidados"
+
+msgid "Écouter"
+msgstr "Ouvir"
+
+msgid "Moments forts"
+msgstr "Momentos especiais"
+
+msgid "Groupes connectés"
+msgstr "Grupos conectados"
+
+msgid "Sous-titres en direct"
+msgstr "Legendas ao vivo"
+
+msgid "Sentir la musique"
+msgstr "Sentir a música"
+
+msgid "Rechercher un GIF…"
+msgstr "Buscar um GIF…"
+
+msgid "Laissez un vœu"
+msgstr "Deixe uma mensagem"
+
+msgid "Votre message…"
+msgstr "Sua mensagem…"
+
+msgid "Envoyer mon vœu"
+msgstr "Enviar minha mensagem"
+
+msgid ""
+"Vous n’avez pas votre carte ? Dites-nous qui vous êtes, une seule fois."
+msgstr "Não está com seu cartão? Diga quem você é, só uma vez."
+
+msgid "Reconnu·e grâce au QR code de votre carte."
+msgstr "Reconhecido(a) pelo QR code do seu cartão."
+
+msgid "Supprimer mon vœu"
+msgstr "Apagar minha mensagem"
+
+msgid "Envoyer une photo ou une vidéo"
+msgstr "Enviar uma foto ou um vídeo"
+
+msgid "Photo envoyée aux mariés 📸"
+msgstr "Foto enviada aos noivos 📸"
+
+msgid "Légende (facultatif)"
+msgstr "Legenda (opcional)"
+
+msgid "Envoyé à"
+msgstr "Enviado para"
+
+msgid "groupe(s) Telegram"
+msgstr "grupo(s) do Telegram"
+
+msgid "Tendances"
+msgstr "Em alta"
+
+msgid "Aucun GIF trouvé"
+msgstr "Nenhum GIF encontrado"
+
+msgid "Retirer le GIF"
+msgstr "Remover o GIF"
+
+msgid "Envoyer"
+msgstr "Enviar"
+
+msgid "Les GIF ne sont pas disponibles pour le moment"
+msgstr "Os GIFs não estão disponíveis no momento"
+
+msgid "amour"
+msgstr "amor"
+
+msgid "mariage"
+msgstr "casamento"
+
+msgid "félicitations"
+msgstr "parabéns"
+
+msgid "fête"
+msgstr "festa"
+
+msgid "danse"
+msgstr "dança"
+
+msgid "bisous"
+msgstr "beijos"
